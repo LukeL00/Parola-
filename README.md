@@ -1,6 +1,6 @@
 # Parola
 
-A Duolingo-style language app built around your own word lists: Italian, French, Russian, Hindi, Lithuanian and more, with lessons, stories, flashcards, verb drills and dictation.
+A Duolingo-style language app built around your own word lists: Italian, French, Russian, Hindi, Portuguese, Lithuanian and more, with lessons, stories, flashcards, verb drills and dictation.
 
 **Use it:** https://lukel00.github.io/Parola-/
 
