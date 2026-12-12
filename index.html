@@ -2067,6 +2067,16 @@ button.say#sp.playing::after{animation:aprog var(--dur,1.5s) linear forwards}
 .betterrow{text-align:left;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
 .betterrow s{color:var(--wk)}.betterrow b{color:var(--kn)}
 @media (prefers-reduced-motion:reduce){.mas .eye,.mas.idle svg,.mas.party svg,.mas.spin svg,.mas.sulk svg,button.say#sp.playing::after{animation:none!important}}
+/* v5 */
+.recbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 0;font-size:13px;font-weight:700;color:var(--mute)}
+.recbar button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px}
+.recording{background:var(--red)!important;color:#fff!important;border-color:transparent!important;animation:pulse 1s infinite}
+.pc-mini{border:0;border-radius:10px;padding:6px 11px;font-weight:800;font-size:13px;background:var(--selb);color:#fff}
+.mline{display:block;width:100%;text-align:left;margin-top:8px;padding:0;border:0;background:none;color:inherit;font-size:13px}
+.mline small{color:var(--mute);font-size:12px}
+.mbar2{display:block;height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin:4px 0 2px}
+.mbar2 i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#5e4ae3,#8b7bff)}
+@media (prefers-reduced-motion:reduce){.recording{animation:none}}
 </style>
 </head>
 <body>
@@ -4316,7 +4326,127 @@ function installHTML(compact){if(isStandalone())return '';
 function bindInstall(){const b=document.getElementById('inst');if(b)b.onclick=async()=>{if(!INSTALL_EVT)return;INSTALL_EVT.prompt();try{const r=await INSTALL_EVT.userChoice;if(r&&r.outcome==='accepted'){INSTALL_EVT=null}}catch(e){}if(TAB==='profile')profile();else home()};
   const x=document.getElementById('instx');if(x)x.onclick=()=>{S.instx=today();save();home()}}
 
+/* ==================== v5: best of Coach Studio, folded into the app ==================== */
+const aiAsk=async(prompt)=>{const sm=await getSM();if(!sm)throw{code:'none'};const r=await sm([{role:'user',content:prompt}],{cache:false});return String((r&&r.text)||'')};
+const aiErr=e=>e&&e.code==='none'?'This needs Parola open from claude.ai, or an AI key in Profile.':'Something went wrong. Try again in a moment.';
+function infoModal(title,body,mood){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div>${mascot(mood||'idle',64)}<h2 style="margin:0">${title}</h2><div class="mbody" style="text-align:left;max-height:55vh;overflow:auto">${body}</div><button class="go" data-mx>Close</button></div>`;document.body.appendChild(m);m.querySelector('[data-mx]').onclick=()=>m.remove();m.onclick=ev=>{if(ev.target===m)m.remove()};return m}
+const mdLite=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+
+/* ---- Chat: review my mistakes + level estimate ---- */
+const chatUser=()=>CH.msgs.filter(m=>m.role==='user'&&!m.hidden).map(m=>m.raw);
+async function chatReview(){const u=chatUser();if(u.length<2){toast('💬','Chat a bit more first','Send at least two messages');return}const m=infoModal('Reviewing your chat…','<p style="color:var(--mute)">Pip is reading your messages.</p>');
+  const tr=CH.msgs.filter(x=>!x.hidden).map(x=>(x.role==='user'?'ME: '+x.raw:'PARTNER: '+(parse(x.raw).it||x.raw))).join('\n');
+  try{const t=await aiAsk(`You are a kind, specific ${LN()} teacher. Review only the learner's (ME) messages in this practice chat. In English: list up to 3 important or recurring mistakes, each as "❌ what I wrote → ✅ natural ${LN()}" with a one-line reason; then "👍" one thing I did well; then "✏️" one short exercise (2–3 prompts). Keep it under 160 words.${S.lang==='ru'||S.lang==='hi'||S.lang==='zh'||S.lang==='yue'?' Write the target language in Latin transliteration.':''}\n\n${tr}`);
+    m.querySelector('h2').textContent='Your mistakes, reviewed';m.querySelector('.mbody').innerHTML=mdLite(t);stat('reviews')}catch(e){m.querySelector('h2').textContent='Couldn’t review';m.querySelector('.mbody').textContent=aiErr(e)}}
+async function chatLevel(){const u=chatUser();if(u.length<3){toast('📊','Chat a bit more first','Send at least three messages for a level estimate');return}const m=infoModal('Estimating your level…','<p style="color:var(--mute)">Based on what you wrote.</p>');
+  try{const t=await aiAsk(`Based ONLY on these messages a learner wrote in ${LN()}, give a cautious, informal CEFR estimate. First line exactly: LEVEL: <A1|A2|B1|B2|C1|C2>. Then 2–3 short sentences in English on the evidence, one sentence on what can't be judged from short text, and one next step. Don't overstate certainty.\n\n${u.join('\n')}`);
+    const lv=(t.match(/LEVEL:\s*([ABC][12])/i)||[])[1];if(lv){S.lvEst=S.lvEst||{};S.lvEst[S.lang]={l:lv.toUpperCase(),d:today()};save()}
+    m.querySelector('h2').textContent=lv?`Roughly ${lv.toUpperCase()}`:'Level estimate';m.querySelector('.mbody').innerHTML=mdLite(t.replace(/LEVEL:.*\n?/i,''))+`<p style="color:var(--mute);font-size:13px;margin-top:8px">An informal guess from a short sample, not a test result.</p>`}catch(e){m.querySelector('h2').textContent='Couldn’t estimate';m.querySelector('.mbody').textContent=aiErr(e)}}
+{const _c=chat;chat=function(){_c();try{if(!CH.msgs.length){const e=(S.lvEst||{})[S.lang];if(e){const p=$.querySelector('.chat p');if(p)p.insertAdjacentHTML('afterend',`<div class="goalbar" style="margin:0">📊 Your estimated ${LN()} level: <b>${e.l}</b> <small style="font-weight:600;color:var(--mute)">(from a chat on ${e.d})</small></div>`)}return}
+  const g=$.querySelector('#msgs');if(g&&!document.getElementById('crv'))g.insertAdjacentHTML('beforebegin',`<div class="wrow2" style="margin:0 0 6px"><button id="crv">📝 Review my mistakes</button><button id="clv">📊 Estimate my level</button></div>`);
+  const a=document.getElementById('crv');if(a)a.onclick=chatReview;const b=document.getElementById('clv');if(b)b.onclick=chatLevel}catch(e){}}}
+
+/* ---- Reader: AI-written graded readings with questions ---- */
+const LVLS=[['A1–A2','Beginner'],['B1–B2','Intermediate'],['C1–C2','Advanced']];
+async function genReading(lv){const b=document.getElementById('rdai');if(b){b.disabled=true;b.textContent='Writing your reading…'}
+  try{const v=live().filter(c=>c.b).sort((a,b)=>wt(b)-wt(a)).slice(0,12).map(c=>c.f+' ('+c.b+')').join(', ');
+    const t=await aiAsk(`Write a short, natural ${LN()} reading for a ${lv} (CEFR) learner, 100–140 words, about everyday life. Use several of these words naturally: ${v||'common everyday words'}.${S.lang==='ru'||S.lang==='hi'||S.lang==='zh'||S.lang==='yue'?' Use Latin transliteration only, never native script.':''} Reply in exactly this format:\nTITLE: <short ${LN()} title>\nSTORY:\n<the text>\nQUESTIONS:\n1. <question in English>\n2. <question in English>\n3. <question in English>`);
+    const title=(t.match(/TITLE:\s*(.+)/)||[])[1],story=(t.split(/STORY:\s*/)[1]||'').split(/QUESTIONS:/)[0].trim(),qs=((t.split(/QUESTIONS:/)[1]||'').match(/^\s*\d+[.)]\s*(.+)$/gm)||[]).map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).slice(0,3);
+    if(!story)throw{};texts().unshift({title:(title||'Reading').trim()+' · '+lv,text:story,d:today(),q:qs,ai:1});texts().splice(20);save();RDT={i:0};reader();scrollTo(0,0)}
+  catch(e){toast('📰','Couldn’t write a reading',aiErr(e));if(b){b.disabled=false;b.textContent='✨ Write me a reading'}}}
+async function markReading(T){const a=(document.getElementById('rdans')||{}).value||'';if(!a.trim()){toast('✏️','Write your answers first','');return}const out=document.getElementById('rdfb');out.textContent='Checking…';
+  try{const t=await aiAsk(`Here is a ${LN()} reading:\n${T.text}\n\nQuestions:\n${T.q.map((q,i)=>(i+1)+'. '+q).join('\n')}\n\nMy answers:\n${a}\n\nIn simple English, mark each answer ✅ or ❌ with a one-line explanation, then give one encouraging tip. First line exactly: SCORE: <number correct>/${T.q.length}`);
+    const sc=+((t.match(/SCORE:\s*(\d+)/)||[])[1]||0);out.innerHTML=mdLite(t.replace(/SCORE:.*\n?/,''));if(!T.marked){T.marked=1;T.score=sc;const xp=5+sc*3;gainXP(xp);toast('📰',`${sc}/${T.q.length} correct`,`+${xp} XP`);save()}}catch(e){out.textContent=aiErr(e)}}
+{const _r=reader;reader=function(){_r();try{if(!RDT){const go=document.getElementById('rdgo');if(go&&!document.getElementById('rdai'))go.insertAdjacentHTML('afterend',`<div class="wid" style="margin:0"><h3>✨ Or let Pip write one for you <small>uses your weak words</small></h3><div class="seg" id="rdlv">${LVLS.map((l,i)=>`<button class="${(S.rdlv||0)===i?'on':''}" data-lv="${i}">${l[1]}<br><small style="font-weight:600">${l[0]}</small></button>`).join('')}</div><button class="go" id="rdai" style="margin-top:10px">✨ Write me a reading</button></div>`);
+      $.querySelectorAll('[data-lv]').forEach(x=>x.onclick=()=>{S.rdlv=+x.dataset.lv;save();reader()});const ai=document.getElementById('rdai');if(ai)ai.onclick=()=>genReading(LVLS[S.rdlv||0][0]);return}
+    const T=texts()[RDT.i];if(T&&T.q&&T.q.length){const d=document.getElementById('rddone');d.insertAdjacentHTML('beforebegin',`<div class="wid" style="margin:0"><h3>❓ Comprehension <small>${T.marked?`scored ${T.score}/${T.q.length}`:'answer in English'}</small></h3><ol style="margin:0 0 8px;padding-left:20px;line-height:1.5">${T.q.map(q=>`<li>${esc(q)}</li>`).join('')}</ol><textarea id="rdans" class="tin" rows="4" style="margin:0;font-size:16px" placeholder="1. …&#10;2. …&#10;3. …"></textarea><button class="go" id="rdmk" style="margin-top:8px">Check my answers</button><div id="rdfb" style="margin-top:8px;font-size:15px;line-height:1.5"></div></div>`);document.getElementById('rdmk').onclick=()=>markReading(T)}
+    const sp=document.getElementById('rdsps');if(sp&&!document.getElementById('rdrec'))sp.insertAdjacentHTML('afterend',`<button id="rdrec">🎙 Record yourself</button>`);const rb=document.getElementById('rdrec');if(rb)rb.onclick=()=>recToggle(rb,T.text.slice(0,600),'🎙 Record yourself')}catch(e){}}}
+
+/* ---- Speaking: record yourself, then hear the native audio and your own ---- */
+let REC=null;
+async function recToggle(btn,target,label){
+  if(REC&&REC.state==='recording'){REC.stop();return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('🎙','Recording isn’t available here','Use Chrome, or the home-screen app');return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('🎙','No microphone access',onClaude()?'claude.ai doesn’t allow the mic: use the home-screen app':'Allow the microphone for Parola and try again');return}
+  stopSay();const chunks=[],t0=Date.now(),mr=REC=new MediaRecorder(stream);btn.textContent='■ Stop';btn.classList.add('recording');
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());btn.textContent=label;btn.classList.remove('recording');const ms=Date.now()-t0;if(ms<600)return;stat('speakMs',ms);stat('recs');
+    const url=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||'audio/webm'}));const old=btn.parentElement.querySelector('.recbar');if(old)old.remove();
+    btn.parentElement.insertAdjacentHTML('afterend',`<div class="recbar"><span>Compare:</span><button data-rn>🔊 Native</button><button data-ry>🗣️ You</button><button data-rb>🔁 Both</button></div>`);
+    const bar=btn.parentElement.nextElementSibling,me=new Audio(url),you=()=>{stopSay();me.currentTime=0;me.play().catch(()=>{})};
+    bar.querySelector('[data-rn]').onclick=()=>{me.pause();say(target)};bar.querySelector('[data-ry]').onclick=you;bar.querySelector('[data-rb]').onclick=()=>{me.pause();say(target,0,false,()=>setTimeout(you,350))};you()};
+  mr.start();setTimeout(()=>{if(mr.state==='recording')mr.stop()},30000)}
+/* lessons: 🎙 next to the audio on listening questions */
+{const _l=lesson;lesson=function(){_l();try{if(!L||L.i>=L.q.length)return;const e=L.q[L.i];if(e.t!=='listen'||S.lang==='zh'||S.lang==='yue')return;const sps=document.getElementById('sps');if(sps&&!document.getElementById('lrec')){sps.insertAdjacentHTML('afterend',`<button class="slowbtn" id="lrec" aria-label="Record yourself" title="Record yourself saying it">🎙</button>`);const b=document.getElementById('lrec');b.onclick=()=>recToggle(b,e.say||e.speak,'🎙')}}catch(x){}}}
+
+/* ---- Words: group into topics with AI, practise a topic ---- */
+async function groupTopics(){const cs=live().filter(c=>c.b);if(cs.length<8){toast('🗂️','Add a few more words first','You need at least 8');return}const m=infoModal('Sorting your words…','<p style="color:var(--mute)">Pip is grouping them by topic.</p>');
+  try{const t=await aiAsk(`Group these ${LN()} vocabulary items into 4–8 practical everyday topics. Use ONLY the words given, spelled exactly as given, each word in one topic. Reply with JSON only: {"topics":[{"name":"short English topic name","emoji":"one emoji","words":["…"]}]}\n\n${cs.slice(0,250).map(c=>c.f+' = '+c.b).join('\n')}`);
+    const j=JSON.parse((t.match(/\{[\s\S]*\}/)||['{}'])[0]),D=CD();const tp=(j.topics||[]).map(x=>({n:String(x.name||'Topic').slice(0,40),e:String(x.emoji||'🗂️').slice(0,4),w:(x.words||[]).map(w=>fold(String(w))).filter(id=>D[id]&&!D[id].del)})).filter(x=>x.w.length);
+    if(!tp.length)throw{};S.topics=S.topics||{};S.topics[S.lang]={d:today(),t:tp};save();m.remove();topicsModal()}catch(e){m.querySelector('h2').textContent='Couldn’t group your words';m.querySelector('.mbody').textContent=aiErr(e)}}
+function topicsModal(){const T=((S.topics||{})[S.lang]||{}).t||[],D=CD();const m=infoModal('Your words by topic',T.map((x,i)=>`<div class="wcard" style="margin:0 0 8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(x.e)} ${esc(x.n)} <small style="color:var(--mute)">${x.w.length}</small></b>${x.w.length>=4?`<button class="pc-mini" data-tp="${i}">Practise</button>`:''}</div><div style="font-size:14px;color:var(--mute);margin-top:4px">${x.w.map(id=>esc((D[id]||{}).f||id)).join(' · ')}</div></div>`).join('')+`<button class="reset" id="tpre" style="margin:4px auto 0;display:block">Re-sort with AI</button>`,'happy');
+  m.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{m.remove();topicPractice(+b.dataset.tp)});const re=m.querySelector('#tpre');if(re)re.onclick=()=>{m.remove();groupTopics()}}
+function topicPractice(i){const T=((S.topics||{})[S.lang]||{}).t||[],x=T[i];if(!x)return;const D=CD(),cs=x.w.map(id=>D[id]).filter(c=>c&&c.b);if(cs.length<4)return;rebuildMy();const pool=live().map(c=>[c.f]),q=[];
+  sh(cs).slice(0,8).forEach((c,k)=>{const w=[c.f,c.b,c.ex];q.push(k%2?{t:'listen',q:'Tap what you hear',say:c.f,opts:sh([c.b,...distract(w,1)]),a:c.b,speak:c.f}:{t:'mc',q:`How do you say “${short(c.b)}”?`,opts:sh([c.f,...distract(w,0)]),a:c.f,speak:c.f});if(c.ex&&c.ex[0]&&k<4){const z=mkCloze(w,pool);if(z)q.push(z)}});
+  session(x.e+' '+x.n,sh(q));L.again=()=>topicPractice(i)}
+{const _wv=wordsView;wordsView=function(h,all){_wv(h,all);try{const wq=document.getElementById('wq');if(wq&&!document.getElementById('tpb')){const has=((S.topics||{})[S.lang]||{}).t;wq.insertAdjacentHTML('beforebegin',`<div class="wrow2" style="margin:0"><button id="tpb">🗂️ ${has?'Words by topic':'Group into topics with AI'}</button></div>`);document.getElementById('tpb').onclick=()=>has?topicsModal():groupTopics()}}catch(e){}}}
+
+/* ---- monthly XP target (on the home goal card) ---- */
+const MGOALS=[300,600,1000,1500,2500];
+function monthXP(){const k=today().slice(0,7),H=S.hist||{};return Object.keys(H).filter(d=>d.slice(0,7)===k).reduce((a,d)=>a+H[d],0)}
+function monthLine(){const g=S.mgoal||600,x=monthXP(),mn=new Date().toLocaleString('en-GB',{month:'long'}),dl=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate()-new Date().getDate()+1,pace=Math.max(0,Math.ceil((g-x)/dl));
+  return `<button class="mline" id="mgl" title="Tap to change your monthly target"><span>📅 ${mn}: <b>${x}</b> / ${g} XP</span><span class="mbar2"><i style="width:${Math.min(100,x/g*100)}%"></i></span><small>${x>=g?'Monthly target hit 🎉':`≈${pace} XP a day to make it`}</small></button>`}
+{const _h=home;home=function(){_h();try{const gt=document.querySelector('.hero .gt');if(gt&&!document.getElementById('mgl')){gt.insertAdjacentHTML('beforeend',monthLine());document.getElementById('mgl').onclick=()=>{S.mgoal=MGOALS[(MGOALS.indexOf(S.mgoal||600)+1)%MGOALS.length];save();const y=scrollY;home();scrollTo(0,y)}}}catch(e){}}}
+ACH.push(['month','📅','Monthly target','Hit your monthly XP target',()=>monthXP()>=(S.mgoal||600)],['voice','🎙️','Brave voice','Record yourself 10 times',()=>stv('recs')>=10],['level','📊','Know thyself','Get a level estimate in Chat',()=>Object.keys(S.lvEst||{}).length>=1]);
+
 applyLang();home();initSync();
+</script>
+<!-- Parola usability and accessibility enhancements -->
+<style id="parola-polish">
+  .skip-link{position:fixed;left:12px;top:12px;z-index:1000;padding:11px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800;transform:translateY(-160%);transition:transform .16s ease}
+  .skip-link:focus{transform:translateY(0);outline:3px solid var(--selb);outline-offset:3px}
+  #app:focus{outline:none}
+  :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--selb);outline-offset:3px}
+  :where(input,select,textarea){scroll-margin-top:84px}
+  .tabs{padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+  .tab,.flag,.x,.pbtn,.opt,.tile{min-height:44px}
+  .tab{justify-content:center}
+  button:disabled{cursor:not-allowed}
+  @media(max-width:600px){
+    input,select,textarea{font-size:16px!important}
+    .lesson{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
+  @media(forced-colors:active){
+    :where(button,a,input,select,textarea):focus-visible{outline:2px solid Highlight}
+  }
+</style>
+<script id="parola-polish-script">
+(()=>{
+  const app=document.getElementById('app');
+  if(!app)return;
+  app.setAttribute('role','main');
+  app.setAttribute('aria-label','Parola language learning');
+  app.setAttribute('tabindex','-1');
+  const skip=document.createElement('a');
+  skip.className='skip-link';
+  skip.href='#app';
+  skip.textContent='Skip to main content';
+  skip.addEventListener('click',()=>{requestAnimationFrame(()=>app.focus({preventScroll:true}));});
+  document.body.insertBefore(skip,document.body.firstChild);
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape')return;
+    const active=document.activeElement;
+    if(active&&active.matches('input,textarea,select,[contenteditable="true"]'))return;
+    const glossary=document.querySelector('.gpop');
+    if(glossary&&typeof window.hideG==='function'){window.hideG();return;}
+    const modal=document.querySelector('.modal');
+    if(modal){modal.remove();return;}
+  });
+
+})();
 </script>
 </body>
 </html>
