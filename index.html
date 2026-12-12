@@ -2448,17 +2448,17 @@ function lesson(){hideG();
     $.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{
       const ch=b.dataset.acc,s=ti.selectionStart??ti.value.length,en=ti.selectionEnd??ti.value.length;
       ti.value=ti.value.slice(0,s)+ch+ti.value.slice(en);
-      L.typed=ti.value;ti.focus();ti.setSelectionRange(s+ch.length,s+ch.length);
+      L.typed=ti.value;ti.focus({preventScroll:true});ti.setSelectionRange(s+ch.length,s+ch.length);
       const c=document.getElementById('ck');if(c)c.disabled=!ti.value.trim();
     });
-    if(!L.res)ti.focus();
+    if(!L.res)ti.focus({preventScroll:true});
   }
   const mic=document.getElementById('mic');if(mic)mic.onclick=()=>listen(e);
   const sk=document.getElementById('skp');if(sk)sk.onclick=()=>{stopSay();L.rec=false;try{L.r&&L.r.abort()}catch(_){}L.solved++;L.i++;L.msg='';lesson()};
   const rp=document.getElementById('rp');if(rp)rp.onclick=()=>say(e.speak);
   const rps=document.getElementById('rps');if(rps)rps.onclick=()=>say(e.speak,0,true);
   const ck=document.getElementById('ck');if(ck)ck.onclick=check;
-  const nx=document.getElementById('nx');if(nx)nx.onclick=next,nx.focus();
+  const nx=document.getElementById('nx');if(nx){nx.onclick=next;try{nx.focus({preventScroll:true})}catch(x){}}
 }
 const speakOn=()=>!!S.speak;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2785,7 +2785,7 @@ function placeG(g){if(!GP)return;let b=0;const bars=[...document.querySelectorAl
   if(bars.length)b=innerHeight-Math.min(...bars.map(x=>x.getBoundingClientRect().top));
   else{const f=document.querySelector('.foot');if(f){const t=f.getBoundingClientRect().top;if(t>innerHeight*.45&&t<innerHeight)b=innerHeight-t}}
   GP.style.bottom=Math.max(0,b)+'px';
-  const r=g.getBoundingClientRect(),top=GP.getBoundingClientRect().top;if(r.bottom>top-6)scrollBy(0,r.bottom-top+14)}
+  }
 async function aiGloss(w,ctx){const k=S.lang+'|'+clean(w);if(GC[k])return GC[k];const sm=await getSM();if(!sm)return null;const r=await sm([{role:'user',content:`In the ${LN()} sentence "${ctx}", what does "${clean(w)}" mean here? Reply with only a short English meaning of 1-5 words, nothing else.`}],{cache:false});const v=String(r&&r.text||'').trim().split('\n')[0].replace(/^["']|["'.]$/g,'').slice(0,80);if(v){GC[k]=v;try{localStorage.setItem('parola-gloss',JSON.stringify(GC))}catch(e){}}return v||null}
 function showG(g){
   if(GE===g)return hideG();hideG();GE=g;g.classList.add('on');
@@ -3983,7 +3983,8 @@ function say(t,n=0,slow=false,onEnd=null,langCode=null){
   return say0(t,n,slow,onEnd,langCode)}
 
 /* ---- screen transitions ---- */
-{let lastScr='';const mo=new MutationObserver(()=>{const id=L?'L'+L.ui+'-'+L.li+'-'+L.i:TAB+(typeof CS!=='undefined'&&CS?'cs':'')+(typeof RDV!=='undefined'?RDV:'');if(id===lastScr)return;lastScr=id;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;$.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}});mo.observe($,{childList:true})}
+let LY=0;addEventListener('scroll',()=>{LY=scrollY},{passive:true});
+{let lastScr='';const mo=new MutationObserver(()=>{const id=L?'L'+L.ui+'-'+L.li+'-'+L.i:TAB+(typeof CS!=='undefined'&&CS?'cs':'')+(typeof RDV!=='undefined'?RDV:'');if(id===lastScr){if(Math.abs(scrollY-LY)>2){const y=LY;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))}return}lastScr=id;if(L){scrollTo(0,0);LY=0}try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;$.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}});mo.observe($,{childList:true})}
 
 /* ---- map: every unit is a stop on a journey ---- */
 const CITIES={it:'Milano🏙️|Venezia🚤|Verona💕|Bologna🍝|Firenze⛪|Pisa🗼|Siena🐎|Roma🏛️|Napoli🍕|Amalfi🍋|Bari⛵|Palermo🌋',fr:'Paris🗼|Lille🧇|Strasbourg🥨|Annecy🏔️|Lyon🦁|Avignon🌉|Marseille⛵|Nice🌴|Bordeaux🍷|Mont-Saint-Michel🏰|Nantes🐘|Rouen⛪',es:'Madrid🏛️|Toledo⚔️|Barcelona🎨|Valencia🥘|Granada🕌|Sevilla💃|Málaga🏖️|Salamanca📚|Bilbao🎭|San Sebastián🍤|Santiago⛪|Ibiza🌅',pt:'Rio de Janeiro🏖️|São Paulo🏙️|Paraty⛵|Ouro Preto⛪|Brasília🏛️|Salvador🥁|Recife🎭|Fortaleza🌴|Manaus🌳|Foz do Iguaçu💦|Florianópolis🏄|Lisboa🚋',de:'Berlin🐻|Hamburg⚓|Köln⛪|Heidelberg🏰|München🍺|Neuschwanstein🏰|Dresden🎻|Leipzig📚|Frankfurt🏦|Bremen🐓',ru:'Moskva🏰|Sankt-Peterburg⛲|Kazan🕌|Sochi🏖️|Baikal🏞️|Vladivostok⚓',lt:'Vilnius🏰|Trakai🛶|Kaunas⛪|Šiauliai✝️|Klaipėda⚓|Nida🏖️|Palanga🌅',zh:'Běijīng🏯|Shànghǎi🌆|Xī\'ān🗿|Chéngdū🐼|Guìlín⛰️|Hángzhōu🍵',yue:'Central🏙️|Tsim Sha Tsui🌃|Mong Kok🛍️|Lantau🗿|Stanley⛵|Sai Kung🏝️',hi:'Dilli🕌|Agra🕍|Jaipur🏰|Varanasi🪔|Mumbai🌆|Goa🏖️|Rishikesh🧘|Kolkata🚋'};
@@ -4436,6 +4437,11 @@ applyLang();home();initSync();
   @media(forced-colors:active){
     :where(button,a,input,select,textarea):focus-visible{outline:2px solid Highlight}
   }
+
+/* keep the check / feedback bar on screen instead of scrolling to it */
+.lesson>.foot{position:sticky;bottom:0;z-index:6;background:var(--bg)}
+.lesson>.foot.ok{background:var(--okbg)}.lesson>.foot.bad{background:var(--badbg)}
+@media(max-width:600px){.lesson{padding-bottom:0!important}}
 </style>
 <script id="parola-polish-script">
 (()=>{
