@@ -2129,9 +2129,63 @@ mk('Feelings','#f59e0b',`khush:happy:ख़ुश|udaas:sad:उदास|thaka h
 ru:{n:'Russian',f:'🇷🇺',tts:'ru-RU',U:[mk('Greetings','#e4572e',`privet:hi:привет|zdravstvuyte:hello (formal):здравствуйте|dobroe utro:good morning:доброе утро|dobryy vecher:good evening:добрый вечер|spasibo:thank you:спасибо|pozhaluysta:please / you're welcome:пожалуйста|da:yes:да|net:no:нет|izvinite:excuse me / sorry:извините|do svidaniya:goodbye:до свидания|poka:bye:пока|ochen priyatno:nice to meet you:очень приятно`,`Kak dela?=How are you?=Как дела?|Menya zovut Mark i ya zhivu v Londone=My name is Mark and I live in London=Меня зовут Марк и я живу в Лондоне|Ya ne ponimayu, govorite medlennee, pozhaluysta=I don't understand, please speak more slowly=Я не понимаю, говорите медленнее, пожалуйста|Vy govorite po-angliyski?=Do you speak English?=Вы говорите по-английски?|Spasibo bolshoe!=Thank you very much!=Спасибо большое!|Do zavtra, poka!=See you tomorrow, bye!=До завтра, пока!`),mk('Food & drink','#3a9d5d',`voda:water:вода|khleb:bread:хлеб|moloko:milk:молоко|kofe:coffee:кофе|chay:tea:чай|pivo:beer:пиво|vino:wine:вино|syr:cheese:сыр|myaso:meat:мясо|ryba:fish:рыба|yabloko:apple:яблоко|schyot:bill:счёт`,`Ya khochu kofe s molokom=I want coffee with milk=Я хочу кофе с молоком|Mozhno chay, pozhaluysta?=Can I have tea, please?=Можно чай, пожалуйста?|Ya ne em myaso, ya lyublyu rybu=I don't eat meat, I love fish=Я не ем мясо, я люблю рыбу|Schyot, pozhaluysta=The bill, please=Счёт, пожалуйста|Eto ochen vkusno!=This is very tasty!=Это очень вкусно!|Vchera my pili pivo v bare=Yesterday we drank beer in a bar=Вчера мы пили пиво в баре`),mk('Travel','#9b5de5',`gde:where:где|vokzal:train station:вокзал|aeroport:airport:аэропорт|gostinitsa:hotel:гостиница|bilet:ticket:билет|poezd:train:поезд|ulitsa:street:улица|nalevo:left:налево|napravo:right:направо|pryamo:straight ahead:прямо|metro:metro:метро|skolko:how much / how many:сколько`,`Gde metro?=Where is the metro?=Где метро?|Skolko stoit bilet?=How much does the ticket cost?=Сколько стоит билет?|Idite pryamo, potom nalevo=Go straight, then left=Идите прямо, потом налево|Poezd opazdyvaet na dvadtsat minut=The train is twenty minutes late=Поезд опаздывает на двадцать минут|Ya ishchu gostinitsu=I'm looking for a hotel=Я ищу гостиницу|Zavtra my poedem v Moskvu=Tomorrow we will go to Moscow=Завтра мы поедем в Москву`)]}};
 const LN=()=>(LANGS[S.lang]||LANGS.it).n,TTS=()=>(LANGS[S.lang]||LANGS.it).tts;
 let SPK={};
-let AC;
-function sfx(ok){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const n=AC.currentTime;
- (ok?[[659,0],[880,.1],[1175,.2]]:[[311,0],[233,.16]]).forEach(([f,t])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,n+t);g.gain.linearRampToValueAtTime(.2,n+t+.02);g.gain.exponentialRampToValueAtTime(.001,n+t+(ok?.18:.3));o.connect(g);g.connect(AC.destination);o.start(n+t);o.stop(n+t+.35)})}catch(e){}}
+let AC,AC_BUS;
+function getAC(){
+  AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume();
+  if(!AC_BUS){
+    const comp=AC.createDynamicsCompressor();
+    comp.threshold.value=-14;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.15;
+    comp.connect(AC.destination);AC_BUS=comp;
+  }
+  return AC;
+}
+function playTone(freq,delay=0,dur=.28,vol=.16,style){
+  try{
+    const ac=getAC(),t=ac.currentTime+delay,st=style||LOC.sfxStyle||'bell';
+    const filt=ac.createBiquadFilter(),env=ac.createGain();
+    filt.type='lowpass';filt.connect(env);env.connect(AC_BUS);
+    if(st==='miss'){
+      filt.frequency.setValueAtTime(680,t);filt.frequency.exponentialRampToValueAtTime(240,t+dur);
+      env.gain.setValueAtTime(.0001,t);env.gain.linearRampToValueAtTime(vol,t+.012);env.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      const o=ac.createOscillator();o.type='triangle';
+      o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*.94,t+dur);
+      o.connect(filt);o.start(t);o.stop(t+dur+.03);return;
+    }
+    const layers=st==='marimba'
+      ?[['triangle',1,1,1],['sine',4,.24,.22]]
+      :st==='harp'
+        ?[['triangle',1,.78,1.25],['sine',1.0025,.55,1.3],['sine',2,.18,.65]]
+        :[['sine',1,1,1],['triangle',2,.3,.55],['sine',3,.11,.3]];
+    const cutStart=st==='marimba'?2600:st==='harp'?2400:3800;
+    const cutEnd=st==='marimba'?650:st==='harp'?850:1200;
+    filt.frequency.setValueAtTime(cutStart,t);filt.frequency.exponentialRampToValueAtTime(cutEnd,t+dur);
+    env.gain.setValueAtTime(.0001,t);env.gain.linearRampToValueAtTime(vol,t+(st==='harp'?.014:.007));
+    env.gain.exponentialRampToValueAtTime(.0001,t+dur*(st==='harp'?1.25:1));
+    layers.forEach(([type,mult,amp,dScale])=>{
+      const o=ac.createOscillator(),g=ac.createGain(),d=dur*dScale;
+      o.type=type;o.frequency.setValueAtTime(freq*mult,t);
+      g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+      o.connect(g);g.connect(filt);o.start(t);o.stop(t+d+.04);
+    });
+  }catch(e){}
+}
+const PENTA=[0,2,4,7,9,12,14,16];
+function sfxCorrect(combo=1){
+  const semi=PENTA[Math.min(Math.max(0,combo-1),PENTA.length-1)];
+  const k=Math.pow(2,semi/12),root=523.25*k;
+  playTone(root,0,.17,.16);
+  playTone(root*1.25,.055,.22,.14);
+  playTone(root*1.5,.095,.34,.17);
+  if(combo>=5&&combo%5===0){
+    playTone(root*2,.16,.38,.13);
+    playTone(root*2.5,.22,.46,.11);
+  }
+}
+function sfx(ok){
+  if(ok)sfxCorrect(1);
+  else{playTone(246.94,0,.16,.18,'miss');playTone(196,.095,.26,.16,'miss')}
+}
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>s.toLowerCase().replace(/[.,!?¿¡]/g,'').replace(/\bthat\b/g,' ').replace(/\s+/g,' ').trim();
 let S={xp:0,streak:0,last:'',done:{},lang:'it',langs:{}};
@@ -2544,7 +2598,7 @@ function fbDiff(e){const g=L.given;if(g==null||g==='')return `<small>Answer: ${e
 function next(){stopSay();L.heard='';L.msg='';L.typed='';L.alt=false;L.accNote='';L.given=null;L.i++;L.sel=null;L.built=[];L.res=null;lesson()}
 
 function today(){return new Date().toISOString().slice(0,10)}
-function fan(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const n=AC.currentTime;[[523,0,.25],[659,.13,.25],[784,.26,.25],[1047,.39,.8],[784,.39,.8],[659,.39,.8]].forEach(([f,t,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,n+t);g.gain.linearRampToValueAtTime(.18,n+t+.02);g.gain.exponentialRampToValueAtTime(.001,n+t+d);o.connect(g);g.connect(AC.destination);o.start(n+t);o.stop(n+t+d+.05)})}catch(e){}}
+function fan(){[[523.25,0,.26,.16],[659.25,.09,.28,.16],[783.99,.18,.3,.17],[1046.5,.28,.75,.18],[1318.5,.31,.72,.11],[783.99,.28,.72,.1]].forEach(([f,t,d,v])=>playTone(f,t,d,v))}
 function out(){
   $.innerHTML=`<div class="end"><div class="big">💔</div><h1>Out of hearts</h1><p>Review the words and try the lesson again.</p><button class="go" id="r" style="margin-top:20px">Try again</button><button class="reset" id="h" style="margin-top:14px">Back to home</button></div>`;
   document.getElementById('r').onclick=()=>L.rev?review():start(L.ui,L.li);
@@ -2695,6 +2749,14 @@ function profile(){
       <div class='srow-h'><label for='vrate'>Speech speed</label><small id='vrval'>${Math.round((Number(LOC.rate)||0.9)*100)}%</small></div>
       <input id='vrate' type='range' min='0.65' max='1.15' step='0.05' value='${Number(LOC.rate)||0.9}' style='width:100%'>
     </div>
+    <div class='srow'>
+      <div class='srow-h'><label for='sfxsel'>Answer chime</label><button class='stog' id='sfxtest'>▶ Test</button></div>
+      <select id='sfxsel' class='ssel'>
+        <option value='bell' ${(LOC.sfxStyle||'bell')==='bell'?'selected':''}>Warm Bell</option>
+        <option value='marimba' ${LOC.sfxStyle==='marimba'?'selected':''}>Marimba Pop</option>
+        <option value='harp' ${LOC.sfxStyle==='harp'?'selected':''}>Soft Harp</option>
+      </select>
+    </div>
     <div class='srow-h'><label>Speaking exercises (mic)</label><button class='stog ${S.speak?'on':''}' id='spktog'>${S.speak?'On':'Off'}</button></div>
     ${S.lang==='zh'||S.lang==='yue'?`<div class='srow-h'><label>Show Hanzi characters (汉字)</label><button class='stog ${S.hanzi?'on':''}' id='hztog'>${S.hanzi?'On':'Off'}</button></div>`:''}
   </details>`;
@@ -2737,6 +2799,8 @@ function profile(){
   const vsel=document.getElementById('vsel');if(vsel)vsel.onchange=()=>{LOC.voices=LOC.voices||{};LOC.voices[S.lang]=vsel.value;saveLoc();pickVoice()};
   const vtest=document.getElementById('vtest');if(vtest)vtest.onclick=()=>say(GSPK[greet()]||greet());
   const vrate=document.getElementById('vrate');if(vrate)vrate.oninput=()=>{LOC.rate=+vrate.value;const r=document.getElementById('vrval');if(r)r.textContent=Math.round(LOC.rate*100)+'%';saveLoc()};
+  const sfxsel=document.getElementById('sfxsel');if(sfxsel)sfxsel.onchange=()=>{LOC.sfxStyle=sfxsel.value;saveLoc();sfxCorrect(1)};
+  const sfxtest=document.getElementById('sfxtest');if(sfxtest)sfxtest.onclick=()=>sfxCorrect(1);
   const spktog=document.getElementById('spktog');if(spktog)spktog.onclick=()=>{S.speak=!S.speak;save();profile()};
   const hztog=document.getElementById('hztog');if(hztog)hztog.onclick=()=>{S.hanzi=!S.hanzi;save();profile()};
   const ttsprov=document.getElementById('ttsprov');if(ttsprov)ttsprov.onchange=()=>{LOC.ttsProv=ttsprov.value;saveLoc();profile()};
@@ -3465,10 +3529,15 @@ const blitzTab=(()=>{
   let AC2=null;
   function tone(notes,type='sine',vol=.18){if(!BZ().opt.sfx)return;try{AC2=AC2||new (window.AudioContext||window.webkitAudioContext)();if(AC2.state==='suspended')AC2.resume();let t=AC2.currentTime;
     notes.forEach(([f,d])=>{const o=AC2.createOscillator(),g=AC2.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC2.destination);o.start(t);o.stop(t+d+.02);t+=d*.8})}catch(e){}}
-  const SFX={ok:()=>tone([[660,.09],[990,.14]],'triangle'),bad:()=>tone([[220,.12],[165,.2]],'square',.08),
-    combo:n=>tone([[523,.07],[659,.07],[784,.07],[1047+Math.min(n,20)*20,.16]],'triangle',.14),tick:()=>tone([[880,.05]],'sine',.08),
-    go:()=>tone([[1175,.22]],'triangle',.16),clear:()=>tone([[523,.08],[659,.08],[784,.08],[1047,.25]],'triangle',.16),
-    end:b=>b?tone([[784,.12],[988,.12],[1175,.12],[1568,.4]],'triangle',.16):tone([[523,.15],[440,.15],[349,.3]],'triangle',.14)};
+  const SFX={
+    ok:()=>{if(BZ().opt.sfx)sfxCorrect(Math.max(1,(G&&G.combo)||1))},
+    bad:()=>{if(BZ().opt.sfx)sfx(false)},
+    combo:n=>{if(BZ().opt.sfx)sfxCorrect(Math.max(5,n||5))},
+    tick:()=>tone([[880,.05]],'sine',.07),
+    go:()=>{if(BZ().opt.sfx){playTone(880,0,.16,.15);playTone(1318.5,.06,.28,.16)}},
+    clear:()=>{if(BZ().opt.sfx)sfxChest()},
+    end:b=>{if(BZ().opt.sfx){if(b)fan();else beep([[523.25,0,.2,.14],[440,.12,.22,.13],[349.23,.24,.38,.13]])}}
+  };
 
   let G=null,tick=null,W=[];
   function pick(n,pool,exclude){
@@ -3656,12 +3725,12 @@ q:[["Where is the sword?",["In the sea","Between Brutus's teeth","In Hugo's room
 `mais:but|sonne:rings|mon amie:my friend (female)|amie:friend (female)|camille:Camille (a name)|elle veut que je vienne:she wants me to come|vienne:come (subjunctive)|chez elle:at her place|chez:at the home of|en bourgogne:in Burgundy|bourgogne:Burgundy|la fête médiévale:the medieval festival|fête:festival / party|médiévale:medieval|dit-elle:she says|tu parles:you speak|parles:speak (you)|tu prends confiance en toi:you gain confidence|non:no|tu as intérêt à venir:you'd better come|venir:to come|ce mois-ci:this month|mois-ci:this month|cinquante:fifty|d'épargne:of savings|j'ai envie de:I feel like|j'ai confiance en elle:I trust her|sur le canapé:on the sofa|canapé:sofa|je finis par accepter:I end up accepting|finis:finish / end up|le voyage:the journey|voyage:journey|en retard:late|retard:delay|le wagon:the carriage|wagon:carriage|quand:when|enfin:finally|dit:says|tu viens d'arriver:you've just arrived|au bon moment:at the right moment|moment:moment|te trouver:to find you|te:you|trouver:to find|un costume:a costume|costume:costume|la famille:the family|famille:family|habite:lives|vieille:old (feminine)|au bord de:at the edge of|bord:edge|falaise:cliff|son petit frère:her little brother|frère:brother|hugo:Hugo (a name)|est en train de bouder:is busy sulking|le salon:the living room|salon:living room|il fait la tête:he's in a mood|parce qu'il a raté:because he failed|parce:because|son examen:his exam|examen:exam|explique:explains|il boude:he sulks|boude:sulks|tout le temps:all the time|anglais:English|demande:asks|les jeux vidéo:video games|jeux:games|vidéo:video|t'ont ramolli la cervelle:have turned your brain to mush|crie:shouts|je fais semblant de:I pretend to|fais:do / make|ne pas comprendre:not to understand|comprendre:to understand|le jardin:the garden|jardin:garden|il y a:there is|énorme:huge|chien:dog|gris:grey|qui ressemble à:that looks like|qui:who / that|ressemble:looks like|brutus:Brutus (the dog's name)|gentil:kind / gentle|bien qu'il ait:although he has|ait:has (subjunctive)|énormes:huge (plural)|regarde:look / looks at|il perd ses poils:he sheds his hair|perd:loses|poils:hairs / fur|partout:everywhere|je lui donne:I give him|donne:give|un biscuit:a biscuit|biscuit:biscuit|la mer:the sea|mer:sea|depuis:from / since|la terrasse:the terrace|terrasse:terrace|ça glisse:it's slippery|quand il pleut:when it rains|pleut:rains|j'ai l'habitude de:I'm used to|faire attention:to be careful|je recule:I step back|recule:step back|être prudent:to be careful|être:to be|prudent:careful|le lendemain:the next day|lendemain:next day|tout le village:the whole village|village:village|déguisé:in costume / dressed up|fait partie de:is part of|chevaliers:knights|son oncle:her uncle|oncle:uncle|adore:loves|les jeunes:the young ones|jeunes:young (people)|ils doivent:they have to|doivent:must (they)|toute l'année:all year round|l'année:the year|un homme:a man|homme:man|grand:big / tall|chapeau:hat|avez-vous:do you have|votre:your (formal)|identité:identity|je commence à paniquer:I'm beginning to panic|commence:begin / begins|paniquer:to panic|rit:laughs|il joue un rôle:he's playing a role|joue:plays|rôle:role|réponds:answer (command)|comme:like / as|chevalier:knight|je n'ai jamais vu:I have never seen|jamais:never|vu:seen|moustache:moustache|et puis:and then|puis:then|j'ai beau chercher:however hard I look for|chercher:to look for|mes mots:my words|mots:words|rien ne vient:nothing comes|rien:nothing|vient:comes|devant tout le monde:in front of everyone|devant:in front of|tout le monde:everyone|monde:world / people|horrible:horrible|l'homme:the man|sourit:smiles|si vous avez:if you have|montrez-les:show them|sinon:otherwise|vous aurez:you will have|aurez:will have (you)|que je viens d'acheter:that I've just bought|d'acheter:to buy|acheter:to buy|il goûte:he tastes (it)|goûte:tastes|bon:good / fine|je vous épargne:I spare you|pour aujourd'hui:for today|l'après-midi:the afternoon|tournoi:tournament|l'année dernière:last year|dernière:last (feminine)|le groupe:the group|groupe:group|a été étrillé:was thrashed|cette fois:this time|cette:this (feminine)|fois:time (occasion)|on va les défoncer:we're going to smash them|va:goes / is going|celui qui gagne:whoever wins|celui:the one|gagne:wins|l'épée d'or:the golden sword|l'épée:the sword|d'or:golden / of gold|pendant un an:for a year|an:year|en courant:running|courant:running|je viens d'égarer:I've just mislaid|d'égarer:to mislay|furieuse:furious (feminine)|me dit-elle:she tells me|je ne lui aurais rien donné:I wouldn't have given him anything|aurais:would have|donné:given|sont:are|quelqu'un:someone|a pris:took|pris:taken|l'oncle:the uncle|crier:to shout|avant que le tournoi commence:before the tournament starts|aussi:also|elle dit abhorrer:she says she loathes|je me rends compte que:I realise that|rends:(se rendre compte = to realise)|n'est plus:is no longer|à moins que ce soit lui:unless it's him|le voleur:the thief|voleur:thief|on trouve:we find|trouve:find / finds|derrière:behind|la grange:the barn|grange:barn|entre les dents:between his teeth|entre:between|dents:teeth|il est sur le point de:he's about to|la cacher:hide it|cacher:to hide|un trou:a hole|trou:hole|trompé:(se tromper = to be wrong)|pardon:sorry|encore:still / again|si vous criez:if you shout|criez:shout (you, plural)|en caressant:stroking|caressant:stroking|tu vois:you see|vois:see (you)|ce chien:this dog|gâteaux:cakes|le maire:the mayor|maire:mayor|le règlement:the rules|règlement:rules / regulations|deux fêtes par an:two festivals a year|fêtes:festivals / parties|sait tout gérer:knows how to handle everything|sait:knows|j'ai appris:I learned|appris:learned|ce week-end:this weekend|week-end:weekend|soi:oneself|ce que je pense:what I think|pense:think|sans avoir peur:without being afraid|peur:fear|l'anglais:the Englishman / English|reviendra:will come back|un soir:one evening|il vaut mieux être prudent:it's better to be careful|une vieille demeure:an old mansion|un tel chapeau:such a hat|trêve de plaisanteries:joking aside|des griffes énormes:huge claws|un échantillon de fromage:a sample of cheese|fromage:cheese|bande d'abrutis:bunch of idiots|cette histoire:this business / this story|la vérité:the truth|le mensonge:lying|toutes les règles:all the rules|tous nos efforts:all our efforts|réduits à néant:reduced to nothing|un excédent de gâteaux:a surplus of cakes|c'est la trêve:it's a truce`.split('|').forEach(x=>XG.fr.push(x.split(':')));
 /* ---------- v3: rewards (combos, levels, chests, achievements, quests, freezes), mascot and pictures ---------- */
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-function beep(seq,type){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const n=AC.currentTime;seq.forEach(([f,t,d,v])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,n+t);g.gain.linearRampToValueAtTime(v||.18,n+t+.02);g.gain.exponentialRampToValueAtTime(.001,n+t+d);o.connect(g);g.connect(AC.destination);o.start(n+t);o.stop(n+t+d+.05)})}catch(e){}}
-/* correct-answer chime that climbs a note with every answer in a row */
-function sfxCombo(c){const k=Math.pow(2,Math.min(c-1,12)/12),b=[[659,0,.16],[880,.09,.16],[1175,.18,.22]].map(([f,t,d])=>[f*k,t,d]);if(c>=5&&c%5===0)b.push([1568*k,.3,.35,.12],[2093*k,.38,.4,.1]);beep(b)}
-const sfxChest=()=>beep([[523,0,.2],[659,.08,.2],[784,.16,.2],[1047,.24,.3],[1319,.34,.5,.14],[1568,.44,.7,.12]],'triangle');
-const sfxLevel=()=>beep([[392,0,.18],[523,.12,.18],[659,.24,.18],[784,.36,.5],[1047,.5,.9,.14]],'triangle');
-const sfxAch=()=>beep([[880,0,.15],[1175,.1,.15],[1760,.2,.45,.12]]);
+function beep(seq){seq.forEach(([f,t,d,v])=>playTone(f,t,d||.22,v||.15))}
+/* correct-answer chime that climbs a major pentatonic scale on streaks */
+function sfxCombo(c){sfxCorrect(c||1)}
+const sfxChest=()=>beep([[523.25,0,.24,.15],[659.25,.07,.24,.15],[783.99,.14,.26,.16],[1046.5,.22,.34,.17],[1318.5,.3,.48,.14],[1567.98,.38,.65,.12]]);
+const sfxLevel=()=>beep([[392,0,.22,.15],[523.25,.1,.24,.16],[659.25,.2,.26,.16],[783.99,.3,.45,.17],[1046.5,.42,.8,.18],[1318.5,.45,.75,.11]]);
+const sfxAch=()=>beep([[880,0,.2,.14],[1174.66,.08,.24,.15],[1567.98,.16,.48,.14]]);
 
 /* Pip the parrot: Parola's mascot */
 function mascot(m,sz){sz=sz||64;const happy=m!=='sad',eyes=happy?`<path d="M38 30q4-5 8 0M54 30q4-5 8 0" stroke="#1f2a44" stroke-width="3.2" fill="none" stroke-linecap="round"/>`:`<circle cx="42" cy="31" r="3.6" fill="#1f2a44"/><circle cx="58" cy="31" r="3.6" fill="#1f2a44"/><path d="M36 24l9 3M64 24l-9 3" stroke="#1f2a44" stroke-width="2.6" stroke-linecap="round"/>`;
@@ -4423,7 +4492,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='12 Dec 2026 · v5.3';
+const BUILD='12 Dec 2026 · v5.4';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
