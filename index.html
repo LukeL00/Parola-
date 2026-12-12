@@ -4299,6 +4299,23 @@ fr:"joyeux noël:Merry Christmas|joyeux:merry / happy|noël:Christmas|à toute l
 pt:"feliz natal:Merry Christmas|feliz:happy / merry|natal:Christmas|para toda a família:for the whole family|toda:all / whole|família:family|hoje à noite:tonight|noite:night|monta:puts up / assembles|a árvore de natal:the Christmas tree|árvore:tree|comprei:I bought|um presente:a present|presente:present|para minha irmã:for my sister|minha:my|irmã:sister|a ceia de natal:Christmas Eve dinner|ceia:supper|começa:starts|às dez da noite:at ten at night|dez:ten|o papai noel:Father Christmas|papai noel:Father Christmas|chega:arrives|de helicóptero:by helicopter|helicóptero:helicopter|no shopping:at the shopping centre|shopping:shopping centre|o panetone:panettone|panetone:panettone|com café:with coffee|café:coffee|é perfeito:is perfect|perfeito:perfect|no amigo secreto:in Secret Santa|amigo secreto:Secret Santa|eu tirei:I drew / I got|tirei:I drew|meu chefe:my boss|chefe:boss|as crianças:the children|crianças:children|adoram:love|enfeitar:to decorate|a casa:the house|casa:house|na véspera de natal:on Christmas Eve|véspera:eve|a família toda:the whole family|se reúne:gets together|vamos passar:we're going to spend|passar:to spend|o réveillon:New Year's Eve party|réveillon:New Year's Eve party|na praia:on the beach|praia:beach|à meia-noite:at midnight|meia-noite:midnight|tem fogos:there are fireworks|fogos:fireworks|em copacabana:in Copacabana|copacabana:Copacabana|vamos brindar:let's toast|brindar:to toast|ao ano novo:to the new year|ano novo:new year"};
 for(const l in EG)if(XG[l])EG[l].split('|').forEach(x=>{const i=x.indexOf(':');XG[l].push([x.slice(0,i),x.slice(i+1)])})}
 
+/* ---- install as an app ---- */
+const PAGES_URL='https://lukel00.github.io/Parola-/';
+let INSTALL_EVT=null;
+addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();INSTALL_EVT=ev;if(TAB==='learn'&&!L)home();else if(TAB==='profile')profile()});
+addEventListener('appinstalled',()=>{INSTALL_EVT=null;S.installed=1;save();toast('📲','Parola is installed','Open it from your home screen')});
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const onClaude=()=>/claude\.ai|claudeusercontent|anthropic/.test(location.host)||!/^https?:$/.test(location.protocol);
+function installHTML(compact){if(isStandalone())return '';
+  if(INSTALL_EVT)return `<div class="wid" style="${compact?'':'margin:0'}"><div class="lgtier"><span class="lgi">📲</span><span style="flex:1;min-width:0"><b>Install Parola as an app</b><div style="font-size:13px;color:var(--mute)">Its own icon on your home screen, full screen, works offline.</div></span></div><div class="wrow2"><button class="pri" id="inst" style="background:var(--green);color:#fff;border-color:transparent">Install</button>${compact?`<button id="instx">Not now</button>`:''}</div></div>`;
+  if(compact)return '';
+  if(onClaude())return `<div class="wid" style="margin:0"><div class="lgtier"><span class="lgi">📲</span><span style="flex:1;min-width:0"><b>Get Parola as an app</b><div style="font-size:13px;color:var(--mute)">Open the app version in Chrome, then tap <b>Install</b> (or ⋮ → Install app). Bring your progress with Export / Import below.</div></span></div><div class="wrow2"><a href="${PAGES_URL}" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:9px 10px;border-radius:12px;background:var(--green);color:#fff;font-weight:800;text-decoration:none">Open the app version</a></div></div>`;
+  return `<div class="wid" style="margin:0"><div class="lgtier"><span class="lgi">📲</span><span style="flex:1;min-width:0"><b>Install Parola as an app</b><div style="font-size:13px;color:var(--mute)">In Chrome tap ⋮ → <b>Install app</b> (or Add to Home screen). On iPhone: Share → Add to Home Screen.</div></span></div></div>`}
+{const _h=home;home=function(){_h();try{if(!INSTALL_EVT||S.instx===today())return;const hero=document.querySelector('.hero');if(hero){hero.insertAdjacentHTML('afterend',installHTML(true));bindInstall()}}catch(e){}}}
+{const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(c&&!isStandalone()){c.insertAdjacentHTML('afterbegin',installHTML(false));bindInstall()}}catch(e){}}}
+function bindInstall(){const b=document.getElementById('inst');if(b)b.onclick=async()=>{if(!INSTALL_EVT)return;INSTALL_EVT.prompt();try{const r=await INSTALL_EVT.userChoice;if(r&&r.outcome==='accepted'){INSTALL_EVT=null}}catch(e){}if(TAB==='profile')profile();else home()};
+  const x=document.getElementById('instx');if(x)x.onclick=()=>{S.instx=today();save();home()}}
+
 applyLang();home();initSync();
 </script>
 </body>
