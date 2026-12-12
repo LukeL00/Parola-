@@ -4399,6 +4399,20 @@ function monthLine(){const g=S.mgoal||600,x=monthXP(),mn=new Date().toLocaleStri
 {const _h=home;home=function(){_h();try{const gt=document.querySelector('.hero .gt');if(gt&&!document.getElementById('mgl')){gt.insertAdjacentHTML('beforeend',monthLine());document.getElementById('mgl').onclick=()=>{S.mgoal=MGOALS[(MGOALS.indexOf(S.mgoal||600)+1)%MGOALS.length];save();const y=scrollY;home();scrollTo(0,y)}}}catch(e){}}}
 ACH.push(['month','📅','Monthly target','Hit your monthly XP target',()=>monthXP()>=(S.mgoal||600)],['voice','🎙️','Brave voice','Record yourself 10 times',()=>stv('recs')>=10],['level','📊','Know thyself','Get a level estimate in Chat',()=>Object.keys(S.lvEst||{}).length>=1]);
 
+/* ---- 🎲 Random mix: a purely random handful of your words, every time ---- */
+let RNDLAST=[];
+function randomMix(){rebuildMy();const all=live().filter(c=>c.b);if(all.length<4){toast('🎲','Add a few words first','You need at least 4 of your own words');return}
+  let src=all.filter(c=>!RNDLAST.includes(fold(c.f)));if(src.length<Math.min(10,all.length))src=all.slice();
+  const pick=sh(src).slice(0,Math.min(10,src.length));RNDLAST=pick.map(c=>fold(c.f));
+  const pool=live().map(c=>[c.f]),q=[];
+  pick.forEach((c,k)=>{const w=[c.f,c.b,c.ex],r=Math.random();
+    if(c.ex&&c.ex[0]&&r<.3){const z=mkCloze(w,pool);if(z){q.push(z);return}}
+    if(canType(c.f)&&r<.5){q.push({t:'type',q:`Type the ${LN()} for “${short(c.b)}”`,a:c.f,speak:c.f});return}
+    q.push(r<.75?{t:'mc',q:`How do you say “${short(c.b)}”?`,opts:sh([c.f,...distract(w,0)]),a:c.f,speak:c.f}:{t:'listen',q:'Tap what you hear',say:c.f,opts:sh([c.b,...distract(w,1)]),a:c.b,speak:c.f})});
+  session('a random mix of your words',sh(q));L.again=randomMix}
+{const _h=home;home=function(){_h();try{const g=document.querySelector('.pgrid');if(g&&!document.querySelector('[data-pr=rnd]')&&live().filter(c=>c.b).length>=4){const my=g.querySelector('[data-pr=my]');const html=`<button class="pgbtn" data-pr="rnd"><span class="pgi">🎲</span><span><b>Random mix</b><small>10 random words</small></span></button>`;if(my)my.insertAdjacentHTML('afterend',html);else g.insertAdjacentHTML('afterbegin',html);const b=g.querySelector('[data-pr=rnd]');b.onclick=()=>{saveHomePos(b);randomMix()}}}catch(e){}}}
+{const _wv=wordsView;wordsView=function(h,all){_wv(h,all);try{const t=document.getElementById('tpb');if(t&&!document.getElementById('rndb')){t.insertAdjacentHTML('beforebegin',`<button id="rndb">🎲 Random mix</button>`);document.getElementById('rndb').onclick=randomMix}}catch(e){}}}
+
 applyLang();home();initSync();
 </script>
 <!-- Parola usability and accessibility enhancements -->
