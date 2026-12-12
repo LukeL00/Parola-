@@ -1983,6 +1983,90 @@ button.say#sp:active{transform:scale(.985)}
   font-weight:700;
 }
 
+/* ---------- v4: Pip animation + outfits, map path, reader, grammar map, league, event, word of the day ---------- */
+.mas .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.mas.idle svg{animation:breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes breathe{50%{transform:scale(1.03,0.98)}}
+.mas.party svg{animation:pjump .7s cubic-bezier(.3,1.6,.5,1)}
+.mas.spin svg{animation:pspin .8s ease-out}
+@keyframes pjump{30%{transform:translateY(-14px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+@keyframes pspin{to{transform:rotate(360deg)}}
+.mas.sulk svg{animation:sulk 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes sulk{50%{transform:rotate(-4deg) translateY(2px)}}
+button.say#sp{position:relative;overflow:hidden}
+button.say#sp::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--selb);border-radius:0 4px 4px 0}
+button.say#sp.playing::after{animation:aprog var(--dur,1.5s) linear forwards}
+@keyframes aprog{to{width:100%}}
+/* map path */
+.path.map{margin:10px 18px 0;border-radius:var(--r-xl,26px);background:radial-gradient(120px 90px at 18% 20%,color-mix(in srgb,#22a06b 13%,transparent),transparent 70%),radial-gradient(140px 100px at 85% 60%,color-mix(in srgb,#2e8fd9 12%,transparent),transparent 70%),radial-gradient(110px 80px at 30% 85%,color-mix(in srgb,#e59a1a 11%,transparent),transparent 70%),var(--surface,var(--soft));border:1px solid var(--line)}
+.lmk{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;z-index:1}
+.lmk span{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:34px;background:var(--card);box-shadow:var(--sh);border:2px solid var(--line)}
+.lmk b{font-size:13px;font-family:var(--font-ed,inherit)}
+.lmk small{font-size:11.5px;color:var(--mute)}
+.lmk.got span{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--card))}
+.unit .city{display:inline-block;margin-left:6px;opacity:.95;font-weight:600}
+/* widgets */
+.wid{margin:12px 18px 0;padding:14px 16px;border-radius:var(--r-lg,22px);background:var(--card);border:1px solid var(--line);box-shadow:var(--sh-sm,var(--sh))}
+.wid h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wid h3 small{font-weight:600;color:var(--mute);font-size:12.5px}
+.wotd .ww{font-family:var(--font-ed,inherit);font-size:26px;font-weight:700;line-height:1.15}
+.wotd .wm{color:var(--mute);font-weight:600}
+.wotd .wex{margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--sel);font-size:15.5px;line-height:1.45}
+.wrow2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.wrow2 button{flex:1;min-width:110px;padding:9px 10px;border-radius:12px;border:1px solid var(--line-s,var(--line));background:var(--card);font-weight:700;font-size:13.5px}
+.lgtier{display:flex;align-items:center;gap:12px}
+.lgtier .lgi{width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:30px;background:var(--surface,var(--sel))}
+.lgsteps{display:flex;gap:4px;margin-top:10px}
+.lgsteps i{flex:1;height:8px;border-radius:999px;background:var(--line-s,var(--line))}
+.lgsteps i.on{background:linear-gradient(90deg,#e59a1a,#f5b841)}
+.evcard{background:linear-gradient(135deg,#0f6840,#168a56 55%,#b23424);color:#fff;border:0}
+.evcard h3 small{color:rgba(255,255,255,.85)}
+.evcard .wrow2 button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:#fff}
+.evcard .wrow2 button.pri{background:#fff;color:#0f6840}
+.custom-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.custom-row b{flex:1;font-size:15px;text-align:left}
+.custom-row button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.custom-row .stog{width:auto}
+/* reader */
+.rdtext{font-size:18.5px;line-height:1.75;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg,22px);padding:16px;box-shadow:var(--sh-sm,var(--sh))}
+.rdtext p{margin:0 0 14px}
+.gw.unk{background:color-mix(in srgb,#f5b841 26%,transparent);border-radius:5px;border-bottom-color:transparent;padding:0 2px}
+.gw.unk.saved{background:color-mix(in srgb,var(--purple) 16%,transparent)}
+.gsave{border:0;border-radius:10px;padding:7px 11px;font-weight:800;font-size:13px;background:var(--purple);color:#fff;white-space:nowrap}
+.gsave.done{background:var(--okbg);color:var(--kn)}
+.rdlist{display:flex;flex-direction:column;gap:8px}
+.rditem{display:flex;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--sh-sm,var(--sh))}
+.rditem b{display:block}.rditem small{color:var(--mute)}
+/* grammar map */
+.gmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.gt{text-align:left;border-radius:16px;padding:10px 11px;border:1px solid var(--line);background:var(--card);min-height:86px;display:flex;flex-direction:column;gap:3px}
+.gt b{font-size:13.5px;line-height:1.2}
+.gt small{font-size:11.5px;color:var(--mute);font-weight:700}
+.gt .gdots{display:flex;gap:3px;margin-top:auto}
+.gt .gdots i{width:100%;height:5px;border-radius:999px;background:var(--line-s,var(--line))}
+.gt.l1{background:color-mix(in srgb,#22a06b 8%,var(--card))}.gt.l1 .gdots i:nth-child(1){background:#22a06b}
+.gt.l2{background:color-mix(in srgb,#22a06b 16%,var(--card))}.gt.l2 .gdots i:nth-child(-n+2){background:#22a06b}
+.gt.l3{background:color-mix(in srgb,#22a06b 28%,var(--card));border-color:#22a06b}.gt.l3 .gdots i{background:#16784e}
+.gcat{margin:16px 0 8px;font-size:13px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+/* big numbers */
+.bignum{font-family:var(--font-ed,inherit);font-size:52px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.covbar{height:12px;border-radius:999px;background:var(--surface,var(--line));overflow:hidden;margin:10px 0 4px}
+.covbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#5e4ae3,#22a06b)}
+.growth{display:flex;align-items:flex-end;gap:3px;height:70px;margin-top:10px}
+.growth i{flex:1;background:color-mix(in srgb,var(--selb) 55%,transparent);border-radius:4px 4px 0 0;min-height:2px}
+.growth i:last-child{background:var(--selb)}
+/* wardrobe */
+.wardrobe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wardrobe button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:700}
+.wardrobe button.on{border-color:var(--selb);background:var(--sel)}
+.wardrobe button.lock{opacity:.45}
+/* chat goals + rating */
+.goalbar{margin:0 0 4px;padding:10px 12px;border-radius:14px;background:var(--sel);font-size:14px;font-weight:700;color:var(--selb)}
+.stars{font-size:30px;letter-spacing:4px}
+.betterrow{text-align:left;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}
+.betterrow s{color:var(--wk)}.betterrow b{color:var(--kn)}
+@media (prefers-reduced-motion:reduce){.mas .eye,.mas.idle svg,.mas.party svg,.mas.spin svg,.mas.sulk svg,button.say#sp.playing::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2044,7 +2128,7 @@ let S={xp:0,streak:0,last:'',done:{},lang:'it',langs:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('parola')||'{}'))}catch(e){}
 let SY='',ref=null,tm;
 const lg=x=>({...(x.langs||{}),[x.lang||'it']:{xp:x.xp||0,done:x.done||{},rev:x.rev||{}}});
-const merge=(a,b)=>{const n=(a.last||'')>=(b.last||'')?a:b,A=lg(a),B=lg(b),M={};[...new Set([...Object.keys(A),...Object.keys(B)])].forEach(k=>{const x=A[k]||{},y=B[k]||{};M[k]={xp:Math.max(x.xp||0,y.xp||0),done:{...(x.done||{}),...(y.done||{})},rev:mrev(x.rev,y.rev)}});const cur=a.lang||'it',c=M[cur]||{xp:0,done:{},rev:{}};return{xp:c.xp,streak:n.streak||0,last:n.last||'',done:c.done,rev:c.rev,lang:cur,langs:M,stories:{...(a.stories||{}),...(b.stories||{})},cards:mcards(a.cards,b.cards),cdir:a.cdir||b.cdir,goal:a.goal||b.goal,day:mday(a.day,b.day),tipsn:{...(b.tipsn||{}),...(a.tipsn||{})},boosted:{...(b.boosted||{}),...(a.boosted||{})},hist:mhist(a.hist,b.hist),bz:a.bz||b.bz,ach:{...(b.ach||{}),...(a.ach||{})},stat:mhist(a.stat,b.stat),freeze:Math.max(a.freeze||0,b.freeze||0),boost:Math.max(a.boost||0,b.boost||0),qd:mqd(a.qd,b.qd),mast:mcards(a.mast,b.mast)}};
+const merge=(a,b)=>{const n=(a.last||'')>=(b.last||'')?a:b,A=lg(a),B=lg(b),M={};[...new Set([...Object.keys(A),...Object.keys(B)])].forEach(k=>{const x=A[k]||{},y=B[k]||{};M[k]={xp:Math.max(x.xp||0,y.xp||0),done:{...(x.done||{}),...(y.done||{})},rev:mrev(x.rev,y.rev)}});const cur=a.lang||'it',c=M[cur]||{xp:0,done:{},rev:{}};return{...b,...a,outfits:[...new Set([...(a.outfits||['none']),...(b.outfits||[])])],gram:{...(b.gram||{}),...(a.gram||{})},xp:c.xp,streak:n.streak||0,last:n.last||'',done:c.done,rev:c.rev,lang:cur,langs:M,stories:{...(a.stories||{}),...(b.stories||{})},cards:mcards(a.cards,b.cards),cdir:a.cdir||b.cdir,goal:a.goal||b.goal,day:mday(a.day,b.day),tipsn:{...(b.tipsn||{}),...(a.tipsn||{})},boosted:{...(b.boosted||{}),...(a.boosted||{})},hist:mhist(a.hist,b.hist),bz:a.bz||b.bz,ach:{...(b.ach||{}),...(a.ach||{})},stat:mhist(a.stat,b.stat),freeze:Math.max(a.freeze||0,b.freeze||0),boost:Math.max(a.boost||0,b.boost||0),qd:mqd(a.qd,b.qd),mast:mcards(a.mast,b.mast)}};
 const mqd=(x,y)=>!x?y:!y?x:x.d!==y.d?(x.d>y.d?x:y):{...x,chest:x.chest||y.chest,cnt:x.cnt||y.cnt,list:x.list.map((q,i)=>({...q,p:Math.max(q.p,((y.list||[])[i]||{}).p||0)}))};
 const mhist=(x={},y={})=>{const o={...x};for(const k in y)o[k]=Math.max(o[k]||0,y[k]||0);return o};
 const mday=(x,y)=>!x?y:!y?x:x.d>y.d?x:y.d>x.d?y:{d:x.d,xp:Math.max(x.xp||0,y.xp||0)};
@@ -2136,16 +2220,16 @@ function sayBrowser(t,n,rate,langCode,onEnd){
     },60);
   }catch(e){if(onEnd)onEnd();else warn('Speech is not supported in this app. Try opening Parola in Chrome.')}
 }
-function say(t,n=0,slow=false,onEnd=null,langCode=null){
+function say0(t,n=0,slow=false,onEnd=null,langCode=null){
   const spoken=langCode?t:(SPK[t]||t);
   const baseRate=Math.max(0.65,Math.min(1.2,Number(LOC.rate)||0.9));
-  const rate=slow?0.62:baseRate;
+  const rate=slow==='fast'?Math.min(1.5,baseRate*1.45):slow?0.62:baseRate;
   stopSay();
   const key=ttsKey();
   if(LOC.ttsProv==='openai'&&key&&!langCode){
     const ck=`oai|${LOC.ttsVoice||'nova'}|${S.lang}|${spoken}`;
     getAudCache(ck).then(async cached=>{
-      if(cached){playBlob(cached,slow?0.68:Math.min(1.25,baseRate/0.9),onEnd);return}
+      if(cached){playBlob(cached,slow==='fast'?1.4:slow?0.68:Math.min(1.25,baseRate/0.9),onEnd);return}
       try{
         const res=await fetch('https://api.openai.com/v1/audio/speech',{
           method:'POST',
@@ -2155,7 +2239,7 @@ function say(t,n=0,slow=false,onEnd=null,langCode=null){
         if(!res.ok)throw 0;
         const blob=await res.blob();
         setAudCache(ck,blob);
-        playBlob(blob,slow?0.68:Math.min(1.25,baseRate/0.9),onEnd);
+        playBlob(blob,slow==='fast'?1.4:slow?0.68:Math.min(1.25,baseRate/0.9),onEnd);
       }catch(e){sayBrowser(spoken,n,rate,langCode,onEnd)}
     });
     return;
@@ -2341,7 +2425,7 @@ function lesson(){hideG();
   if(!L.res&&L.qi!==L.i){L.qi=L.i;L.qt=Date.now()}
   if(L.res==='ok'&&L.fx!==L.i){L.fx=L.i;const f=document.querySelector('.foot');if(f){burst(f,L.combo>=5?28:14);if(L.last)flyXP(f.querySelector('.fb')||f,'+'+L.last.pts+' XP')}}
   document.getElementById('x').onclick=()=>{if(confirm('Quit? Lesson progress will be lost.'))home()};
-  const sp=document.getElementById('sp');if(sp){sp.onclick=()=>say(e.say||e.speak);if(!L.res&&L.autoplay!==L.i){L.autoplay=L.i;say(e.say||e.speak)}}
+  const sp=document.getElementById('sp');if(sp){sp.onclick=()=>say(e.say||e.speak,0,e.spd||false);if(!L.res&&L.autoplay!==L.i){L.autoplay=L.i;say(e.say||e.speak,0,e.spd||false)}}
   const sps=document.getElementById('sps');if(sps)sps.onclick=()=>say(e.say||e.speak,0,true);
   $.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{L.sel=b.dataset.o;if(e.t==='mc')say(L.sel);lesson()});
   if(e.t==='bank')bindDrag(e);
@@ -2521,6 +2605,7 @@ async function ask(){
     const sm=await getSM();if(!sm)throw{code:'none'};
     const r=await sm(input,{cache:false,onText:({text})=>{bot.raw=text;if(CH===me)paint(true)}});
     bot.raw=r.text;
+    try{const p=parse(r.text),u=[...me.msgs].reverse().find(m=>m.role==='user'&&!m.hidden);if(u&&!(p.fix||'').trim())gramHit(u.raw)}catch(x){}
   }catch(e){
     const c=e&&e.code;
     me.err=c==='none'?'Chat only works when Parola is open from claude.ai.':c==='not_granted'?'Permission to ask Claude was declined. Reload the page and allow it.':c==='rate_limited'?'Too many messages. Wait a moment and try again.':'Something went wrong: '+((e&&e.message)||c||'unknown');
@@ -3290,7 +3375,7 @@ function wordsView(h,all){
   $.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{CV=b.dataset.cv;cardsTab();scrollTo(0,0)});
   $.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{WF=b.dataset.wf;cardsTab()});
   const list=()=>{const q=fold(WQ);const rows=all.filter(c=>(WF==='all'||mastery(c)===WF)&&(!q||fold(c.f).includes(q)||fold(c.b||'').includes(q))).sort((a,b)=>(b.add||b.t||0)-(a.add||a.t||0));
-    document.getElementById('wl').innerHTML=rows.length?rows.map(c=>{const id=fold(c.f),m=MLAB[mastery(c)];return `<div class='wrow'><button class='spk' data-ws='${escA(id)}' aria-label='Play' style='font-size:20px'>🔊</button><div class='wm' data-wo='${escA(id)}' style='cursor:pointer'><div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='font-size:18px'>${esc(c.f)}</b><span class='badge ${m[1]}'>${m[0]}</span>${regBadge(c.f)}</div><div style='color:var(--mute)'>${c.b?esc(c.b):'<i>no meaning yet</i>'}</div>${WOPEN[id]&&c.ex?`<div class='wx'>${esc(c.ex[0])}<br><i>${esc(c.ex[1]||'')}</i></div>`:''}${WOPEN[id]?`<div class='wx'>${c.reps?'Next card review '+whenDue(c.due):'Not studied as a card yet'}</div>`:''}</div><button class='spk' data-ce='${escA(id)}' aria-label='Edit'>✏️</button><button class='spk' data-cx='${escA(id)}' aria-label='Delete'>🗑</button></div>`}).join(''):`<p style='color:var(--mute);text-align:center'>No words match.</p>`};
+    document.getElementById('wl').innerHTML=rows.length?rows.map(c=>{const id=fold(c.f),m=MLAB[mastery(c)];return `<div class='wrow'><button class='spk' data-ws='${escA(id)}' aria-label='Play' style='font-size:20px'>🔊</button><div class='wm' data-wo='${escA(id)}' style='cursor:pointer'><div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='font-size:18px'>${esc(c.f)}</b><span class='badge ${m[1]}'>${m[0]}</span>${ctxWeak(c)?`<span class='badge b-weak' title='You get this word right alone but miss it in sentences'>in sentences</span>`:''}${regBadge(c.f)}</div><div style='color:var(--mute)'>${c.b?esc(c.b):'<i>no meaning yet</i>'}</div>${WOPEN[id]&&c.ex?`<div class='wx'>${esc(c.ex[0])}<br><i>${esc(c.ex[1]||'')}</i></div>`:''}${WOPEN[id]?`<div class='wx'>${c.reps?'Next card review '+whenDue(c.due):'Not studied as a card yet'}</div>`:''}</div><button class='spk' data-ce='${escA(id)}' aria-label='Edit'>✏️</button><button class='spk' data-cx='${escA(id)}' aria-label='Delete'>🗑</button></div>`}).join(''):`<p style='color:var(--mute);text-align:center'>No words match.</p>`};
   list();
   const wq=document.getElementById('wq');wq.oninput=()=>{WQ=wq.value;list()};
   document.getElementById('wl').onclick=ev=>{const t=ev.target.closest('[data-ws],[data-wo],[data-ce],[data-cx]');if(!t)return;const D=CD();
@@ -3666,7 +3751,7 @@ function newMastered(){const l=S.lang;S.mast=S.mast||{};const C=(S.cards||{})[l]
   if(!S.mast[l]){S.mast[l]={};known.forEach(f=>S.mast[l][f]=1);return[]}const nw=known.filter(f=>!S.mast[l][f]);nw.forEach(f=>S.mast[l][f]=1);return nw}
 
 /* per-answer scoring, called from check() */
-function scoreAnswer(e,ok){const h=new Date().getHours();if(h>=23)stat('owl',1,'max');if(h<7)stat('bird',1,'max');
+function scoreAnswer0(e,ok){const h=new Date().getHours();if(h>=23)stat('owl',1,'max');if(h<7)stat('bird',1,'max');
   if(!ok){L.combo=0;vib([40,40,40]);return}
   L.combo=(L.combo||0)+1;L.maxc=Math.max(L.maxc||0,L.combo);stat('maxCombo',L.combo,'max');
   const lim={mc:6e3,listen:6e3,cloze:7e3,bank:14e3,type:12e3}[e.t]||8e3,quick=L.qt&&Date.now()-L.qt<lim;
@@ -3678,7 +3763,7 @@ function beatLine(){const H=S.hist||{},t=today(),y=H[new Date(Date.now()-864e5).
   let a=[];if(y>0)a.push(tx>y?`🏆 <b>You've beaten yesterday</b> (${y} XP)`:`Yesterday ${y} XP · <b>${y-tx+1} more</b> to beat it`);if(best>0)a.push(tx>best?'🥇 <b>Best day ever!</b>':`Best day ${best} XP`);return a.length?`<div class="beat">${a.join(' · ')}</div>`:''}
 function riskHTML(){let h='';if(S.streak>0&&S.last!==today()&&new Date().getHours()>=17)h+=`<div class="risk"><span style="font-size:28px">🔥</span><span><b>Your ${S.streak}-day streak ends at midnight</b><br>Do one lesson to keep it going${S.freeze?` · 🧊 ${S.freeze} freeze${S.freeze>1?'s':''} ready`:''}</span></div>`;
   if(boostOn())h+=`<div class="risk boost"><span style="font-size:28px">🚀</span><span><b>Double XP is on</b><br>${boostMin()} minute${boostMin()===1?'':'s'} left. Everything you earn counts twice.</span></div>`;return h}
-function profRew(){const x=totXP(),I=lvInfo(x),got=ACH.filter(a=>(S.ach||{})[a[0]]).length;
+function profRew0(){const x=totXP(),I=lvInfo(x),got=ACH.filter(a=>(S.ach||{})[a[0]]).length;
   return `<div class="wcard"><div class="lvl"><span class="lvb">${I.l}</span><span style="flex:1"><b>Level ${I.l}</b> <small style="color:var(--mute)">${I.need} XP to level ${I.l+1}</small><div class="lvbar"><i style="width:${I.p*100}%"></i></div></span></div>
   <div class="wstats" style="margin-top:10px"><div><b>${stv('maxCombo')}</b><small>best combo</small></div><div><b>${stv('quick')}</b><small>quick answers</small></div><div><b>${S.freeze||0}</b><small>🧊 freezes</small></div></div></div>
   <div class="wcard"><h3>Trophy case · ${got} of ${ACH.length}</h3><div class="trophies">${ACH.slice().sort((x,y)=>!!(S.ach||{})[y[0]]-!!(S.ach||{})[x[0]]).map(a=>{const g=(S.ach||{})[a[0]];return `<div class="tro ${g?'got':'lock'}" title="${esc(a[3])}"><span class="ai">${a[1]}</span><b>${esc(a[2])}</b><br><small style="color:var(--mute)">${esc(a[3])}</small></div>`}).join('')}</div></div>`}
@@ -3854,6 +3939,365 @@ function runShadowStep(){
     },'en-GB');
   }
 }
+
+/* ==================== v4 ==================== */
+/* ---- Pip: blinking, moods, outfits ---- */
+const OUTFITS=[['none','No outfit','🐦'],['party','Party hat','🥳'],['beret','Beret','🧑‍🎨'],['shades','Sunglasses','😎'],['crown','Crown','👑'],['chef','Chef hat','🧑‍🍳'],['phones','Headphones','🎧'],['scarf','Scarf','🧣'],['santa','Santa hat','🎅']];
+const OUTFIT_SVG={
+party:'<path d="M50 -6L64 20H36z" fill="#7c5cff"/><path d="M43 7l14 5M40 14l18 4" stroke="#ffc83d" stroke-width="3"/><circle cx="50" cy="-7" r="4.5" fill="#ff6b4a"/>',
+beret:'<ellipse cx="46" cy="13" rx="27" ry="9" fill="#1c1f2e"/><circle cx="46" cy="4" r="3" fill="#1c1f2e"/>',
+shades:'<rect x="29" y="25" width="19" height="12" rx="5" fill="#141824"/><rect x="52" y="25" width="19" height="12" rx="5" fill="#141824"/><path d="M48 30h4" stroke="#141824" stroke-width="3"/><path d="M33 28l5 0" stroke="#fff" stroke-width="2" opacity=".6"/>',
+crown:'<path d="M30 16l5-16 8 10 7-14 7 14 8-10 5 16z" fill="#ffc83d" stroke="#d99a00" stroke-width="2"/><circle cx="50" cy="8" r="2.6" fill="#e4572e"/>',
+chef:'<rect x="34" y="6" width="32" height="10" fill="#fff" stroke="#d9dce6" stroke-width="2"/><circle cx="38" cy="2" r="8" fill="#fff"/><circle cx="50" cy="-2" r="9" fill="#fff"/><circle cx="62" cy="2" r="8" fill="#fff"/>',
+phones:'<path d="M20 40C20 14 80 14 80 40" fill="none" stroke="#141824" stroke-width="5"/><rect x="13" y="36" width="12" height="18" rx="5" fill="#e4572e"/><rect x="75" y="36" width="12" height="18" rx="5" fill="#e4572e"/>',
+scarf:'<path d="M26 60q24 10 48 0v8q-24 10-48 0z" fill="#e4572e"/><path d="M60 66l6 18h-10z" fill="#22a06b"/><path d="M38 63h8v8h-8z" fill="#fff" opacity=".85"/>',
+santa:'<path d="M28 18q22-26 44 0z" fill="#e4572e"/><path d="M70 14q14 0 14 14" stroke="#e4572e" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="85" cy="30" r="6" fill="#fff"/><rect x="25" y="14" width="50" height="9" rx="4.5" fill="#fff"/>'};
+function mascot(m,sz){sz=sz||64;const happy=m!=='sad'&&m!=='sulk',open=m==='idle';
+ const eyes=open?`<g class="eye"><circle cx="40" cy="31" r="5" fill="#1f2a44"/><circle cx="42" cy="29" r="1.6" fill="#fff"/></g><g class="eye"><circle cx="60" cy="31" r="5" fill="#1f2a44"/><circle cx="62" cy="29" r="1.6" fill="#fff"/></g>`:happy?`<g class="eye"><path d="M38 30q4-5 8 0M54 30q4-5 8 0" stroke="#1f2a44" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>`:`<g class="eye"><circle cx="42" cy="32" r="3.6" fill="#1f2a44"/><circle cx="58" cy="32" r="3.6" fill="#1f2a44"/></g><path d="M36 24l9 3M64 24l-9 3" stroke="#1f2a44" stroke-width="2.6" stroke-linecap="round"/>`;
+ const o=(S.outfit&&OUTFIT_SVG[S.outfit])||'';const cls=m==='idle'?'idle':m==='sulk'?'sulk':m==='party'?'party':m==='spin'?'spin':'';
+ return `<span class="mas ${cls}" aria-hidden="true"><svg width="${sz}" height="${sz}" viewBox="0 -14 100 114" style="overflow:visible"><ellipse cx="50" cy="94" rx="24" ry="4" fill="rgba(0,0,0,.12)"/>${happy?'<path d="M20 52q-12-10-8-24q10 4 16 16z" fill="#2c7a47"/><path d="M80 52q12-10 8-24q-10 4-16 16z" fill="#2c7a47"/>':'<path d="M24 58q-10 6-12 18q10-2 16-10z" fill="#2c7a47"/><path d="M76 58q10 6 12 18q-10-2-16-10z" fill="#2c7a47"/>'}<path d="M50 8c20 0 32 16 32 36v18c0 18-14 30-32 30S18 80 18 62V44C18 24 30 8 50 8z" fill="#3a9d5d"/><path d="M50 50c11 0 19 8 19 20s-8 18-19 18-19-6-19-18 8-20 19-20z" fill="#f6c945"/>${S.outfit&&S.outfit!=='none'&&S.outfit!=='shades'&&S.outfit!=='scarf'&&S.outfit!=='phones'?'':'<path d="M50 4c4 0 7 4 5 8-2-2-6-2-10 0-2-4 1-8 5-8z" fill="#e4572e"/>'}<circle cx="40" cy="31" r="10" fill="#fff"/><circle cx="60" cy="31" r="10" fill="#fff"/>${eyes}<path d="M44 40h12l-6 ${happy?10:8}z" fill="#f59e0b"/>${happy?'<circle cx="30" cy="44" r="4" fill="#ff9a7a" opacity=".55"/><circle cx="70" cy="44" r="4" fill="#ff9a7a" opacity=".55"/>':''}${o}</svg></span>`}
+const owned=()=>{S.outfits=S.outfits||['none'];return S.outfits};
+function streakLost(){if(!S.streak||!S.last)return 0;const gap=dayN(today())-dayN(S.last);return gap>1+(S.freeze||0)?S.streak:0}
+
+/* chest: add outfits as a reward */
+function rollChest(big){const r=Math.random(),un=OUTFITS.filter(o=>o[0]!=='none'&&o[0]!=='santa'&&!owned().includes(o[0]));
+  if(un.length&&r<(big?.3:.2)){const o=un[Math.floor(Math.random()*un.length)];return{k:'outfit',id:o[0],ic:o[2],t:'New outfit for Pip: '+o[1],sub:'Put it on in Profile → Wardrobe'}}
+  const r2=Math.random();if(r2<(big?.45:.5)){const x=big?10+Math.floor(Math.random()*4)*5:5+Math.floor(Math.random()*5)*5;return{k:'xp',x,ic:'⚡',t:`+${x} bonus XP`}}
+  if(r2<.75&&(S.freeze||0)<3)return{k:'frz',ic:'🧊',t:'Streak freeze',sub:'Protects your streak if you miss a day'};
+  return{k:'boost',ic:'🚀',t:'Double XP for 15 minutes',sub:'Everything you earn counts twice'}}
+function applyChest(r){stat('chests');if(r.k==='xp')gainXP(r.x);else if(r.k==='frz')S.freeze=(S.freeze||0)+1;else if(r.k==='outfit'){if(!owned().includes(r.id))owned().push(r.id);S.outfit=r.id}else S.boost=Math.max(Date.now(),S.boost||0)+15*6e4;save()}
+
+/* ---- audio: fast speed + progress bar while playing ---- */
+function say(t,n=0,slow=false,onEnd=null,langCode=null){
+  try{const b=document.getElementById('sp');if(b&&!langCode&&TAB!=='x'){const k=slow==='fast'?1.45:slow?0.62:1,est=Math.max(800,String(SPK[t]||t).length*80/k);b.style.setProperty('--dur',est+'ms');b.classList.remove('playing');void b.offsetWidth;b.classList.add('playing');clearTimeout(window.__pt);window.__pt=setTimeout(()=>b.classList.remove('playing'),est+400)}}catch(e){}
+  return say0(t,n,slow,onEnd,langCode)}
+
+/* ---- screen transitions ---- */
+{let lastScr='';const mo=new MutationObserver(()=>{const id=L?'L'+L.ui+'-'+L.li+'-'+L.i:TAB+(typeof CS!=='undefined'&&CS?'cs':'')+(typeof RDV!=='undefined'?RDV:'');if(id===lastScr)return;lastScr=id;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;$.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}});mo.observe($,{childList:true})}
+
+/* ---- map: every unit is a stop on a journey ---- */
+const CITIES={it:'Milano🏙️|Venezia🚤|Verona💕|Bologna🍝|Firenze⛪|Pisa🗼|Siena🐎|Roma🏛️|Napoli🍕|Amalfi🍋|Bari⛵|Palermo🌋',fr:'Paris🗼|Lille🧇|Strasbourg🥨|Annecy🏔️|Lyon🦁|Avignon🌉|Marseille⛵|Nice🌴|Bordeaux🍷|Mont-Saint-Michel🏰|Nantes🐘|Rouen⛪',es:'Madrid🏛️|Toledo⚔️|Barcelona🎨|Valencia🥘|Granada🕌|Sevilla💃|Málaga🏖️|Salamanca📚|Bilbao🎭|San Sebastián🍤|Santiago⛪|Ibiza🌅',pt:'Rio de Janeiro🏖️|São Paulo🏙️|Paraty⛵|Ouro Preto⛪|Brasília🏛️|Salvador🥁|Recife🎭|Fortaleza🌴|Manaus🌳|Foz do Iguaçu💦|Florianópolis🏄|Lisboa🚋',de:'Berlin🐻|Hamburg⚓|Köln⛪|Heidelberg🏰|München🍺|Neuschwanstein🏰|Dresden🎻|Leipzig📚|Frankfurt🏦|Bremen🐓',ru:'Moskva🏰|Sankt-Peterburg⛲|Kazan🕌|Sochi🏖️|Baikal🏞️|Vladivostok⚓',lt:'Vilnius🏰|Trakai🛶|Kaunas⛪|Šiauliai✝️|Klaipėda⚓|Nida🏖️|Palanga🌅',zh:'Běijīng🏯|Shànghǎi🌆|Xī\'ān🗿|Chéngdū🐼|Guìlín⛰️|Hángzhōu🍵',yue:'Central🏙️|Tsim Sha Tsui🌃|Mong Kok🛍️|Lantau🗿|Stanley⛵|Sai Kung🏝️',hi:'Dilli🕌|Agra🕍|Jaipur🏰|Varanasi🪔|Mumbai🌆|Goa🏖️|Rishikesh🧘|Kolkata🚋'};
+function cityFor(ui){const u=U[ui];if(u&&u.my)return['Your words','🗂️'];const list=(CITIES[S.lang]||CITIES.it).split('|');const nonMy=U.slice(0,ui+1).filter(x=>!x.my).length-1;const c=list[nonMy%list.length];const m=c.match(/^(.*?)(\p{Extended_Pictographic}.*)$/u);return m?[m[1],m[2]]:[c,'📍']}
+
+/* ---- league against yourself ---- */
+function weekStart(off){const d=new Date();const day=(d.getUTCDay()+6)%7;d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-day-7*(off||0));return d}
+function weekXP(off){const a=weekStart(off),H=S.hist||{};let n=0;for(let i=0;i<7;i++){const k=new Date(a.getTime()+i*864e5).toISOString().slice(0,10);n+=H[k]||0}return n}
+const TIERS=[['Bronze','🥉',0],['Silver','🥈',1],['Gold','🥇',1.25],['Diamond','💎',1.5]];
+function league(){const last=weekXP(1),now=weekXP(0),base=last||40;const th=TIERS.map(t=>Math.round(t[2]*base));let k=0;th.forEach((v,i)=>{if(now>=v&&i>0)k=i});if(now<th[1])k=0;
+  const nx=k<3?th[k+1]:null,dl=7-((new Date().getUTCDay()+6)%7);return{now,last,k,t:TIERS[k],nx,need:nx?nx-now:0,dl,th}}
+function leagueHTML(){const g=league();return `<div class="wid" id="lgw"><h3>Weekly league <small>${g.dl} day${g.dl===1?'':'s'} left</small></h3><div class="lgtier"><span class="lgi">${g.t[1]}</span><span style="flex:1;min-width:0"><b>${g.t[0]}</b> <small style="color:var(--mute)">${g.now} XP this week</small><div style="font-size:13px;color:var(--mute);margin-top:2px">${g.nx?`<b style="color:var(--ink)">${g.need} XP</b> more for ${TIERS[g.k+1][1]} ${TIERS[g.k+1][0]}`:'Top tier! 💎'} · ${g.last?`last week ${g.last} XP`:'first week: targets start at 40 XP'}</div></span></div><div class="lgsteps">${[1,2,3].map(i=>`<i class="${g.k>=i?'on':''}"></i>`).join('')}</div></div>`}
+
+/* ---- seasonal event: Christmas ---- */
+const EVENT={id:'xmas26',name:'Christmas event',from:'2026-12-01',to:'2027-01-06',ic:'🎄'};
+const evOn=()=>{const t=today();return t>=EVENT.from&&t<=EVENT.to};
+const EVPACK={it:`il Natale = Christmas >> Buon Natale a tutta la famiglia! >> Merry Christmas to the whole family!
+l'albero di Natale = the Christmas tree >> Stasera addobbiamo l'albero di Natale. >> Tonight we're decorating the Christmas tree.
+il regalo = the present >> Ho comprato un regalo per mia sorella. >> I bought a present for my sister.
+la neve = snow >> Domani dovrebbe cadere la neve. >> Snow should fall tomorrow.
+il panettone = panettone (Christmas cake) >> Il panettone con il caffè è perfetto. >> Panettone with coffee is perfect.
+la vigilia = Christmas Eve >> La vigilia mangiamo il pesce. >> On Christmas Eve we eat fish.
+Babbo Natale = Father Christmas >> Babbo Natale porta i regali ai bambini. >> Father Christmas brings presents to the children.
+il presepe = the nativity scene >> In piazza c'è un presepe enorme. >> There's a huge nativity scene in the square.
+addobbare = to decorate >> Ci piace addobbare la casa a dicembre. >> We like decorating the house in December.
+la Befana = the Befana (Epiphany witch) >> La Befana arriva il sei gennaio. >> The Befana arrives on the sixth of January.
+Capodanno = New Year's Day >> Dove festeggi Capodanno quest'anno? >> Where are you celebrating New Year this year?
+il brindisi = the toast (drink) >> Facciamo un brindisi a mezzanotte! >> Let's make a toast at midnight!`,
+fr:`Noël = Christmas >> Joyeux Noël à toute la famille ! >> Merry Christmas to the whole family!
+le sapin = the Christmas tree (fir) >> Ce soir, on décore le sapin. >> Tonight we're decorating the tree.
+le cadeau = the present >> J'ai acheté un cadeau pour ma sœur. >> I bought a present for my sister.
+la neige = snow >> La neige tombe depuis ce matin. >> Snow has been falling since this morning.
+la bûche de Noël = the Yule log (cake) >> La bûche de Noël est au chocolat. >> The Yule log is chocolate.
+le réveillon = Christmas Eve / New Year's Eve dinner >> Le réveillon commence à vingt heures. >> The Christmas Eve dinner starts at eight.
+le Père Noël = Father Christmas >> Le Père Noël passe par la cheminée. >> Father Christmas comes down the chimney.
+les guirlandes = tinsel / string lights >> Il y a des guirlandes dans toute la rue. >> There are lights all along the street.
+décorer = to decorate >> Les enfants adorent décorer la maison. >> The children love decorating the house.
+le marché de Noël = the Christmas market >> On va au marché de Noël samedi ? >> Shall we go to the Christmas market on Saturday?
+la Saint-Sylvestre = New Year's Eve >> Que fais-tu pour la Saint-Sylvestre ? >> What are you doing for New Year's Eve?
+trinquer = to clink glasses / to toast >> Trinquons à la nouvelle année ! >> Let's toast to the new year!`,
+pt:`o Natal = Christmas >> Feliz Natal para toda a família! >> Merry Christmas to the whole family!
+a árvore de Natal = the Christmas tree >> Hoje à noite a gente monta a árvore de Natal. >> Tonight we're putting up the Christmas tree.
+o presente = the present >> Comprei um presente para minha irmã. >> I bought a present for my sister.
+a ceia de Natal = Christmas Eve dinner >> A ceia de Natal começa às dez da noite. >> Christmas Eve dinner starts at ten at night.
+o Papai Noel = Father Christmas >> O Papai Noel chega de helicóptero no shopping. >> Father Christmas arrives at the shopping centre by helicopter.
+o panetone = panettone >> O panetone com café é perfeito. >> Panettone with coffee is perfect.
+o amigo secreto = Secret Santa >> No amigo secreto, eu tirei meu chefe. >> In Secret Santa, I got my boss.
+enfeitar = to decorate >> As crianças adoram enfeitar a casa. >> The children love decorating the house.
+a véspera = the eve >> Na véspera de Natal a família toda se reúne. >> On Christmas Eve the whole family gets together.
+o Réveillon = the New Year's Eve party >> Vamos passar o Réveillon na praia. >> We're going to spend New Year's Eve on the beach.
+os fogos = fireworks >> À meia-noite tem fogos em Copacabana. >> At midnight there are fireworks in Copacabana.
+brindar = to toast >> Vamos brindar ao ano novo! >> Let's toast to the new year!`};
+const evPack=()=>(EVPACK[S.lang]||'').split('\n').filter(Boolean).map(l=>{const [fb,ex,en]=l.split(' >> ');const i=fb.indexOf(' = ');return{f:fb.slice(0,i).trim(),b:fb.slice(i+3).trim(),ex:[ex,en]}});
+function evState(){S.ev=S.ev||{};S.ev[EVENT.id]=S.ev[EVENT.id]||{done:0};return S.ev[EVENT.id]}
+function eventHTML(){if(!evOn()||!EVPACK[S.lang])return '';const st=evState(),got=(S.ach||{})[EVENT.id];
+  return `<div class="wid evcard"><h3>${EVENT.ic} ${EVENT.name} <small>ends 6 Jan</small></h3><div style="font-size:14.5px;line-height:1.45">12 festive words. Finish 3 event lessons to win the limited <b>Christmas 2026</b> trophy and a 🎅 Santa hat for Pip.</div><div class="lgsteps">${[0,1,2].map(i=>`<i class="${st.done>i?'on':''}" style="background:${st.done>i?'#fff':'rgba(255,255,255,.25)'}"></i>`).join('')}</div><div class="wrow2"><button class="pri" id="evgo">${got?'Play again':'Play event lesson'} (${Math.min(3,st.done)}/3)</button><button id="evadd">${st.added?'Added ✓':'Add words to my cards'}</button></div></div>`}
+function eventLesson(){const P=evPack();if(!P.length)return;const pool=P.map(c=>[c.f]),pick=sh(P).slice(0,5),q=[];
+  pick.forEach((c,i)=>{const w=[c.f,c.b,c.ex];const others=P.filter(x=>x!==c);
+    q.push(i%2?{t:'listen',q:'Tap what you hear',say:c.f,opts:sh([c.b,...sh(others).slice(0,3).map(x=>x.b)]),a:c.b,speak:c.f}:{t:'mc',q:`How do you say “${short(c.b)}”?`,opts:sh([c.f,...sh(others).slice(0,3).map(x=>x.f)]),a:c.f,speak:c.f});
+    const z=mkCloze(w,pool);if(z)q.push(z)});
+  q.push(mkBank([pick[0].ex[0],pick[0].ex[1]],false));
+  session('the Christmas event',sh(q));L.again=eventLesson}
+function addEventWords(){const D=CD(),n=Date.now();let a=0;evPack().forEach((c,i)=>{const id=fold(c.f);if(!D[id]||D[id].del){D[id]={f:c.f,b:c.b,ex:c.ex,iv:0,ef:2.5,reps:0,due:n,t:n,add:n+i};a++}});evState().added=1;GD=null;save();toast('🎄','Added '+a+' festive words','They’re in your cards and My words now')}
+/* ---- grammar map ---- */
+const G_=(id,cat,n,d,re,ex)=>({id,cat,n,d,re,ex});
+const GRAM={
+it:[G_('pp','Tenses','Passato prossimo','Completed past: avere/essere + past participle','\\b(ho|hai|ha|abbiamo|avete|hanno|sono|sei|è|siamo|siete)\\s+(già\\s+|mai\\s+|appena\\s+)?\\p{L}+(at[oaie]|ut[oaie]|it[oaie]|tto|tta|sto|sta|so|sa)\\b','ho mangiato · sono andata'),
+G_('imp','Tenses','Imperfetto','Ongoing / habitual past','\\b(?!bravo|ottavo|schiavo)\\p{L}+(avo|evo|ivo|ava|eva|iva|avamo|evamo|ivamo|avate|evate|ivate|avano|evano|ivano)\\b|\\b(ero|eri|era|eravamo|erano)\\b','mangiavo · era'),
+G_('fut','Tenses','Futuro','Future tense','\\b(?!però)\\p{L}+(erò|irò|arò|drò|rrò|vrò|erai|irai|arai|erà|irà|arà|drà|rrà|vrà|eremo|iremo|aremo|erete|irete|eranno|iranno|aranno|ranno)\\b','farò · andremo'),
+G_('cond','Moods','Condizionale','Would… (polite requests, hypotheses)','\\b\\p{L}+(rei|resti|rebbe|remmo|reste|rebbero)\\b','vorrei · potrebbe'),
+G_('cong','Moods','Congiuntivo','Subjunctive after penso che, voglio che…','\\b(sia|siano|abbia|abbiano|faccia|facciano|vada|vadano|possa|possano|voglia|sappia|debba|venga|dica|stia|fossi|fosse|fossimo|fossero|avessi|avesse|facessi|facesse|andassi|potessi|sapessi)\\b','penso che sia'),
+G_('ipot','Moods','Periodo ipotetico','If I had… I would… (se + congiuntivo)','\\bse\\s+\\p{L}+(ssi|sse|ssimo|ssero)\\b','se avessi tempo'),
+G_('rifl','Pronouns','Reflexive verbs','mi chiamo, ci vediamo…','\\b(mi|ti|si|ci|vi)\\s+(?!piace|piacciono|sembra|dispiace)\\p{L}+(o|i|a|e|amo|ate|ete|ite|ano|ono)\\b','mi alzo · ci vediamo'),
+G_('comb','Pronouns','Combined pronouns','glielo, me lo, te ne…','\\b(me|te|se|ce|ve|glie)\\s?(lo|la|li|le|ne)\\b|\\b\\p{L}+(melo|mela|telo|tela|glielo|gliela|gliele|gliene)\\b','glielo do · me lo dici'),
+G_('cine','Pronouns','Ci & ne','c\'è, ce l\'ho, ne voglio…','\\b(ce l\'ho|ce l\'hai|ce n\'è|c\'è|ci sono|ci vado|ci vuole|ne ho|ne voglio|ne vuoi|non ne)\\b','ce l\'ho · ne voglio due'),
+G_('ger','Structures','Stare + gerundio','Happening right now','\\b(sto|stai|sta|stiamo|state|stanno|stavo|stava)\\s+\\p{L}+(ando|endo)\\b','sto mangiando'),
+G_('comp','Structures','Comparisons','più… di, meno… che','\\b(più|meno)\\s+\\p{L}+\\s+(di|del|della|che)\\b','più alto di te'),
+G_('sup','Structures','-issimo','Very… (absolute superlative)','\\b\\p{L}+issim[oaie]\\b','bellissimo'),
+G_('neg','Structures','Double negatives','non… mai / niente / nessuno','\\bnon\\s+(\\p{L}+\\s+){0,2}(mai|niente|nulla|nessuno|più)\\b','non ho mai visto'),
+G_('si','Structures','Impersonal si','si dice, si mangia bene…','\\bsi\\s+(può|deve|dice|mangia|parla|fa|vive|beve|sta)\\b','si mangia bene')],
+fr:[G_('pc','Tenses','Passé composé','Completed past: avoir/être + participle','\\b(ai|as|a|avons|avez|ont|suis|es|est|sommes|êtes|sont)\\s+(déjà\\s+|jamais\\s+|bien\\s+)?\\p{L}+(é|ée|és|ées|i|ie|ies|is|it|u|ue|us|ert|ort|ait)\\b','j\'ai mangé · elle est partie'),
+G_('imp','Tenses','Imparfait','Ongoing / habitual past','\\b(?!mais|jamais|français|anglais|frais|vrai|fait|lait|plaît|palais)\\p{L}{2,}(?<!r)(ais|ait|ions|iez|aient)\\b|\\b(étais|était|étions|étaient)\\b','je mangeais · c\'était'),
+G_('fut','Tenses','Futur simple','Future tense','\\b(?!vrai|mairie)\\p{L}+(rai|ras|rons|rez|ront)\\b|\\b\\p{L}+(era|ira|ura)\\b','je ferai · on verra'),
+G_('fpro','Tenses','Futur proche','aller + infinitive','\\b(vais|vas|va|allons|allez|vont)\\s+(\\p{L}+\\s+)?\\p{L}+(er|ir|re|oir)\\b','je vais partir'),
+G_('pqp','Tenses','Plus-que-parfait','Had done…','\\b(avais|avait|avions|aviez|avaient|étais|était|étions|étiez|étaient)\\s+\\p{L}+(é|ée|és|i|is|it|u|ue)\\b','j\'avais oublié'),
+G_('rec','Tenses','Passé récent','venir de + infinitive','\\b(viens|vient|venons|venez|viennent|venais|venait)\\s+d[e\']','je viens de finir'),
+G_('cond','Moods','Conditionnel','Would… (polite, hypotheses)','\\b\\p{L}+(rais|rait|rions|riez|raient)\\b','je voudrais'),
+G_('subj','Moods','Subjonctif','After il faut que, bien que, avant que…','\\b(sois|soit|soyons|soyez|soient|aie|aies|ayons|ayez|fasse|fasses|fassions|fassent|aille|ailles|aillent|puisse|puisses|puissent|veuille|sache|vienne|viennes|prenne|parte|partes|finisse)\\b','il faut que je parte'),
+G_('si','Moods','Si clauses','Si j\'avais su… / si + imparfait','\\bsi\\s+(j\'|tu|il|elle|on|nous|vous|ils|elles)\\s*\\p{L}+(ais|ait|ions|iez|aient)\\b','si j\'avais su'),
+G_('neg','Structures','Negation','ne… pas / plus / jamais / rien','\\bn(e\\s+|\')\\p{L}+(\\s+\\p{L}+)?\\s+(pas|plus|jamais|rien|personne|que)\\b','je ne sais pas'),
+G_('yen','Pronouns','Y & en','j\'y vais, j\'en veux','\\b(j\'y|j\'en|y\\s+(vais|va|vont|aller|est|a)|en\\s+(ai|as|a|avons|avez|ont|veux|veut|prends|mange))\\b','j\'y vais · j\'en ai'),
+G_('ger','Structures','Gérondif','en + -ant (while doing)','\\ben\\s+\\p{L}+ant\\b','en parlant'),
+G_('comp','Structures','Comparisons','plus / moins / aussi… que','\\b(plus|moins|aussi)\\s+\\p{L}+\\s+que\\b','plus grand que'),
+G_('rel','Pronouns','Relative pronouns','dont, où, lequel…','\\b(dont|lequel|laquelle|lesquels|auquel|duquel)\\b|\\b(ce qui|ce que|ce dont)\\b','ce que je veux')],
+es:[G_('pp','Tenses','Pretérito perfecto','he comido','\\b(he|has|ha|hemos|habéis|han)\\s+\\p{L}+(ado|ido|to|cho)\\b','he comido'),
+G_('imp','Tenses','Imperfecto','comía, estaba','\\b\\p{L}+(aba|abas|ábamos|aban|íamos|ían)\\b|\\b(era|eras|eran|éramos)\\b','estaba · comía'),
+G_('fut','Tenses','Futuro','comeré','\\b\\p{L}+(aré|eré|iré|arás|erás|irás|ará|erá|irá|aremos|eremos|iremos|arán|erán|irán)\\b','iré'),
+G_('ira','Tenses','Ir a + infinitive','voy a comer','\\b(voy|vas|va|vamos|vais|van)\\s+a\\s+\\p{L}+r\\b','voy a salir'),
+G_('cond','Moods','Condicional','me gustaría','\\b\\p{L}+(aría|ería|iría|arías|erías|irías|arían|erían|irían)\\b','me gustaría'),
+G_('subj','Moods','Subjuntivo','quiero que vengas','\\b(sea|seas|sean|tenga|tengas|haga|hagas|vaya|vayas|pueda|puedas|quiera|esté|estés|venga|vengas|diga)\\b','espero que vengas'),
+G_('ger','Structures','Estar + gerundio','estoy comiendo','\\b(estoy|estás|está|estamos|estáis|están|estaba)\\s+\\p{L}+(ando|iendo|yendo)\\b','estoy comiendo'),
+G_('comp','Structures','Comparisons','más… que','\\b(más|menos)\\s+\\p{L}+\\s+que\\b|\\btan\\s+\\p{L}+\\s+como\\b','más alto que')],
+pt:[G_('perf','Tenses','Pretérito perfeito','Completed past: comi, falei','\\b(eu\\s+)?\\p{L}+(ei|ou|aram|eu|eram|iu|iram)\\b','comprei · ele saiu'),
+G_('imp','Tenses','Imperfeito','morava, era','\\b\\p{L}+(ava|avas|ávamos|avam|íamos|iam)\\b|\\b(era|eram|éramos)\\b','eu morava · era'),
+G_('ir','Tenses','Ir + infinitive','vou comer','\\b(vou|vai|vamos|vão)\\s+\\p{L}+(ar|er|ir|or)\\b','vou passar'),
+G_('cond','Moods','Condicional','gostaria','\\b\\p{L}+(aria|eria|iria|ariam|eriam|iriam)\\b','eu gostaria'),
+G_('subj','Moods','Subjuntivo','espero que você venha','\\b(seja|sejam|tenha|tenham|faça|façam|vá|vão|possa|possam|queira|esteja|venha|diga|saiba)\\b','espero que seja'),
+G_('ger','Structures','Estar + gerúndio','estou fazendo','\\b(estou|está|estamos|estão|estava|estavam)\\s+\\p{L}+ndo\\b','estou trabalhando'),
+G_('gente','Structures','A gente','casual "we"','\\ba gente\\s+\\p{L}+','a gente vai'),
+G_('comp','Structures','Comparisons','mais… do que','\\b(mais|menos)\\s+\\p{L}+\\s+(do que|que)\\b','mais alto do que')]};
+const UB='(?:(?<!\\p{L})(?=\\p{L})|(?<=\\p{L})(?!\\p{L}))';const GRE={};for(const l in GRAM)GRE[l]=GRAM[l].map(g=>new RegExp(g.re.split('\\b').join(UB),'iu'));
+function gramHit(text){const l=S.lang,G=GRAM[l];if(!G||!text)return;const t=String(text);S.gram=S.gram||{};S.gram[l]=S.gram[l]||{};
+  G.forEach((g,i)=>{if(!GRE[l][i].test(t))return;const r=S.gram[l][g.id]=S.gram[l][g.id]||{n:0,ex:[]};r.n++;if(!r.ex.includes(t)){r.ex.unshift(t.slice(0,140));r.ex=r.ex.slice(0,3)}
+    if(r.n===1||r.n===3||r.n===10)(r.n===1?toast('🗺️','New on your grammar map',g.n):r.n===10?toast('🏅','Grammar mastered: '+g.n,'Used correctly 10 times'):0)})}
+const glv=n=>n>=10?3:n>=3?2:n>=1?1:0;
+let GSEL=null;
+function grammarMap(){stopSay();hideG();L=null;TAB='gram';const G=GRAM[S.lang],R=((S.gram||{})[S.lang])||{};
+  let h=`<div class="top"><span class="logo">${flagBtn()}Grammar map</span><button class="reset" id="gb" style="margin:0">Done</button></div><div class="chat">`;
+  if(!G)h+=`<div class="wid" style="margin:0"><b>Not ready for ${LN()} yet</b><p style="color:var(--mute);margin:6px 0 0">The grammar map covers Italian, French, Spanish and Portuguese for now.</p></div>`;
+  else{const used=G.filter(g=>(R[g.id]||{}).n).length,sol=G.filter(g=>(R[g.id]||{}).n>=10).length;
+    h+=`<div class="wid" style="margin:0"><div class="lgtier"><span class="lgi">🗺️</span><span><b>${used} of ${G.length} structures used</b><div style="font-size:13px;color:var(--mute)">${sol} mastered. A tile fills in each time you use that structure correctly in a lesson answer or in Chat.</div></span></div></div>`;
+    [...new Set(G.map(g=>g.cat))].forEach(cat=>{h+=`<div class="gcat">${cat}</div><div class="gmap">${G.filter(g=>g.cat===cat).map(g=>{const r=R[g.id]||{n:0};return `<button class="gt l${glv(r.n)}" data-g="${g.id}"><b>${esc(g.n)}</b><small>${r.n?r.n+'× used':'not yet'}</small><span class="gdots"><i></i><i></i><i></i></span></button>`}).join('')}</div>`});
+    if(GSEL){const g=G.find(x=>x.id===GSEL),r=R[GSEL]||{n:0,ex:[]};if(g)h+=`<div class="modal" id="gmod"><div><h2 style="margin:0">${esc(g.n)}</h2><p style="margin:0;color:var(--mute)">${esc(g.d)}</p><div class="wex" style="padding:10px 12px;border-radius:14px;background:var(--sel)">e.g. <b>${esc(g.ex)}</b></div>${r.ex&&r.ex.length?`<div style="text-align:left"><b style="font-size:14px">Your sentences</b>${r.ex.map(x=>`<div class="betterrow">${esc(x)}</div>`).join('')}</div>`:'<p style="margin:0;color:var(--mute)">You haven’t used this one yet. Try it in Chat!</p>'}<button class="go" id="gmx">Close</button></div></div>`}}
+  $.innerHTML=h+`</div>`+tabs('profile');bindTabs();
+  document.getElementById('gb').onclick=()=>{GSEL=null;profile()};
+  $.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{GSEL=b.dataset.g;grammarMap()});
+  const gx=document.getElementById('gmx');if(gx)gx.onclick=()=>{GSEL=null;grammarMap()};
+  const gm=document.getElementById('gmod');if(gm)gm.onclick=ev=>{if(ev.target===gm){GSEL=null;grammarMap()}};
+}
+/* ---- context tracking: alone vs in sentences ---- */
+function ctxRec(e,ok){let w=null,k=null;
+  if(e.t==='cloze'){w=e.a;k='s'}else if(e.t==='listen'&&!/\s\S+\s/.test(e.speak||'')){w=e.speak;k='i'}else if(e.t==='mc'&&e.speak===e.a){w=e.a;k='i'}else if(e.t==='type'&&!e.listen&&!e.en){w=e.a;k='i'}
+  if(!w)return;const c=CD()[fold(w)];if(!c||c.del)return;c.cx=c.cx||{i:[0,0],s:[0,0]};const a=c.cx[k];a[1]++;if(ok)a[0]++;c.t=Date.now()}
+function ctxWeak(c){const x=c&&c.cx;if(!x||x.s[1]<2)return false;const rs=x.s[0]/x.s[1],ri=x.i[1]?x.i[0]/x.i[1]:1;return rs<.67&&ri>=rs+.15}
+function contextPractice(){rebuildMy();const all=live().filter(c=>c.b&&c.ex&&c.ex[0]);if(all.length<4)return;
+  const pool=live().map(c=>[c.f]),score=c=>(ctxWeak(c)?10:0)+(!c.cx||c.cx.s[1]<2?3:0)+wt(c);
+  const pick=all.sort((a,b)=>score(b)-score(a)).slice(0,8),q=[];
+  pick.forEach((c,i)=>{const z=mkCloze([c.f,c.b,c.ex],pool);if(z)q.push(z);if(i<3&&c.ex[1])q.push(mkBank([c.ex[0],c.ex[1]],i%2===1))});
+  if(q.length<3)return;session('words in context',q);L.again=contextPractice}
+/* ---- listening ladder ---- */
+function ladderPool(){const P=[];live().forEach(c=>{if(c.ex&&c.ex[0]&&c.ex[1]&&c.ex[0].length<=90)P.push([c.ex[0],c.ex[1]])});if(P.length<6)U.forEach(u=>(u.s||[]).forEach(s=>{if(s&&s[0]&&s[1])P.push([s[0],s[1]])}));return P}
+const ladderOK=()=>!['zh','yue'].includes(S.lang)&&ladderPool().length>=4;
+function ladder(){const P=ladderPool();if(P.length<4)return;const pick=sh(P).slice(0,4),q=[];
+  [['🐢','Slow',true],['🚶','Normal',false],['🏃','Fast native','fast']].forEach(([ic,lab,spd],r)=>{sh(pick).forEach(p=>{const others=sh(P.filter(x=>x!==p)).slice(0,3).map(x=>x[1]);q.push({t:'listen',q:`${ic} ${lab} · What did you hear?`,say:p[0],spd,opts:sh([p[1],...others]),a:p[1],speak:p[0],nr:1})})});
+  session('the listening ladder',q);L.again=ladder}
+/* ---- reader ---- */
+let RDV='',RDT=null;
+const texts=()=>{S.texts=S.texts||{};S.texts[S.lang]=S.texts[S.lang]||[];return S.texts[S.lang]};
+function reader(){stopSay();hideG();L=null;TAB='reader';
+  let h=`<div class="top"><span class="logo">${flagBtn()}Reader</span>${RDT?`<button class="reset" id="rdb" style="margin:0">All texts</button>`:''}</div><div class="chat">`;
+  if(!RDT){RDV='list';
+    h+=`<p style="color:var(--mute);margin:0">Paste anything in ${LN()}: an article, a message from a friend, song notes. Words you haven’t saved yet are highlighted. Tap any word for its meaning and save it to your cards in one tap.</p>
+    <input id="rdtt" class="tin" style="margin:0;font-size:16px" placeholder="Title (optional)" autocomplete="off"><textarea id="rdin" class="tin" rows="7" style="margin:0;font-size:16px;resize:vertical" placeholder="Paste ${LN()} text here…"></textarea><button class="go" id="rdgo">Read it</button>`;
+    const T=texts();if(T.length)h+=`<div class="gcat" style="margin-top:6px">Your texts</div><div class="rdlist">${T.map((x,i)=>`<button class="rditem" data-rd="${i}"><span style="font-size:24px">${x.done?'✅':'📰'}</span><span style="flex:1;min-width:0"><b>${esc(x.title)}</b><small>${esc(x.text.slice(0,70))}…</small></span><span class="x" data-rdx="${i}" aria-label="Delete" style="font-size:14px">✕</span></button>`).join('')}</div>`}
+  else{RDV='t'+RDT.i;const T=texts()[RDT.i];const paras=T.text.split(/\n\s*\n|\n/).map(p=>p.trim()).filter(Boolean);
+    h+=`<h2 style="margin:0;font-size:24px">${esc(T.title)}</h2><div id="rdstat" style="color:var(--mute);font-size:14px"></div><div class="rdtext" data-gs>${paras.map(p=>`<p>${gloss(p)}</p>`).join('')}</div>
+    <div class="wrow2"><button id="rdsp">🔊 Read aloud</button><button id="rdsps">🐢 Slowly</button></div><button class="go" id="rddone">${T.done?'Read ✓ · Back to texts':'Finish reading · +10 XP'}</button>`}
+  $.innerHTML=h+`</div>`+tabs('learn');bindTabs();
+  if(!RDT){document.getElementById('rdgo').onclick=()=>{const t=document.getElementById('rdin').value.trim();if(!t)return;const tt=document.getElementById('rdtt').value.trim()||t.split(/\s+/).slice(0,6).join(' ')+'…';texts().unshift({title:tt,text:t.slice(0,8000),d:today()});texts().splice(20);save();RDT={i:0};reader();scrollTo(0,0)};
+    $.querySelectorAll('[data-rd]').forEach(b=>b.onclick=ev=>{if(ev.target.closest('[data-rdx]')){if(confirm('Delete this text?')){texts().splice(+b.dataset.rd,1);save();reader()}return}RDT={i:+b.dataset.rd};reader();scrollTo(0,0)})}
+  else{markUnknown();const T=texts()[RDT.i];
+    document.getElementById('rdb').onclick=()=>{RDT=null;reader()};
+    document.getElementById('rdsp').onclick=()=>say(T.text.slice(0,600));document.getElementById('rdsps').onclick=()=>say(T.text.slice(0,600),0,true);
+    document.getElementById('rddone').onclick=()=>{if(!T.done){T.done=1;stat('reads');gainXP(10);fan();toast('📰','Text finished','+10 XP')}save();RDT=null;reader()}}
+}
+const LEXK=()=>{if(LEXK.l!==S.lang){LEXK.l=S.lang;LEXK.s=new Set(ALL.map(w=>fold(w[0])))}return LEXK.s};
+function markUnknown(){const D=CD(),K=LEXK();let n=0;const seen=new Set();document.querySelectorAll('.rdtext .gw').forEach(g=>{const w=fold(clean(g.dataset.w));if(!w)return;if(D[w]&&!D[w].del){g.classList.add('mine');return}if(K.has(w)||w.length<3)return;g.classList.add('unk');if(!seen.has(w)){seen.add(w);n++}});const s=document.getElementById('rdstat');if(s)s.textContent=n?`${n} word${n===1?'':'s'} not in your cards yet · tap to look up and save`:'Every word here is in your cards 🎉'}
+async function saveWord(w,meaning,ctx){const D=CD(),id=fold(w);if(D[id]&&!D[id].del)return false;const n=Date.now();let ex=null;if(ctx){const sent=String(ctx).split(/(?<=[.!?…])\s+/).find(x=>fold(x).includes(id));if(sent&&sent.length<=160)ex=[sent.trim(),'']}
+  D[id]={f:w,b:meaning&&!/^(Looking up|No translation)/.test(meaning)?meaning:'',iv:0,ef:2.5,reps:0,due:n,t:n,add:n,...(ex?{ex}:{})};GD=null;save();stat('saved');
+  if(!D[id].b){try{await addCards(w)}catch(e){}}return true}
+document.addEventListener('click',async ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-gadd]');if(!b||!GE)return;ev.stopPropagation();ev.preventDefault();const w=clean(GE.dataset.w),m=(GP&&GP.querySelector('.gm')||{}).textContent||'',ctx=((GE.closest('p,[data-gs]')||GE).textContent||'');
+  const ok=await saveWord(w,m,ctx);b.textContent=ok?'Saved ✓':'Already saved';b.classList.add('done');document.querySelectorAll('.gw').forEach(g=>{if(fold(clean(g.dataset.w))===fold(w)){g.classList.remove('unk');g.classList.add('mine')}});markUnknown()},true);
+/* gloss sheet: add a Save button */
+{const _set=showG;showG=function(g){_set(g);try{const w=clean(g.dataset.w),D=CD();if(GP&&!(D[fold(w)]&&!D[fold(w)].del)&&S.lang!=='zh'&&S.lang!=='yue'){const obs=new MutationObserver(()=>{if(GP&&!GP.querySelector('[data-gadd]')){const x=GP.querySelector('[data-gsay]');if(x){const b=document.createElement('button');b.className='gsave';b.setAttribute('data-gadd','');b.textContent='＋ Save';x.before(b)}}});obs.observe(GP,{childList:true,subtree:true});const x=GP.querySelector('[data-gsay]');if(x&&!GP.querySelector('[data-gadd]')){const b=document.createElement('button');b.className='gsave';b.setAttribute('data-gadd','');b.textContent='＋ Save';x.before(b)}}}catch(e){}}}
+
+/* ---- word of the day ---- */
+function wotdPick(){const cs=live().filter(c=>c.b);if(!cs.length)return null;const top=cs.slice().sort((a,b)=>wt(b)-wt(a)||fold(a.f).localeCompare(fold(b.f))).slice(0,12);return top[(dayN(today())*7+3)%top.length]}
+function wotd(){S.wotd=S.wotd||{};const W=S.wotd[S.lang];if(W&&W.d===today())return W;const c=wotdPick();if(!c)return null;S.wotd[S.lang]={d:today(),f:c.f,b:c.b,ex:c.ex||null,gen:0};return S.wotd[S.lang]}
+function wotdHTML(){const W=wotd();if(!W)return '';return `<div class="wid wotd"><h3>☀️ Word of the day <small>${W.gen?'fresh example':'from your weak words'}</small></h3><div class="ww">${esc(W.f)}${regBadge(W.f)}</div><div class="wm">${esc(W.b)}</div>${W.ex&&W.ex[0]?`<div class="wex" data-gs>${gloss(W.ex[0])}${W.ex[1]?`<div class="en" style="font-size:14px">${esc(W.ex[1])}</div>`:''}</div>`:''}<div class="wrow2"><button id="wsay">🔊 Hear it</button><button id="wnew">✨ New example</button><button id="wrem">${notifState()}</button></div></div>`}
+async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElementById('wnew');if(b)b.textContent='Writing…';try{const sm=await getSM();if(!sm)throw 0;const r=await sm([{role:'user',content:`Write ONE short, natural everyday ${LN()} sentence (max 14 words) using "${W.f}" (meaning: ${W.b}).${S.lang==='zh'||S.lang==='yue'||S.lang==='ru'||S.lang==='hi'?' Use Latin transliteration only.':''} Reply exactly as two lines:\nSENTENCE: ...\nENGLISH: ...`}],{cache:false});const t=r.text||'',s=(t.match(/SENTENCE:\s*(.+)/)||[])[1],e=(t.match(/ENGLISH:\s*(.+)/)||[])[1];if(!s)throw 0;W.ex=[s.trim(),(e||'').trim()];W.gen=1;save();home()}catch(e){if(b)b.textContent='Needs claude.ai or an AI key';setTimeout(()=>{if(b)b.textContent='✨ New example'},2500)}}
+/* daily reminder: installed home-screen app only (service worker + periodic sync) */
+function notifState(){try{if(!('Notification' in window)||!('serviceWorker' in navigator)||!/^https:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.host))return '🔔 Reminders';return S.remind&&Notification.permission==='granted'?'🔔 Reminder on':'🔔 Remind me daily'}catch(e){return '🔔 Reminders'}}
+async function wotdQueue(){try{const cs=live().filter(c=>c.b).sort((a,b)=>wt(b)-wt(a)).slice(0,14);const days=[...Array(14)].map((_,i)=>{const c=cs[i%Math.max(1,cs.length)];return c?{d:new Date(Date.now()+i*864e5).toISOString().slice(0,10),f:c.f,b:c.b,l:LN()}:null}).filter(Boolean);const ca=await caches.open('parola-wotd');await ca.put('/wotd.json',new Response(JSON.stringify(days),{headers:{'content-type':'application/json'}}))}catch(e){}}
+async function toggleRemind(){const ok=('Notification' in window)&&('serviceWorker' in navigator)&&/^https:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host);
+  if(!ok){toast('🔔','Reminders work in the home-screen app','Install Parola from your GitHub link to get a daily word');return}
+  if(S.remind){S.remind=0;save();try{const r=await navigator.serviceWorker.ready;if(r.periodicSync)await r.periodicSync.unregister('parola-wotd')}catch(e){}home();return}
+  const p=await Notification.requestPermission();if(p!=='granted'){toast('🔕','Notifications are blocked','Allow them for Parola in your phone settings');return}
+  await wotdQueue();let periodic=false;try{const r=await navigator.serviceWorker.ready;if(r.periodicSync){await r.periodicSync.register('parola-wotd',{minInterval:20*3600*1000});periodic=true}const W=wotd();if(W)r.showNotification('Parola · word of the day',{body:`${W.f}: ${W.b}`,icon:'icons/icon-192.png',tag:'wotd'})}catch(e){}
+  S.remind=1;save();toast('🔔',periodic?'Daily reminder on':'Reminder on (when supported)',periodic?'You’ll get one of your weak words each day':'Your phone may only show it when you open the app');home()}
+if(S.remind)setTimeout(wotdQueue,3000);
+
+/* ---- big numbers ---- */
+function wordsKnown(){const P=practisedSet(),cs=live().filter(c=>P.has(fold(c.f))&&mastery(c)!=='weak').length;let lw=0;U.forEach((u,ui)=>{if(u.my||u.tmp)return;for(let li=0;li<Math.ceil(u.w.length/4);li++)if(S.done[lessonKey(ui,li)])lw+=Math.min(4,u.w.length-li*4)});return cs+lw}
+const COV=[[0,0],[50,30],[100,45],[300,60],[500,68],[1000,78],[2000,86],[3000,90],[5000,94],[10000,97]];
+function coverage(n){for(let i=1;i<COV.length;i++)if(n<=COV[i][0]){const [a,x]=COV[i-1],[b,y]=COV[i];return Math.round(x+(y-x)*(n-a)/(b-a))}return 97}
+function recordKnown(){const n=wordsKnown();S.wkh=S.wkh||{};S.wkh[S.lang]=S.wkh[S.lang]||{};S.wkh[S.lang][today()]=n;const ks=Object.keys(S.wkh[S.lang]).sort();while(ks.length>120)delete S.wkh[S.lang][ks.shift()];return n}
+function bigStatsHTML(){const n=recordKnown(),cv=coverage(n),H=(S.wkh||{})[S.lang]||{},ks=Object.keys(H).sort().slice(-30),mx=Math.max(1,...ks.map(k=>H[k]));
+  return `<div class="wcard"><div style="display:flex;align-items:flex-end;gap:12px"><span class="bignum">${n}</span><span style="padding-bottom:6px"><b>${LN()} words you know</b><br><small style="color:var(--mute)">your words you’ve practised (not weak) + words from finished lessons</small></span></div><div class="covbar"><i style="width:${cv}%"></i></div><div style="font-size:14px"><b>≈${cv}%</b> of everyday conversation <small style="color:var(--mute)">(rough guide: assumes the words you know are common ones)</small></div>${ks.length>1?`<div class="growth" role="img" aria-label="Words known over time">${ks.map(k=>`<i style="height:${H[k]/mx*100}%" title="${k}: ${H[k]}"></i>`).join('')}</div><small style="color:var(--mute)">Growth since ${ks[0]}</small>`:`<small style="color:var(--mute);display:block;margin-top:6px">Your growth chart starts today.</small>`}</div>`}
+
+/* ---- Profile extras ---- */
+function wardrobeHTML(){const own=owned();return `<div class="wcard"><h3>👕 Pip's wardrobe <small style="color:var(--mute);font-weight:600">${own.length-1} of ${OUTFITS.length-1} unlocked</small></h3><div style="display:flex;justify-content:center;margin:4px 0 8px">${mascot('idle',84)}</div><div class="wardrobe">${OUTFITS.map(o=>{const has=own.includes(o[0]);return `<button class="${S.outfit===o[0]||(!S.outfit&&o[0]==='none')?'on':''} ${has?'':'lock'}" data-of="${o[0]}" ${has?'':'disabled'}><span style="font-size:22px">${has?o[2]:'🔒'}</span>${esc(o[1])}</button>`}).join('')}</div><small style="color:var(--mute);display:block;margin-top:8px">Win outfits from chests. The 🎅 Santa hat comes from the Christmas event.</small></div>`}
+function profRew(){return bigStatsHTML()+leagueHTML().replace('class="wid"','class="wid" style="margin:0"')+`<button class="wcard" id="gmap" style="display:flex;align-items:center;gap:12px;width:100%;cursor:pointer"><span class="lgi" style="font-size:28px">🗺️</span><span style="flex:1"><b>Grammar map</b><br><small style="color:var(--mute)">${GRAM[S.lang]?`${Object.values(((S.gram||{})[S.lang])||{}).filter(r=>r.n).length} of ${GRAM[S.lang].length} structures used`:'Coming soon for '+LN()}</small></span><span>›</span></button>`+wardrobeHTML()+profRew0()}
+{const _p=profile;profile=function(){_p();const gm=document.getElementById('gmap');if(gm)gm.onclick=()=>{GSEL=null;grammarMap();scrollTo(0,0)};$.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{S.outfit=b.dataset.of;save();const y=scrollY;profile();scrollTo(0,y)})}}
+/* ---- scoring hook: context tracking + grammar map ---- */
+function scoreAnswer(e,ok){scoreAnswer0(e,ok);try{ctxRec(e,ok);if(ok){const t=e.t==='bank'?(e.flag==='🇬🇧'?e.a:null):e.t==='type'?e.a:e.t==='cloze'?[e.pre||'',e.a,e.post||''].join('').replace(/\s+/g,' ').trim():null;if(t)gramHit(t)}}catch(x){}}
+/* ---- chat: goal scenarios + rating ---- */
+SCN.forEach(s=>{if(!s[3])s[3]={'☕ Order at a café':'Order a drink and something to eat, ask how much it is, and pay','🧭 Ask for directions':'Find out how to get to the station and how long it takes','👋 Meet someone new':'Introduce yourself, say where you are from and ask two questions back','🍝 At a restaurant':'Order a starter and a main, ask for a recommendation, then ask for the bill'}[s[0]]||''});
+SCN.push([`🍸 Order at a bar`,`You are a bartender at a lively bar in the main city where ${'${LN()}'} is spoken; it's busy and you speak quickly but kindly.`,'', 'Order two drinks and a snack, ask what they recommend, and pay by card'],
+[`🏠 Argue with your landlord`,`You are a stubborn but fair landlord. The student rents your flat and the heating has been broken for a week. Push back a bit before agreeing.`,'', 'Explain the problem, insist it gets fixed this week, and agree on a day'],
+[`🏨 Check into a hotel`,`You are a hotel receptionist. There is a small problem: the room the student booked isn't ready yet.`,'', 'Check in, sort out the room problem, and ask what time breakfast is'],
+[`🩺 At the pharmacy`,`You are a helpful pharmacist. The student has a sore throat and a cold.`,'', 'Describe how you feel, ask what to take, and ask how often to take it'],
+[`💼 Job interview`,`You are a friendly interviewer for a job in an engineering company.`,'', 'Introduce yourself, describe your job and experience, and ask one question about the role'],
+[`🎉 Plan a night out`,`You are the student's friend planning a night out this weekend. You're indecisive.`,'', 'Agree on a day, a place and a time to meet']);
+function chat(){
+  stopSay();L=null;TAB='chat';
+  const um=CH.msgs.filter(m=>m.role==='user'&&!m.hidden).length;
+  let h=`<div class='top'><span class='logo'>${flagBtn()}Chat</span>${CH.msgs.length?`<span style="display:flex;gap:10px">${um>=2&&!CH.rated?`<button class='reset' id='fin' style='margin:0;color:var(--selb);font-weight:800'>⭐ Finish</button>`:''}<button class='reset' id='nc' style='margin:0'>New chat</button></span>`:''}</div>`;
+  if(!CH.msgs.length){const best=S.scen||{};h+=`<div class='chat'><p style='color:var(--mute);margin:0 0 6px'>Practise ${LN()} with a conversation partner. Each scenario has a goal. Tap ⭐ Finish when you’re done and Pip will rate how natural you sounded.</p><div class='opts'>${SCN.map((s,i)=>s[2]==='my'?(live().filter(c=>c.b).length>=4?`<button class='mybtn' data-s='${i}' style='margin:0;width:100%'><span class="mi">🗂️</span><span><b>Practise my words</b><br><small>A casual chat that uses the words you've added</small></span></button>`:''):`<button class='opt' data-s='${i}' style='flex-direction:column;align-items:flex-start;gap:2px'><span style="display:flex;width:100%;justify-content:space-between;gap:8px"><b>${s[0]}</b>${best[s[0]]?`<span style="color:var(--gold);white-space:nowrap">${'★'.repeat(best[s[0]])}</span>`:''}</span>${s[3]?`<small style="color:var(--mute);font-weight:600">🎯 ${esc(s[3])}</small>`:''}</button>`).join('')}</div></div>`}
+  else h+=`<div class='chat'>${CH.goal?`<div class='goalbar'>🎯 Goal: ${esc(CH.goal)}</div>`:''}<div id='msgs' style='display:flex;flex-direction:column;gap:12px'></div></div><div class='comp'><input id='ci' placeholder='Write in ${LN()}…' autocomplete='off' enterkeyhint='send'><button class='go' id='cs' style='width:auto;padding:12px 18px'>Send</button></div>`;
+  $.innerHTML=h+tabs('chat');bindTabs();
+  $.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=SCN[+b.dataset.s];const g=s[3]||'';CH={msgs:[{role:'user',raw:'Start the conversation now.',hidden:true}],scn:(s[2]==='my'?myScn():s[1].replace('${LN()}',LN()))+(g?` The student's goal in this conversation: ${g}. Steer the conversation so they can reach it, but don't do it for them. When they have achieved it, say so warmly in your EN line.`:''),goal:g,name:s[0],busy:false,err:''};chat();ask()});
+  const nc=document.getElementById('nc');if(nc)nc.onclick=()=>{CH={msgs:[],scn:'',busy:false,err:''};saveCh();chat()};
+  const fin=document.getElementById('fin');if(fin)fin.onclick=rateChat;
+  const m=document.getElementById('msgs');
+  if(m){
+    m.onclick=ev=>{const t=ev.target.closest('[data-sp],[data-tr]');if(!t)return;if(t.dataset.sp!==undefined)(p=>say(p.say||p.it))(parse(CH.msgs[+t.dataset.sp].raw));else{const x=CH.msgs[+t.dataset.tr];x.show=!x.show;paint()}};
+    paint(true);document.getElementById('cs').onclick=()=>{send();setTimeout(()=>{if(!document.getElementById('fin')&&CH.msgs.filter(x=>x.role==='user'&&!x.hidden).length>=2)chat()},50)};document.getElementById('ci').onkeydown=ev=>{if(ev.key==='Enter'){send();setTimeout(()=>{if(!document.getElementById('fin')&&CH.msgs.filter(x=>x.role==='user'&&!x.hidden).length>=2)chat()},50)}};
+  }
+}
+async function rateChat(){const me=CH,mod=document.createElement('div');mod.className='modal';mod.innerHTML=`<div>${mascot('idle',72)}<h2 style="margin:0">Pip is listening back…</h2><p style="color:var(--mute);margin:0">Rating your conversation</p></div>`;document.body.appendChild(mod);
+  const tr=me.msgs.filter(m=>!m.hidden).map(m=>(m.role==='user'?'STUDENT: ':'PARTNER: ')+(m.role==='user'?m.raw:(parse(m.raw).it||m.raw))).join('\n');
+  try{const sm=await getSM();if(!sm)throw{code:'none'};
+    const r=await sm([{role:'user',content:`You are rating a language learner's chat practice in ${LN()}.${me.goal?` Their goal was: "${me.goal}".`:''} Here is the conversation:\n\n${tr}\n\nRate ONLY the STUDENT lines. Reply with JSON only, no other text:\n{"score":1-5 (5 = sounds natural and reached the goal),"goal":true/false,"verdict":"one encouraging sentence in English","better":[{"you":"a student phrase","natural":"a more natural ${LN()} way to say it"}] (0-3 items)}`}],{cache:false});
+    const j=JSON.parse((r.text.match(/\{[\s\S]*\}/)||['{}'])[0]),sc=Math.max(1,Math.min(5,Math.round(+j.score||3)));
+    me.rated=1;S.scen=S.scen||{};if(me.name)S.scen[me.name]=Math.max(S.scen[me.name]||0,sc);stat('chats');if(sc===5)stat('chat5');const xp=sc*4+(j.goal?5:0);gainXP(xp);saveCh();save();
+    mod.innerHTML=`<div>${mascot(sc>=4?'party':'idle',84)}<div class="stars" style="color:var(--gold)">${'★'.repeat(sc)}<span style="opacity:.25">${'★'.repeat(5-sc)}</span></div><h2 style="margin:0">${['Keep going!','Good start!','Nice work!','Great conversation!','Sounded like a native!'][sc-1]}</h2><p style="margin:0">${esc(j.verdict||'')}</p>${me.goal?`<div class="goalbar" style="margin:0">${j.goal?'✅ Goal reached':'🎯 Goal not reached yet'}: ${esc(me.goal)}</div>`:''}${(j.better||[]).length?`<div style="text-align:left"><b style="font-size:14px">Sound more natural</b>${j.better.map(b=>`<div class="betterrow"><s>${esc(b.you||'')}</s><br>→ <b>${esc(b.natural||'')}</b></div>`).join('')}</div>`:''}<p style="margin:0;color:var(--mute)">+${xp} XP</p><button class="go" id="rtx">Done</button></div>`;
+    if(sc>=4){fan();burst(mod.querySelector('.stars'),30)}
+    document.getElementById('rtx').onclick=()=>{mod.remove();chat()};
+  }catch(e){mod.innerHTML=`<div>${mascot('sad',72)}<h2 style="margin:0">Couldn’t rate this one</h2><p style="color:var(--mute);margin:0">${e&&e.code==='none'?'Rating needs Parola open from claude.ai, or an AI key in Profile.':'Something went wrong. Try again in a moment.'}</p><button class="go" id="rtx">Close</button></div>`;document.getElementById('rtx').onclick=()=>mod.remove()}}
+
+/* ---- achievements for the new features ---- */
+ACH.push(['gold','🥇','Gold league','Reach Gold in the weekly league',()=>league().k>=2],['diamond','💎','Diamond league','Reach Diamond in the weekly league',()=>league().k>=3],['reader5','📰','Avid reader','Finish 5 texts in the Reader',()=>stv('reads')>=5],['saver20','🔖','Collector','Save 20 words from the Reader or stories',()=>stv('saved')>=20],['chat5','🗣️','Natural','Get 5 stars in a conversation',()=>stv('chat5')>=1],['gram10','🗺️','Grammar explorer','Use 10 different structures',()=>Object.values(((S.gram||{})[S.lang])||{}).filter(r=>r.n).length>=10],['ladder','🏃','Fast ears','Finish the listening ladder',()=>stv('ladder')>=1],['dress','👕','Fashionable','Unlock 3 outfits for Pip',()=>owned().length>=4]);
+ACH.push([EVENT.id,'🎄','Christmas 2026','Limited event: 3 Christmas lessons',()=>evState().done>=3]);
+{const _w=win;win=function(){const ses=L&&L.ses;if(ses==='the Christmas event'){const st=evState();st.done=(st.done||0)+1;if(st.done>=3&&!owned().includes('santa')){owned().push('santa');setTimeout(()=>toast('🎅','Santa hat unlocked!','Dress Pip up in Profile → Wardrobe'),900)}}if(ses==='the listening ladder')stat('ladder');_w();try{const m=document.querySelector('.wend .mas');if(m)m.classList.add(L&&L.wrong===0?'spin':'party')}catch(e){}}}
+/* ---- home as rearrangeable widgets ---- */
+const WIDGETS=[['alerts','Streak & boost alerts'],['practice','Practice buttons'],['wotd','Word of the day'],['event','Seasonal event'],['league','Weekly league'],['stories','Stories & Reader'],['path','Lesson map']];
+function layout(){let l=Array.isArray(S.lay)?S.lay.filter(x=>WIDGETS.some(w=>w[0]===x[0])):[];WIDGETS.forEach(w=>{if(!l.some(x=>x[0]===w[0]))l.push([w[0],1])});return l}
+function home(){
+  stopSay();TAB='learn';L=null;RDT=null;rebuildMy();
+  const g=S.goal||30,tx=todayXP(),pct=Math.min(1,tx/g),gr=greet(),lost=streakLost();
+  const isZH=S.lang==='zh'||S.lang==='yue';
+  let h=`<div class="top"><span class="logo">${flagBtn()}Parola <small id="sy" style="font-size:12px;font-weight:400;color:var(--mute);margin-left:4px">${SY}</small></span><span style="display:flex;align-items:center;gap:6px">${isZH?`<button class="hzpill ${S.hanzi?'on':''}" id="hzt" title="Toggle characters">汉字</button>`:''}${statsHTML()}</span></div>`;
+  if(DL&&!DLX)h+=`<div class="banner"><span>📱</span><span style="flex:1">You're on a <b>local copy</b>. Add an optional API key in Profile for standalone Chat &amp; Neural Audio, or open from <a href="${APPURL}" target="_blank" rel="noopener">claude.ai</a>.</span><button id="dlx" aria-label="Dismiss">✕</button></div>`;
+  let cur=null,curMy=null;U.forEach((u,ui)=>{for(let li=0;li<u.w.length/4;li++)if(unlocked(ui,li)&&!S.done[lessonKey(ui,li)]){if(u.my){if(!curMy)curMy=ui+'-'+li}else if(!cur)cur=ui+'-'+li}});
+  const ct=cur||curMy,myc=live().filter(c=>c.b);
+  h+=`<section class="hero"><div class="hhead">${mascot(lost?'sulk':tx>=g?'happy':'idle',58)}<span style="flex:1;min-width:0"><button class="hg" id="hg" aria-label="Hear the greeting">${esc(gr)}!</button><div class="hsub">${lost?`Your ${lost}-day streak ended. Pip is sulking. Start a new one today!`:`${LN()} · level ${lvOf(totXP())}${S.streak?` · ${S.streak}-day streak`:''}`}</div></span></div>
+  <div class="hgoal"><button class="ring" id="gring" aria-label="Change daily goal">${ringSVG(pct)}<b>${Math.round(pct*100)}%</b></button><div class="gt"><b>${tx>=g?'Goal reached! 🎉':'Daily goal'}</b> <small>${tx} / ${g} XP</small><div class="gbar"><i style="width:${pct*100}%"></i></div>${beatLine()}</div></div>`;
+  if(ct){const [cu,cl]=ct.split('-').map(Number),cy=cityFor(cu);h+=`<button class="contbtn" id="cont" data-cu="${cu}" data-cl="${cl}"><span class="cb1">▶</span><span style="flex:1;min-width:0"><b>${tx?'Continue':'Start today'}</b><br><small>${cy[1]} ${esc(cy[0])} · ${esc(U[cu].n)} · lesson ${cl+1}</small></span></button>`}
+  h+=questCard();
+  h+=`</section>`;
+  const W={};
+  W.alerts=riskHTML();
+  {const pr=[];
+  if(myc.length>=4){const weak=myc.filter(c=>wt(c)>2).length,P=practisedSet(),np=myc.filter(c=>needsFresh(c,P)).length;
+    pr.push(['my','🔀','My words',np?`${np} new · ${myc.length}`:weak?`${weak} weak · ${myc.length}`:`${myc.length} words`]);
+    pr.push(['weak','🎯','Weakest 10','Targeted drill']);}
+  if(live().filter(c=>c.b&&c.ex&&c.ex[0]).length>=4){const cw=live().filter(ctxWeak).length;pr.push(['ctx','🧩','In context',cw?`${cw} weak in sentences`:'Words in sentences'])}
+  if(dictOK())pr.push(['dict','🎧','Dictation','Listen & type']);
+  if(ladderOK())pr.push(['lad','🪜','Listening ladder','Slow → fast native']);
+  if(VERBS[S.lang])pr.push(['verb','🔤','Verb drill','Present tense']);
+  pr.push(['read','📰','Reader',texts().length?`${texts().length} text${texts().length===1?'':'s'}`:'Read any text']);
+  W.practice=`<div class="pgrid">${pr.map(p=>`<button class="pgbtn" data-pr="${p[0]}"><span class="pgi">${p[1]}</span><span><b>${p[2]}</b><small>${p[3]}</small></span></button>`).join('')}</div>`}
+  W.wotd=wotdHTML();W.event=eventHTML();W.league=leagueHTML();
+  {const SS=STORIES[S.lang]||[];const rd=SS.filter((s,i)=>(S.stories||{})[S.lang+i]).length;
+  W.stories=`<div class="sech">Stories <small>${SS.length?`${rd} of ${SS.length} read`:''}</small></div><div class="strip" aria-label="Stories">${SS.map((s,i)=>`<button class="scard" data-st="${i}"><span class="ic">${s.mine?'🗂️':'📖'}</span><span style="flex:1;min-width:0"><b>${esc(s.t)}</b>${s.mine?'<span class="tag">your words</span>':''}<br><small>${(S.stories||{})[S.lang+i]?'Read ✓':'Story · +15 XP'}</small></span></button>`).join('')}<button class="scard" data-pr="read"><span class="ic">📰</span><span style="flex:1;min-width:0"><b>Read your own text</b><br><small>Paste anything · save new words</small></span></button></div>`}
+  {const dnAll=U.reduce((a,u,ui)=>a+[...Array(Math.ceil(u.w.length/4)).keys()].filter(li=>S.done[lessonKey(ui,li)]).length,0),totL=U.reduce((a,u)=>a+Math.ceil(u.w.length/4),0);
+  let p=`<div class="sech">Your journey <small>${dnAll} of ${totL} lessons</small></div>`;
+  U.forEach((u,ui)=>{
+    if(u.tmp)return;
+    const nl=Math.ceil(u.w.length/4),dn=[...Array(nl).keys()].filter(li=>S.done[lessonKey(ui,li)]).length,all=dn===nl,ok0=u.key||ui,lk=!all&&!unlocked(ui,0),mc=u.my&&!all&&!(curMy&&curMy.split('-')[0]==ui),open=(!all&&!lk&&!mc)||UOPEN[ok0],cy=cityFor(ui);
+    p+=`<div class="unit${all?' udone':''}${lk?' ulock':''}${mc?' udone':''}" ${all||lk||mc?`data-uo="${ok0}" role="button" tabindex="0" aria-expanded="${!!open}"`:''} style="background:${u.c};--uc:${u.c}"><span class="uic">${u.my?'🗂️':cy[1]}</span><span class="ut"><b>${u.my?'':esc(cy[0])+' · '}${esc(u.n)}</b>${all?'':`<small>Unit ${ui+1} · ${u.real||u.w.length} words · ${nl} lessons</small>`}</span><span class="up">${mc?`${dn}/${nl} ${open?'▴':'▾'}`:lk?`🔒 ${open?'▴':'▾'}`:all?`✓ ${open?'▴':'▾'}`:`${dn}/${nl}<span class="ub"><i style="width:${dn/nl*100}%"></i></span>`}</span></div>`;
+    if(!open)return;
+    p+=`<div class="path map">`;
+    for(let li=0;li<u.w.length/4;li++){
+      const ok=unlocked(ui,li),d=S.done[lessonKey(ui,li)],isCur=cur===ui+'-'+li||(u.my&&ok&&!d&&(li===0||S.done[lessonKey(ui,li-1)]));
+      const off=Math.round(Math.sin(li*1.4)*70);
+      p+=`<button class="node ${d?'done':''} ${isCur?'cur':''}" style="background:${u.c};--nc:${u.c};margin-left:${off}px;${isCur?'margin-top:24px':''}" ${ok?'':'disabled'} data-u="${ui}" data-l="${li}" aria-label="${esc(cy[0])} lesson ${li+1}">${isCur?'<span class="bub">Start</span>':''}${ok?(d?'✓':li%2?'★':'▶'):'🔒'}</button>`;
+    }
+    if(!u.my)p+=`<div class="lmk ${all?'got':''}"><span>${cy[1]}</span><b>${esc(cy[0])}</b><small>${all?'Reached ✓':'Checkpoint'}</small></div>`;
+    p+=`</div>`;
+  });W.path=p}
+  layout().forEach(([id,on])=>{if(on&&W[id])h+=W[id]});
+  h+=`<div style="display:flex;justify-content:center;gap:18px"><button class="reset" id="cust">⚙️ Customise home</button><button class="reset" id="rs">Reset progress</button></div>`;
+  $.innerHTML=h+tabs('learn');bindTabs();
+  $.querySelectorAll('.node').forEach(b=>b.onclick=()=>{saveHomePos(b);start(+b.dataset.u,+b.dataset.l)});
+  $.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{saveHomePos(b);story(+b.dataset.st)});
+  $.querySelectorAll('[data-uo]').forEach(b=>b.onclick=()=>{const y=scrollY;UOPEN[b.dataset.uo]=!UOPEN[b.dataset.uo];home();scrollTo(0,y)});
+  $.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{saveHomePos(b);({my:myRandom,weak:weakest,ctx:contextPractice,dict:dictation,lad:ladder,verb:verbDrill,read:()=>{RDT=null;reader();scrollTo(0,0)}})[b.dataset.pr]()});
+  const cont=document.getElementById('cont');if(cont)cont.onclick=()=>{saveHomePos(cont);start(+cont.dataset.cu,+cont.dataset.cl)};
+  document.getElementById('hg').onclick=()=>say(GSPK[gr]||gr);
+  const hzt=document.getElementById('hzt');if(hzt)hzt.onclick=()=>{S.hanzi=!S.hanzi;save();home()};
+  const qtog=document.getElementById('qtog');if(qtog)qtog.onclick=()=>{QOPEN=!QOPEN;const y=scrollY;home();scrollTo(0,y)};
+  const qch=document.getElementById('qch');if(qch)qch.onclick=questChest;setTimeout(flushRew,300);
+  const dlx=document.getElementById('dlx');if(dlx)dlx.onclick=()=>{DLX=1;home()};
+  const ws=document.getElementById('wsay');if(ws)ws.onclick=()=>{const W=wotd();say(W.f);};
+  const wn=document.getElementById('wnew');if(wn)wn.onclick=wotdNew;
+  const wr=document.getElementById('wrem');if(wr)wr.onclick=toggleRemind;
+  const eg=document.getElementById('evgo');if(eg)eg.onclick=()=>{saveHomePos(eg);eventLesson()};
+  const ea=document.getElementById('evadd');if(ea)ea.onclick=()=>{if(!evState().added){addEventWords();home()}};
+  document.getElementById('cust').onclick=customise;
+  document.getElementById('gring').onclick=()=>{const G=[10,20,30,50,100];S.goal=G[(G.indexOf(S.goal||30)+1)%G.length];save();home()};
+  if(HOMEPOS){const P=HOMEPOS;HOMEPOS=null;const go=()=>{let y=P.y;if(P.key){const [u,l]=P.key.split('-'),n=document.querySelector(`.node[data-u="${u}"][data-l="${l}"]`);if(n)y=scrollY+n.getBoundingClientRect().top-P.top}scrollTo(0,Math.max(0,y))};go();requestAnimationFrame(go);setTimeout(go,60)}
+  document.getElementById('rs').onclick=()=>{if(confirm('Reset all progress?')){S={xp:0,streak:0,last:'',done:{},lang:'it',langs:{}};applyLang();save();home()}};
+  recordKnown();
+}
+function customise(){const m=document.createElement('div');m.className='modal';const draw=()=>{const l=layout();m.innerHTML=`<div><h2 style="margin:0">Customise home</h2><p style="margin:0;color:var(--mute)">Reorder or hide sections. Your greeting card always stays at the top.</p><div>${l.map(([id,on],i)=>`<div class="custom-row"><b>${esc(WIDGETS.find(w=>w[0]===id)[1])}</b><button data-mv="${i}" data-d="-1" ${i?'':'disabled'} aria-label="Move up">↑</button><button data-mv="${i}" data-d="1" ${i<l.length-1?'':'disabled'} aria-label="Move down">↓</button><button class="stog ${on?'on':''}" data-tg="${i}">${on?'Shown':'Hidden'}</button></div>`).join('')}</div><button class="go" id="cdn">Done</button><button class="reset" id="crs" style="margin:0 auto">Reset to default</button></div>`;
+  m.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const l=layout(),i=+b.dataset.mv,j=i+ +b.dataset.d;[l[i],l[j]]=[l[j],l[i]];S.lay=l;save();draw()});
+  m.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const l=layout();l[+b.dataset.tg][1]=l[+b.dataset.tg][1]?0:1;S.lay=l;save();draw()});
+  m.querySelector('#cdn').onclick=()=>{m.remove();home()};m.querySelector('#crs').onclick=()=>{S.lay=null;save();draw()}};draw();document.body.appendChild(m)}
+/* glosses for the Christmas event sentences */
+{const EG={it:"buon natale:Merry Christmas|natale:Christmas|a tutta la famiglia:to the whole family|tutta:all / whole|famiglia:family|stasera:tonight|addobbiamo:we decorate|l'albero di natale:the Christmas tree|albero:tree|ho comprato:I bought|comprato:bought|un regalo:a present|regalo:present|per mia sorella:for my sister|sorella:sister|domani:tomorrow|dovrebbe:should|cadere:to fall|la neve:the snow|neve:snow|il panettone:panettone|panettone:panettone (Christmas cake)|con il caffè:with coffee|caffè:coffee|è perfetto:is perfect|perfetto:perfect|la vigilia:Christmas Eve|vigilia:eve|mangiamo:we eat|il pesce:fish|pesce:fish|babbo natale:Father Christmas|porta:brings|i regali:the presents|regali:presents|ai bambini:to the children|bambini:children|in piazza:in the square|piazza:square|c'è:there is|un presepe:a nativity scene|presepe:nativity scene|enorme:huge|ci piace:we like|addobbare:to decorate|la casa:the house|casa:house|a dicembre:in December|dicembre:December|la befana:the Befana (Epiphany witch)|befana:Befana|arriva:arrives|il sei gennaio:the sixth of January|sei:six|gennaio:January|dove:where|festeggi:you celebrate|capodanno:New Year's Day|quest'anno:this year|facciamo un brindisi:let's make a toast|facciamo:let's make / we make|un brindisi:a toast|brindisi:toast|a mezzanotte:at midnight|mezzanotte:midnight",
+fr:"joyeux noël:Merry Christmas|joyeux:merry / happy|noël:Christmas|à toute la famille:to the whole family|toute:all / whole|famille:family|ce soir:tonight|on décore:we decorate|décore:decorate|le sapin:the Christmas tree|sapin:fir tree|j'ai acheté:I bought|acheté:bought|un cadeau:a present|cadeau:present|pour ma sœur:for my sister|sœur:sister|la neige:the snow|neige:snow|tombe:falls|depuis ce matin:since this morning|depuis:since|matin:morning|la bûche de noël:the Yule log|bûche:log|est au chocolat:is chocolate|au chocolat:chocolate (flavoured)|le réveillon:the Christmas Eve dinner|réveillon:Christmas / New Year's Eve dinner|commence:starts|à vingt heures:at eight p.m.|vingt:twenty|heures:o'clock|le père noël:Father Christmas|passe par:comes through|la cheminée:the chimney|cheminée:chimney|il y a des guirlandes:there are lights|des guirlandes:string lights / tinsel|guirlandes:tinsel / lights|dans toute la rue:all along the street|rue:street|les enfants:the children|enfants:children|adorent:love|décorer:to decorate|la maison:the house|maison:house|on va:shall we go / we're going|au marché de noël:to the Christmas market|marché:market|samedi:Saturday|que fais-tu:what are you doing|fais-tu:are you doing|pour la saint-sylvestre:for New Year's Eve|saint-sylvestre:New Year's Eve|trinquons:let's toast|à la nouvelle année:to the new year|nouvelle:new|année:year",
+pt:"feliz natal:Merry Christmas|feliz:happy / merry|natal:Christmas|para toda a família:for the whole family|toda:all / whole|família:family|hoje à noite:tonight|noite:night|monta:puts up / assembles|a árvore de natal:the Christmas tree|árvore:tree|comprei:I bought|um presente:a present|presente:present|para minha irmã:for my sister|minha:my|irmã:sister|a ceia de natal:Christmas Eve dinner|ceia:supper|começa:starts|às dez da noite:at ten at night|dez:ten|o papai noel:Father Christmas|papai noel:Father Christmas|chega:arrives|de helicóptero:by helicopter|helicóptero:helicopter|no shopping:at the shopping centre|shopping:shopping centre|o panetone:panettone|panetone:panettone|com café:with coffee|café:coffee|é perfeito:is perfect|perfeito:perfect|no amigo secreto:in Secret Santa|amigo secreto:Secret Santa|eu tirei:I drew / I got|tirei:I drew|meu chefe:my boss|chefe:boss|as crianças:the children|crianças:children|adoram:love|enfeitar:to decorate|a casa:the house|casa:house|na véspera de natal:on Christmas Eve|véspera:eve|a família toda:the whole family|se reúne:gets together|vamos passar:we're going to spend|passar:to spend|o réveillon:New Year's Eve party|réveillon:New Year's Eve party|na praia:on the beach|praia:beach|à meia-noite:at midnight|meia-noite:midnight|tem fogos:there are fireworks|fogos:fireworks|em copacabana:in Copacabana|copacabana:Copacabana|vamos brindar:let's toast|brindar:to toast|ao ano novo:to the new year|ano novo:new year"};
+for(const l in EG)if(XG[l])EG[l].split('|').forEach(x=>{const i=x.indexOf(':');XG[l].push([x.slice(0,i),x.slice(i+1)])})}
 
 applyLang();home();initSync();
 </script>
