@@ -1,7 +1,7 @@
 // Parola service worker: works offline, picks up new versions when online, and shows a daily word.
-const CACHE = 'parola-v21';
+const CACHE = 'parola-v22';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png', './icons/apple-touch-icon.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'parola-wotd').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const r = e.request;
@@ -10,10 +10,11 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(CACHE).then(x => x.put('./index.html', c)); return res; }).catch(() => caches.match('./index.html')));
     return;
   }
-  e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
-    if (res.ok || res.type === 'opaque') { const c = res.clone(); caches.open(CACHE).then(x => x.put(r, c)); }
+  // Network first (so new icons/manifest show up straight away), cache only as offline fallback.
+  e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => {
+    if (res.ok && new URL(r.url).origin === location.origin) { const c = res.clone(); caches.open(CACHE).then(x => x.put(r, c)); }
     return res;
-  })));
+  }).catch(() => caches.match(r, { ignoreSearch: true })));
 });
 // Word of the day: the page stores the next two weeks of words in the 'parola-wotd' cache.
 async function showWord() {
