@@ -2085,6 +2085,9 @@ button.say#sp.playing::after{animation:aprog var(--dur,1.5s) linear forwards}
 .splash.out{opacity:0;transition:opacity .35s}
 @media (prefers-reduced-motion:reduce){.splash,.splash img{animation:none}}
 
+.cantl{display:block;margin:14px auto 0;background:none;border:0;color:var(--mute);font:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
+.lesson.muted #sp,.lesson.muted #sps,.lesson.muted #rp,.lesson.muted #lrec{display:none!important}
+
 </style>
 </head>
 <body>
@@ -2473,7 +2476,8 @@ function lesson(){hideG();
   }
   let h=`<div class="lesson"><div class="lhead"><button class="x" id="x" aria-label="Quit lesson">✕</button><div class="bar"><i style="width:${L.solved/L.total*100}%"></i></div>${L.combo>=2?`<span class="combo">🔥 ${L.combo}${L.combo>=5?`<small>×${L.combo>=10?3:2}</small>`:''}</span>`:''}${boostOn()?'<span class="boostchip">2× XP</span>':''}</div><div class="q">${e.q}</div>${picFor(e)?`<div class="pic">${picFor(e)}</div>`:''}`;
   if(e.t==='cloze')h+=`<div class="say cloze" style="cursor:default"><span>${gloss(e.pre)}<span class="blank">${L.res?esc(e.shown):L.sel?esc(L.sel):'&nbsp;'}</span>${gloss(e.post)}</span>${e.en?`<small style="display:block;font-size:15px;color:var(--mute);margin-top:6px">${esc(e.en)}</small>`:''}</div>`;
-  if(e.t==='listen')h+=`<div class="audrow"><button class="say" id="sp">Play audio</button><button class="slowbtn" id="sps" aria-label="Play slowly" title="Slow playback">🐢</button></div>`;
+  if(e.t==='listen'&&L.mute)h+=`<div class="say" style="cursor:default;font-size:22px">${esc(e.say||e.speak)}</div>`;
+  else if(e.t==='listen')h+=`<div class="audrow"><button class="say" id="sp">Play audio</button><button class="slowbtn" id="sps" aria-label="Play slowly" title="Slow playback">🐢</button></div>`;
   if(e.t==='bank'){
     h+=`${e.flag==='🇮🇹'?`<div class="say" style="cursor:default;display:flex;align-items:flex-start;gap:10px;width:100%"><button class="spk" id="sp" aria-label="Play audio" style="font-size:22px;padding:0;color:inherit">🔊</button><button class="slowbtn sm" id="sps" aria-label="Play slowly" title="Slow">🐢</button><span style="flex:1">${gloss(e.prompt)}</span></div>`:`<div class="say" style="cursor:default">${e.flag} ${e.prompt}</div>`}<div class="line" id="line">${L.built.map((t,k)=>`<button class="tile" data-b="${k}">${t}</button>`).join('')}</div><div class="tiles">`;
     const used=[...L.built];
@@ -4500,7 +4504,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='13 Dec 2026 · v5.8';
+const BUILD='14 Dec 2026 · v5.9';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -4513,6 +4517,30 @@ function showSplash(){try{if(sessionStorage.getItem('parola-splash')===today())r
   const bye=()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)};d.onclick=bye;setTimeout(bye,1500)}
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');const b=document.getElementById('bld');if(c&&b&&!document.getElementById('about')){b.insertAdjacentHTML('beforebegin',`<div class="wcard" id="about" style="text-align:center"><img src="${ART_JPG}" alt="Parola logo: Pip the parrot on an open book, Learn with Pip" style="width:100%;max-width:360px;border-radius:20px;display:block;margin:0 auto"><b style="display:block;margin-top:8px">Parola · language learning</b><small style="color:var(--mute)">Pip says hi 👋</small></div>`)}}catch(e){}}}
 
+
+/* ---- "Can't listen now": audio off for the rest of this lesson ---- */
+const needsAudio=e=>e&&(e.t==='listen'||e.t==='speak'||(e.t==='type'&&e.listen));
+function muteFix(){if(!L||!L.mute)return;let guard=0;
+  while(L.i<L.q.length&&needsAudio(L.q[L.i])&&guard++<200){const e=L.q[L.i];
+    if(e.t==='listen'&&!e.muted){e.muted=1;e.q='What does this mean?';break}
+    if(e.t==='listen')break;
+    if(e.t==='type'&&e.listen){
+      if(e.en&&/\s/.test(e.a)){const words=e.a.split(' '),extra=sh(ALL.map(w=>w[0]).filter(x=>!x.includes(' ')&&!words.includes(x))).slice(0,3);
+        delete e.listen;delete e.say;Object.assign(e,{t:'bank',q:'Translate into '+LN(),prompt:e.en,flag:'🇬🇧',tiles:sh([...words,...extra])});break}
+      const w=ALL.find(x=>x[0]===e.a)||(e.en?[e.a,e.en]:null);
+      if(w){delete e.listen;delete e.say;e.q=`Type the ${LN()} for “${short(w[1])}”`;break}}
+    // nothing sensible to swap to (speaking etc.): skip it
+    L.q.splice(L.i,1);if(L.total>1&&L.total>L.solved)L.total--}}
+function setMute(on){L.mute=on;if(on){try{speechSynthesis.cancel()}catch(x){}try{document.querySelectorAll('audio').forEach(a=>a.pause())}catch(x){}
+  toast('🔇','Audio off for this lesson','Listening questions are swapped for reading ones')}else toast('🔊','Audio back on','')
+  lesson()}
+{const _s=say;say=function(t,n,slow,onEnd,lc){if(L&&L.mute&&document.querySelector('.lesson')){if(onEnd)try{onEnd()}catch(x){}return}return _s(t,n,slow,onEnd,lc)}}
+{const _l=lesson;lesson=function(){if(L&&L.mute)muteFix();_l();try{if(!L||L.i>=L.q.length||!document.querySelector('.lesson'))return;
+  const ls=document.querySelector('.lesson'),hd=ls.querySelector('.lhead'),e=L.q[L.i];ls.classList.toggle('muted',!!L.mute);
+  if(hd&&!document.getElementById('mute'))hd.insertAdjacentHTML('beforeend',`<button class="x" id="mute" aria-label="${L.mute?'Turn audio back on':'Turn audio off for this lesson'}" title="${L.mute?'Audio off – tap to turn back on':'Can\'t listen now'}" style="font-size:17px;flex:none">${L.mute?'🔇':'🔊'}</button>`);
+  const m=document.getElementById('mute');if(m)m.onclick=()=>setMute(!L.mute);
+  if(!L.mute&&!L.res&&needsAudio(e)){const f=ls.querySelector('.foot');if(f&&!document.getElementById('cantl'))f.insertAdjacentHTML('beforebegin',`<button id="cantl" class="cantl">🎧 Can't listen now</button>`);const c=document.getElementById('cantl');if(c)c.onclick=()=>setMute(true)}
+  }catch(x){}}}
 applyLang();home();initSync();
 showSplash();
 </script>
