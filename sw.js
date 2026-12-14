@@ -1,5 +1,5 @@
 // Parola service worker: works offline, picks up new versions when online, and shows a daily word.
-const CACHE = 'parola-v24';
+const CACHE = 'parola-v25';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'parola-wotd').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
