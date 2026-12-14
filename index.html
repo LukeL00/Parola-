@@ -2494,7 +2494,7 @@ function lesson(){hideG();
   const ready=e.t==='bank'?L.built.length>0:e.t==='type'?!!(L.typed||'').trim():L.sel!==null;
   if(L.res){
     const ok=L.res==='ok';
-    h+=`<div class="foot ${ok?'ok':'bad'}"><div class="fbrow">${mascot(ok?'happy':'sad',58)}<div class="fb"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${ok?(['Correct!','Nice!','Brilliant!','Spot on!','Perfetto!','Great job!'][L.combo%6]):'Not quite'} <button class="x" id="rp" aria-label="Replay audio" style="width:32px;height:32px;font-size:17px">🔊</button><button class="slowbtn sm" id="rps" aria-label="Replay slowly" title="Slow">🐢</button></div>${ok&&L.last?`<div class="ptsr"><span class="ptc">+${L.last.pts} XP</span>${L.last.mult>1?`<span class="ptc">🔥 ×${L.last.mult} combo</span>`:''}${L.last.quick?'<span class="ptc">⚡ Quick!</span>':''}</div>`:''}${ok&&L.accNote?`<div class="accnote">✏️ Watch the accent: ${esc(L.accNote)}</div>`:''}${e.t==='speak'?`<small>You said: “${L.heard||'…'}”</small>`:''}${ok?'':fbDiff(e)}${ok&&L.alt?`<small>Also correct. More natural order: ${e.a}</small>`:''}${trn(e)}</div></div><button class="go" id="nx">Continue</button></div>`;
+    h+=`<div class="foot ${ok?'ok':'bad'}"><div class="fbrow">${mascot(ok?'happy':'sad',58)}<div class="fb"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${ok?(['Correct!','Nice!','Brilliant!','Spot on!','Perfetto!','Great job!'][L.combo%6]):'Not quite'} <button class="x" id="rp" aria-label="Replay audio" style="width:32px;height:32px;font-size:17px">🔊</button><button class="slowbtn sm" id="rps" aria-label="Replay slowly" title="Slow">🐢</button></div>${ok&&L.last?`<div class="ptsr"><span class="ptc">+${L.last.pts} XP</span>${L.last.mult>1?`<span class="ptc">🔥 ×${L.last.mult} combo</span>`:''}${L.last.quick?'<span class="ptc">⚡ Quick!</span>':''}</div>`:''}${ok&&L.accNote?`<div class="accnote">✏️ Watch the accent: ${esc(L.accNote)}</div>`:''}${L.synNote&&L.res==='ok'?`<div class="accnote">👍 Also right! The word we were after: <b>${esc(L.synNote)}</b></div>`:''}${e.t==='speak'?`<small>You said: “${L.heard||'…'}”</small>`:''}${ok?'':fbDiff(e)}${ok&&L.alt?`<small>Also correct. More natural order: ${e.a}</small>`:''}${trn(e)}</div></div><button class="go" id="nx">Continue</button></div>`;
   }else if(e.t!=='speak')h+=`<div class="foot"><button class="go" id="ck" ${ready?'':'disabled'}>Check</button></div>`;
   h+=`</div>`;
   $.innerHTML=h;
@@ -2580,13 +2580,14 @@ function bindDrag(e){
 function check(){
   const e=L.q[L.i];
   const given=e.t==='bank'?L.built.join(' '):e.t==='type'?(L.typed||''):L.sel;
-  let ok=false;L.accNote='';
+  let ok=false;L.accNote='';L.synNote='';
   if(e.t==='bank'){ok=norm(given)===norm(e.a)}
   else if(e.t==='type'){
     const gpy=S.lang==='zh'?num2py(given):given;
-    const hanziOK=S.lang==='zh'&&SPK[e.a]&&given.trim()===SPK[e.a].trim();
+    const hanziOK=!!(SPK[e.a]&&SPK[e.a]!==e.a&&tf(given)===tf(SPK[e.a]));
     ok=hanziOK||tf(gpy)===tf(e.a);
-    if(ok&&!hanziOK&&normAcc(gpy)!==normAcc(e.a))L.accNote=e.a;
+    if(!ok){const syn=synMatch(e,given,gpy);if(syn){ok=true;L.synNote=syn}}
+    if(ok&&!hanziOK&&!L.synNote&&normAcc(gpy)!==normAcc(e.a))L.accNote=e.a;
   }else{ok=given===e.a}
   L.alt=false;if(!ok&&e.t==='bank'&&advOK(given,e.a)){ok=true;L.alt=true}
   L.given=given;
@@ -2607,7 +2608,7 @@ function fbDiff(e){const g=L.given;if(g==null||g==='')return `<small>Answer: ${e
   if(e.t==='mc'||e.t==='listen'||e.t==='cloze')return `<small>You chose: <span class="dx-bad">${esc(g)}</span></small><small>Answer: <span class="dx-miss">${esc(e.a)}</span></small>`;
   const chars=e.t==='type'&&!/\s/.test(e.a.trim())&&!/\s/.test(g.trim()),[x,y]=diffPair(g,e.a,chars);
   return `<small class="dxl">You wrote: ${x}</small><small class="dxl">Answer: ${y}</small>`}
-function next(){stopSay();L.heard='';L.msg='';L.typed='';L.alt=false;L.accNote='';L.given=null;L.i++;L.sel=null;L.built=[];L.res=null;lesson()}
+function next(){stopSay();L.synNote='';L.heard='';L.msg='';L.typed='';L.alt=false;L.accNote='';L.given=null;L.i++;L.sel=null;L.built=[];L.res=null;lesson()}
 
 function today(){return new Date().toISOString().slice(0,10)}
 function fan(){[[523.25,0,.26,.16],[659.25,.09,.28,.16],[783.99,.18,.3,.17],[1046.5,.28,.75,.18],[1318.5,.31,.72,.11],[783.99,.28,.72,.1]].forEach(([f,t,d,v])=>playTone(f,t,d,v))}
@@ -4504,7 +4505,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='14 Dec 2026 · v5.9';
+const BUILD='14 Dec 2026 · v5.10';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -4541,6 +4542,18 @@ function setMute(on){L.mute=on;if(on){try{speechSynthesis.cancel()}catch(x){}try
   const m=document.getElementById('mute');if(m)m.onclick=()=>setMute(!L.mute);
   if(!L.mute&&!L.res&&needsAudio(e)){const f=ls.querySelector('.foot');if(f&&!document.getElementById('cantl'))f.insertAdjacentHTML('beforebegin',`<button id="cantl" class="cantl">🎧 Can't listen now</button>`);const c=document.getElementById('cantl');if(c)c.onclick=()=>setMute(true)}
   }catch(x){}}}
+
+/* accept other words with the same meaning (e.g. привет / здравствуйте for "hello"), in either script */
+const meanCore0=m=>String(m||'').toLowerCase().replace(/\([^)]*\)/g,'').split(/[\/,;]| or /).map(x=>x.replace(/^(to|the|a|an)\s+/,'').replace(/[!?.…'"“”]/g,'').trim()).filter(Boolean);
+const ENSYN=[['hi','hello','hey','hiya'],['bye','goodbye','see you','bye bye'],['thanks','thank you','thank you very much','thanks a lot'],['yes','yeah','yep'],['sorry','excuse me','pardon'],['ok','okay','alright','all right'],['good evening','evening'],['good morning','morning'],['good night','night'],['dad','father'],['mum','mom','mother'],['car','automobile'],['house','home'],['beautiful','pretty','lovely'],['big','large'],['small','little'],['quick','fast'],['begin','start'],['finish','end']];
+const meanCore=m=>{const c=meanCore0(m),o=new Set(c);c.forEach(x=>ENSYN.forEach(g=>{if(g.includes(x))g.forEach(y=>o.add(y))}));return [...o]};
+function synMatch(e,given,gpy){try{
+  const tw=ALL.find(w=>w[0]===e.a),tm=e.en||(tw&&tw[1])||(CD()[fold(e.a)]||{}).b;if(!tm)return null;
+  const want=new Set(meanCore(tm)),g=tf(given),g2=tf(gpy);
+  const pool=[...ALL.map(w=>[w[0],w[1],w[2]]),...live().map(c=>[c.f,c.b,SPK[c.f]])];
+  for(const [f,m,nat] of pool){if(!f||f===e.a)continue;if(tf(f)!==g&&tf(f)!==g2&&!(nat&&tf(nat)===g))continue;
+    if(meanCore(m).some(x=>want.has(x)))return `${SPK[e.a]&&SPK[e.a]!==e.a?SPK[e.a]+' ('+e.a+')':e.a} = ${tm}`}
+  }catch(x){}return null}
 applyLang();home();initSync();
 showSplash();
 </script>
