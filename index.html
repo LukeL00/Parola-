@@ -2861,11 +2861,15 @@ function cyrillicRU(){if(RU_CYR)return;RU_CYR=true;const L0=LANGS.ru;if(!L0)retu
       LAT[x[2]]=x[0];x[0]=x[2];x[2]=''}})});
   // add Cyrillic glosses after the existing ones (existing entries win)
   try{XG.ru=(XG.ru||[]).concat(extra)}catch(x){}
-  // move any saved progress that was stored under the Latin spelling
-  try{const back={};for(const c in LAT)back[LAT[c]]=c;
-    if(S.rev)for(const k of Object.keys(S.rev))if(back[k]){const v=S.rev[k];v.it=back[k];if(!S.rev[back[k]])S.rev[back[k]]=v;delete S.rev[k]}
-    const cards=S.cards&&S.cards.ru;if(cards)for(const k of Object.keys(cards)){const c=cards[k];if(c&&back[c.f]){const nf=back[c.f],nk=fold(nf);c.f=nf;if(!cards[nk])cards[nk]=c;if(nk!==k)delete cards[k]}}
-  }catch(x){}}
+  ruMigrate(true)}
+let RU_BACK=null,RU_SEEN=new WeakMap();
+function ruMigrate(force){try{if(!RU_CYR)return;if(!RU_BACK){RU_BACK={};for(const c in LAT)RU_BACK[LAT[c]]=c}const back=RU_BACK;
+  const cards=S.cards&&S.cards.ru,n=cards?Object.keys(cards).length:0,rn=S.rev?Object.keys(S.rev).length:0;
+  if(!force&&cards&&RU_SEEN.get(cards)===n+':'+rn)return;
+  if(S.rev)for(const k of Object.keys(S.rev))if(back[k]){const v=S.rev[k];v.it=back[k];if(!S.rev[back[k]])S.rev[back[k]]=v;delete S.rev[k]}
+  if(cards){for(const k of Object.keys(cards)){const c=cards[k];if(c&&back[c.f]){const nf=back[c.f],nk=fold(nf);c.f=nf;if(c.ex&&LAT[nf]===undefined);if(!cards[nk])cards[nk]=c;else if(cards[nk]!==c){const o=cards[nk];o.reps=Math.max(o.reps||0,c.reps||0)}if(nk!==k)delete cards[k]}}
+    RU_SEEN.set(cards,Object.keys(cards).length+':'+(S.rev?Object.keys(S.rev).length:0))}
+}catch(x){}}
 const XG={};for(const k in XG0)XG[k]=XG0[k].split('|').map(x=>x.split(':'));
 const clean=s=>String(s).toLowerCase().replace(/’/g,"'").replace(/[.,!?;:¿¡"“”„«»()…]/g,'').replace(/\s+/g,' ').trim();
 const escA=s=>esc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -3463,7 +3467,7 @@ function practisedSet(){const P=new Set();live().forEach(c=>{if((c.pr||0)>0||(c.
 function rebuildMy(){seedCards();const l=LANGS[S.lang]||LANGS.it;U=[...l.U,...myUnits()];ALL=U.flatMap(u=>u.w)}
 /* ---------- Cards: Anki-style spaced repetition ---------- */
 const DAY=864e5;
-const CD=()=>{S.cards=S.cards||{};return S.cards[S.lang]=S.cards[S.lang]||{}};
+const CD=()=>{S.cards=S.cards||{};const d=S.cards[S.lang]=S.cards[S.lang]||{};if(S.lang==='ru')ruMigrate();return d};
 const live=()=>Object.values(CD()).filter(c=>!c.del);
 const cardDue=()=>{try{const n=Date.now();return live().filter(c=>c.reps&&c.due<=n).length}catch(e){return 0}};
 const cardNew=()=>live().filter(c=>!c.reps).length;
@@ -4582,7 +4586,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='15 Dec 2026 · v5.14';
+const BUILD='15 Dec 2026 · v5.15';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
