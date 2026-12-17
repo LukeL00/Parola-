@@ -2088,6 +2088,15 @@ button.say#sp.playing::after{animation:aprog var(--dur,1.5s) linear forwards}
 .cantl{display:block;margin:14px auto 0;background:none;border:0;color:var(--mute);font:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
 .lesson.muted #sp,.lesson.muted #sps,.lesson.muted #rp,.lesson.muted #lrec{display:none!important}
 
+.pgcard{margin:0}.pghead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.pghead h3{margin:0}
+.pgtabs{display:flex;background:var(--surface);border-radius:999px;padding:3px;gap:2px}.pgtabs button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--mute);padding:6px 11px;border-radius:999px;cursor:pointer}.pgtabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pgsum{margin:12px 0 6px}.pgbig{font-size:30px;font-weight:800;letter-spacing:-.5px}.pgsum span{color:var(--mute);font-weight:600}.pgsum small{display:block;color:var(--mute);margin-top:2px}
+.pgsvg{width:100%;height:auto;display:block;overflow:visible}.pgb{cursor:pointer}.pgb:not(.on) rect[fill]:not([fill=transparent]){opacity:.55}.pgv{font-size:11px;font-weight:700;fill:var(--ink)}
+.pglabs{display:flex;justify-content:space-between;margin-top:4px}.pglabs span{font-size:10px;color:var(--mute);text-align:center;white-space:nowrap;overflow:visible}.pglabs span.on{color:var(--ink);font-weight:700}
+.pgshare{display:flex;height:10px;border-radius:999px;overflow:hidden;margin:14px 0 8px;gap:2px}
+.pglist{display:grid;gap:6px}.pgrow{display:flex;align-items:center;gap:10px;font-size:15px}.pgdot{width:10px;height:10px;border-radius:50%;flex:none}.pgn{flex:1}.pgrow small{color:var(--mute);width:40px;text-align:right}
+.pgnone{color:var(--mute);margin:12px 0 4px}.pgtip{display:block;color:var(--mute);margin-top:10px;font-size:12px}
+
 </style>
 </head>
 <body>
@@ -2203,12 +2212,14 @@ let S={xp:0,streak:0,last:'',done:{},lang:'it',langs:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('parola')||'{}'))}catch(e){}
 let SY='',ref=null,tm;
 const lg=x=>({...(x.langs||{}),[x.lang||'it']:{xp:x.xp||0,done:x.done||{},rev:x.rev||{}}});
-const merge=(a,b)=>{const n=(a.last||'')>=(b.last||'')?a:b,A=lg(a),B=lg(b),M={};[...new Set([...Object.keys(A),...Object.keys(B)])].forEach(k=>{const x=A[k]||{},y=B[k]||{};M[k]={xp:Math.max(x.xp||0,y.xp||0),done:{...(x.done||{}),...(y.done||{})},rev:mrev(x.rev,y.rev)}});const cur=a.lang||'it',c=M[cur]||{xp:0,done:{},rev:{}};return{...b,...a,outfits:[...new Set([...(a.outfits||['none']),...(b.outfits||[])])],gram:{...(b.gram||{}),...(a.gram||{})},xp:c.xp,streak:n.streak||0,last:n.last||'',done:c.done,rev:c.rev,lang:cur,langs:M,stories:{...(a.stories||{}),...(b.stories||{})},cards:mcards(a.cards,b.cards),cdir:a.cdir||b.cdir,goal:a.goal||b.goal,day:mday(a.day,b.day),tipsn:{...(b.tipsn||{}),...(a.tipsn||{})},boosted:{...(b.boosted||{}),...(a.boosted||{})},hist:mhist(a.hist,b.hist),bz:a.bz||b.bz,ach:{...(b.ach||{}),...(a.ach||{})},stat:mhist(a.stat,b.stat),freeze:Math.max(a.freeze||0,b.freeze||0),boost:Math.max(a.boost||0,b.boost||0),qd:mqd(a.qd,b.qd),mast:mcards(a.mast,b.mast)}};
+function mmax(a,b){const o={...(b||{})};for(const k in (a||{}))o[k]=Math.max(o[k]||0,a[k]||0);return o}
+function mxpl(a,b){const o={};for(const d of new Set([...Object.keys(a||{}),...Object.keys(b||{})]))o[d]=mmax((a||{})[d],(b||{})[d]);return o}
+const merge=(a,b)=>{const n=(a.last||'')>=(b.last||'')?a:b,A=lg(a),B=lg(b),M={};[...new Set([...Object.keys(A),...Object.keys(B)])].forEach(k=>{const x=A[k]||{},y=B[k]||{};M[k]={xp:Math.max(x.xp||0,y.xp||0),done:{...(x.done||{}),...(y.done||{})},rev:mrev(x.rev,y.rev)}});const cur=a.lang||'it',c=M[cur]||{xp:0,done:{},rev:{}};return{...b,...a,xpl:mxpl(a.xpl,b.xpl),hist:mmax(a.hist,b.hist),outfits:[...new Set([...(a.outfits||['none']),...(b.outfits||[])])],gram:{...(b.gram||{}),...(a.gram||{})},xp:c.xp,streak:n.streak||0,last:n.last||'',done:c.done,rev:c.rev,lang:cur,langs:M,stories:{...(a.stories||{}),...(b.stories||{})},cards:mcards(a.cards,b.cards),cdir:a.cdir||b.cdir,goal:a.goal||b.goal,day:mday(a.day,b.day),tipsn:{...(b.tipsn||{}),...(a.tipsn||{})},boosted:{...(b.boosted||{}),...(a.boosted||{})},hist:mhist(a.hist,b.hist),bz:a.bz||b.bz,ach:{...(b.ach||{}),...(a.ach||{})},stat:mhist(a.stat,b.stat),freeze:Math.max(a.freeze||0,b.freeze||0),boost:Math.max(a.boost||0,b.boost||0),qd:mqd(a.qd,b.qd),mast:mcards(a.mast,b.mast)}};
 const mqd=(x,y)=>!x?y:!y?x:x.d!==y.d?(x.d>y.d?x:y):{...x,chest:x.chest||y.chest,cnt:x.cnt||y.cnt,list:x.list.map((q,i)=>({...q,p:Math.max(q.p,((y.list||[])[i]||{}).p||0)}))};
 const mhist=(x={},y={})=>{const o={...x};for(const k in y)o[k]=Math.max(o[k]||0,y[k]||0);return o};
 const mday=(x,y)=>!x?y:!y?x:x.d>y.d?x:y.d>x.d?y:{d:x.d,xp:Math.max(x.xp||0,y.xp||0)};
 function todayXP(){return S.day&&S.day.d===today()?S.day.xp:0}
-function gainXP(n){if(!n)return false;if(boostOn())n*=2;LASTN=n;const t=today(),g=S.goal||30,before=todayXP(),lv0=lvOf(totXP());S.xp+=n;S.day={d:t,xp:before+n};S.hist=S.hist||{};S.hist[t]=(S.hist[t]||0)+n;{const ks=Object.keys(S.hist).sort();while(ks.length>90)delete S.hist[ks.shift()]}
+function gainXP(n){if(!n)return false;if(boostOn())n*=2;LASTN=n;const t=today(),g=S.goal||30,before=todayXP(),lv0=lvOf(totXP());S.xp+=n;S.day={d:t,xp:before+n};S.hist=S.hist||{};S.hist[t]=(S.hist[t]||0)+n;{const ks=Object.keys(S.hist).sort();while(ks.length>800)delete S.hist[ks.shift()]}
   if(S.last!==t){const gap=S.last?dayN(t)-dayN(S.last):99;if(gap===1)S.streak=(S.streak||0)+1;else if(gap>1&&S.streak>0&&gap-1<=(S.freeze||0)){S.freeze-=gap-1;S.streak+=1;setTimeout(()=>toast('🧊','Streak saved!',`A freeze covered ${gap-1===1?'the day':'the '+(gap-1)+' days'} you missed`),400)}else if(gap!==0)S.streak=1;S.last=t}
   quest('xp',n);const lv1=lvOf(totXP());if(lv1>lv0&&!L){sfxLevel();toast('🏅','Level '+lv1+'!','You levelled up')}if(!L)setTimeout(flushRew,500);return before<g&&before+n>=g}
 const mcards=(x={},y={})=>{const o={};new Set([...Object.keys(x),...Object.keys(y)]).forEach(l=>{const A=x[l]||{},B=y[l]||{},M={...A};for(const k in B)if(!M[k]||(B[k].t||0)>(M[k].t||0))M[k]=B[k];o[l]=M});return o};
@@ -4647,7 +4658,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='17 Dec 2026 · v5.20';
+const BUILD='17 Dec 2026 · v5.21';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -4696,6 +4707,43 @@ function synMatch(e,given,gpy){try{
   for(const [f,m,nat] of pool){if(!f||f===e.a)continue;if(tf(f)!==g&&tf(f)!==g2&&!(nat&&tf(nat)===g))continue;
     if(meanCore(m).some(x=>want.has(x)))return `${SPK[e.a]&&SPK[e.a]!==e.a?SPK[e.a]+' ('+e.a+')':e.a} = ${tm}`}
   }catch(x){}return null}
+
+/* ---- Progress: XP by day / week / month / year, split by language ---- */
+const PCOL={it:'#1c9a5e',fr:'#2e5aae',ru:'#c0392b',pt:'#d9822b',es:'#e0b020',de:'#3a3f4b',lt:'#7a4bd1',hi:'#ff7a1a',zh:'#d23a6b',yue:'#16a3a3',_:'#9aa3b5'};
+let PG={m:'d',sel:null};
+{const _g=gainXP;gainXP=function(n){const r=_g.apply(this,arguments);try{if(n&&LASTN){const t=today();S.xpl=S.xpl||{};const d=S.xpl[t]=S.xpl[t]||{};d[S.lang]=(d[S.lang]||0)+LASTN;const ks=Object.keys(S.xpl).sort();while(ks.length>800)delete S.xpl[ks.shift()]}}catch(e){}return r}}
+// one day's XP by language; XP from before tracking began counts as "_" (not split by language)
+function dayLangs(k){const x={...((S.xpl||{})[k]||{})},tot=(S.hist||{})[k]||0,sum=Object.values(x).reduce((a,b)=>a+b,0);if(tot>sum)x._=(x._||0)+tot-sum;return x}
+const isoD=d=>d.toISOString().slice(0,10);
+function pgBuckets(m){const now=new Date(),out=[];
+  if(m==='d'){for(let i=13;i>=0;i--){const d=new Date(now.getTime()-i*864e5);out.push({lab:i===0?'Today':'SMTWTFS'[d.getUTCDay()],full:i===0?'Today':i===1?'Yesterday':d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}),keys:[isoD(d)]})}}
+  else if(m==='w'){const dow=(now.getUTCDay()+6)%7,mon=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-dow));
+    for(let i=11;i>=0;i--){const st=new Date(mon.getTime()-i*7*864e5),keys=[...Array(7)].map((_,j)=>isoD(new Date(st.getTime()+j*864e5)));out.push({lab:i===0?'Now':st.getUTCDate()+'/'+(st.getUTCMonth()+1),full:i===0?'This week':i===1?'Last week':'Week of '+st.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}),keys})}}
+  else if(m==='m'){for(let i=11;i>=0;i--){const y=now.getUTCFullYear(),mo=now.getUTCMonth()-i,st=new Date(Date.UTC(y,mo,1)),n=new Date(Date.UTC(y,mo+1,0)).getUTCDate(),keys=[...Array(n)].map((_,j)=>isoD(new Date(Date.UTC(st.getUTCFullYear(),st.getUTCMonth(),j+1))));
+    out.push({lab:st.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'}).slice(0,3),full:i===0?'This month':st.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}),keys})}}
+  else{const ys=Object.keys({...(S.hist||{}),...(S.xpl||{})}).map(k=>+k.slice(0,4)),y0=Math.min(now.getUTCFullYear()-1,...ys);for(let y=Math.max(y0,now.getUTCFullYear()-5);y<=now.getUTCFullYear();y++){const p=String(y);out.push({lab:p,full:y===now.getUTCFullYear()?'This year':p,pre:p})}}
+  const all=Object.keys({...(S.hist||{}),...(S.xpl||{})});
+  out.forEach(b=>{const keys=b.pre?all.filter(k=>k.startsWith(b.pre)):b.keys,L={};keys.forEach(k=>{const x=dayLangs(k);for(const l in x)L[l]=(L[l]||0)+x[l]});b.L=L;b.tot=Object.values(L).reduce((a,c)=>a+c,0);b.days=keys.filter(k=>((S.hist||{})[k]||0)>0).length});
+  return out}
+const lname=l=>l==='_'?'Before tracking':(LANGS[l]||{}).n||l, lflag=l=>l==='_'?'⏳':(LANGS[l]||{}).f||'';
+function progressHTML(){const m=PG.m,B=pgBuckets(m),si=PG.sel==null||PG.sel>=B.length?B.length-1:PG.sel,b=B[si],prev=B[si-1],mx=Math.max(1,...B.map(x=>x.tot));
+  const order=Object.keys(PCOL),W=320,Hh=130,n=B.length,gap=m==='d'?5:7,bw=(W-gap*(n-1))/n;
+  let bars='';B.forEach((x,i)=>{let y=Hh;const segs=order.filter(l=>x.L[l]).map(l=>{const h=x.L[l]/mx*(Hh-14);y-=h;return`<rect x='${(i*(bw+gap)).toFixed(1)}' y='${y.toFixed(1)}' width='${bw.toFixed(1)}' height='${Math.max(h,0).toFixed(1)}' fill='${PCOL[l]}'/>`}).join('');
+    bars+=`<g class='pgb${i===si?' on':''}' data-pg='${i}'><rect x='${(i*(bw+gap)).toFixed(1)}' y='0' width='${bw.toFixed(1)}' height='${Hh}' fill='transparent'/>${x.tot?segs:`<rect x='${(i*(bw+gap)+bw/2-2).toFixed(1)}' y='${Hh-4}' width='4' height='4' rx='2' fill='var(--line)'/>`}${i===si&&x.tot?`<text x='${(i*(bw+gap)+bw/2).toFixed(1)}' y='${(Hh-x.tot/mx*(Hh-14)-4).toFixed(1)}' text-anchor='middle' class='pgv'>${x.tot}</text>`:''}</g>`});
+  const labs=B.map((x,i)=>`<span class='${i===si?'on':''}' style='width:${(bw/W*100).toFixed(2)}%'>${(m==='d'||m==='m'||n<=6||i%2===(n-1)%2)?x.lab:''}</span>`).join('');
+  const ls=order.filter(l=>b.L[l]).sort((p,q)=>b.L[q]-b.L[p]),diff=prev&&prev.tot?Math.round((b.tot-prev.tot)/prev.tot*100):null;
+  const unit={d:'day',w:'week',m:'month',y:'year'}[m];
+  return `<div class='wcard pgcard' id='pgcard'><div class='pghead'><h3>📊 Progress</h3><div class='pgtabs' role='tablist'>${[['d','Day'],['w','Week'],['m','Month'],['y','Year']].map(([k,t])=>`<button role='tab' aria-selected='${k===m}' class='${k===m?'on':''}' data-pgm='${k}'>${t}</button>`).join('')}</div></div>
+   <div class='pgsum'><div><b class='pgbig'>${b.tot}</b> <span>XP</span></div><small>${b.full}${b.pre||m!=='d'?` · ${b.days} active day${b.days===1?'':'s'}`:''}${diff!=null?` · <span style='color:${diff>=0?'var(--green)':'var(--red)'}'>${diff>=0?'▲':'▼'} ${Math.abs(diff)}% vs previous ${unit}</span>`:''}</small></div>
+   <svg viewBox='0 0 ${W} ${Hh}' class='pgsvg' role='img' aria-label='XP per ${unit}, split by language'>${bars}</svg><div class='pglabs'>${labs}</div>
+   ${b.tot?`<div class='pgshare' aria-hidden='true'>${ls.map(l=>`<i style='flex:${b.L[l]};background:${PCOL[l]}'></i>`).join('')}</div>
+   <div class='pglist'>${ls.map(l=>`<div class='pgrow'><span class='pgdot' style='background:${PCOL[l]}'></span><span class='pgn'>${lflag(l)} ${lname(l)}</span><b>${b.L[l]} XP</b><small>${Math.round(b.L[l]/b.tot*100)}%</small></div>`).join('')}</div>`
+   :`<p class='pgnone'>No practice ${m==='d'&&si===B.length-1?'yet today':'in this '+unit} — tap another bar to look back.</p>`}
+   <small class='pgtip'>Tap a bar to see that ${unit}.</small></div>`}
+function bindProgress(){const c=document.getElementById('pgcard');if(!c)return;
+  c.querySelectorAll('[data-pgm]').forEach(x=>x.onclick=()=>{PG={m:x.dataset.pgm,sel:null};c.outerHTML=progressHTML();bindProgress()});
+  c.querySelectorAll('[data-pg]').forEach(x=>x.onclick=()=>{PG.sel=+x.dataset.pg;c.outerHTML=progressHTML();bindProgress()})}
+{const _p=profile;profile=function(){_p();try{const ch=document.querySelector('.chat');if(ch&&!document.getElementById('pgcard')){const gc=ch.querySelector('.goalcard');(gc||ch.firstElementChild).insertAdjacentHTML(gc?'afterend':'afterend',progressHTML());bindProgress()}}catch(e){}}}
 applyLang();home();initSync();
 showSplash();
 </script>
