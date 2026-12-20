@@ -2117,6 +2117,16 @@ button.say#sp.playing::after{animation:aprog var(--dur,1.5s) linear forwards}
 .cpres{border-radius:14px;padding:12px 14px;font-weight:600}.cpres.ok{background:var(--okbg);color:var(--kn)}.cpres.mid{background:color-mix(in srgb,var(--gold) 18%,transparent)}.cpres.bad{background:var(--badbg)}
 .cpsrc{color:var(--mute);text-align:center}.cpstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.cpstats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.cpstats b{display:block;font-size:26px}.cpstats small{color:var(--mute)}
 
+.crback{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer;flex:none}
+.crtot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.crtot div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center}.crtot b{display:block;font-size:22px;font-weight:800}.crtot small{color:var(--mute);font-size:12px}
+.crlist{display:flex;flex-direction:column;gap:8px}
+.crrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}
+.crrow.on{border:2px solid var(--lc);box-shadow:0 0 0 3px color-mix(in srgb,var(--lc) 18%,transparent)}
+.crflag{width:56px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:30px;background:color-mix(in srgb,var(--lc) 22%,transparent);flex:none}
+.crmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.crmid b{font-size:18px}.crmid small{color:var(--mute);font-size:13px}.crnow{color:var(--lc)!important;font-weight:700}
+.crbar{display:block;height:5px;border-radius:99px;background:var(--surface);margin-top:5px;overflow:hidden}.crbar i{display:block;height:100%;background:var(--lc);border-radius:99px}
+.crxp{font-weight:800;font-size:17px;color:var(--mute);white-space:nowrap}.crrow.on .crxp{color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -2793,7 +2803,7 @@ function revView(h){
   const b=document.getElementById('rv');if(b)b.onclick=review;
 }
 const flagBtn=()=>`<button class='flag' data-flag aria-label='Change language'>${(LANGS[S.lang]||LANGS.it).f}</button>`;
-document.addEventListener('click',e=>{if(e.target.closest('[data-flag]'))profile()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-flag]'))courses()});
 function applyLang(){if(S.lang==='ru')cyrillicRU();const l=LANGS[S.lang]||LANGS.it;U=l.U;ALL=U.flatMap(u=>u.w);SPK={};U.forEach(u=>{u.w.forEach(w=>{if(w[2])SPK[w[0]]=w[2]});(u.s||[]).forEach(s=>{if(s[2])SPK[s[0]]=s[2]})});pickVoice()}
 function switchLang(id){
   if(id!==S.lang){syncL();const n=S.langs[id]||{};S.xp=n.xp||0;S.done=n.done||{};S.rev=n.rev||{};S.lang=id;applyLang();CH={msgs:[],scn:'',busy:false,err:''};saveCh();save()}
@@ -4703,7 +4713,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='20 Dec 2026 · v5.28';
+const BUILD='20 Dec 2026 · v5.29';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -4883,6 +4893,22 @@ function cpEnd(){const c=CP,R=c.res,acc=Math.round(R.reduce((a,r)=>a+r.acc,0)/R.
 {const _wv=wordsView;wordsView=function(h,all){_wv(h,all);try{const t=document.getElementById('rndb');if(t&&!document.getElementById('cpyb')){t.insertAdjacentHTML('afterend',`<button id="cpyb">✍️ Copy &amp; type</button>`);document.getElementById('cpyb').onclick=copyType}}catch(e){}}}
 
 {const _h=home;home=function(){_h();try{const g=document.querySelector('.pgrid');if(g&&!document.querySelector('[data-pr=cht]')){g.insertAdjacentHTML('beforeend',`<button class="pgbtn" data-pr="cht"><span class="pgi">💬</span><span><b>Chat</b><small>Talk with a partner</small></span></button>`);const b=g.querySelector('[data-pr=cht]');b.onclick=()=>{saveHomePos(b);chat()}}}catch(e){}}}
+
+/* ---- My courses: every language with its XP, like Duolingo's course list ---- */
+let CBACK=null;
+function courses(){const back=TAB;stopSay();hideG();L=null;CBACK=back==='courses'?CBACK:back;TAB='courses';
+  const A=lg(S),C=S.cards||{},rows=Object.keys(LANGS).map(id=>{const v=Object.values(C[id]||{}).filter(c=>!c.del);return{id,n:LANGS[id].n,f:LANGS[id].f,xp:(A[id]||{}).xp||0,words:v.length,dn:Object.keys((A[id]||{}).done||{}).length,cur:id===S.lang}}).sort((a,b)=>b.xp-a.xp||a.n.localeCompare(b.n));
+  const tot=rows.reduce((a,r)=>a+r.xp,0),mx=Math.max(1,...rows.map(r=>r.xp)),started=rows.filter(r=>r.xp>0);
+  let h=`<div class="top"><button class="crback" id="crb" aria-label="Back">←</button><span class="logo" style="flex:1;justify-content:center">My courses</span><span style="width:40px"></span></div><div class="chat">
+   <div class="crtot"><div><b>${tot.toLocaleString('en-GB')}</b><small>XP in total</small></div><div><b>${started.length}</b><small>language${started.length===1?'':'s'} started</small></div><div><b>🔥 ${S.streak||0}</b><small>day streak</small></div></div>
+   <div class="crlist">${rows.map(r=>`<button class="crrow${r.cur?' on':''}" data-crl="${r.id}" style="--lc:${LCOL(r.id)}">
+     <span class="crflag">${r.f}</span><span class="crmid"><b>${r.n}</b>${r.cur?`<small class="crnow">Studying now</small>`:r.xp?`<small>${r.dn} lesson${r.dn===1?'':'s'}${r.words?` · ${r.words} words`:''}</small>`:`<small>Not started</small>`}
+     <i class="crbar"><i style="width:${(r.xp/mx*100).toFixed(1)}%"></i></i></span><span class="crxp">${r.xp.toLocaleString('en-GB')} XP</span></button>`).join('')}</div>
+   <small style="color:var(--mute);text-align:center">Tap a language to switch to it.</small></div>`;
+  app.innerHTML=h+'</div>'+tabs('profile');scrollTo(0,0);bindTabs&&bindTabs();
+  document.getElementById('crb').onclick=()=>{const b=CBACK;b==='profile'?profile():b==='cards'?cardsTab():b==='play'?blitzTab():b==='type'?(CP?cpDraw():copyType()):home()};
+  document.querySelectorAll('[data-crl]').forEach(b=>b.onclick=()=>{const id=b.dataset.crl;if(id===S.lang)return home();switchLang(id)})}
+{const _p=profile;profile=function(){_p();try{const u=document.querySelector('.chat > .unit');if(u&&!u.dataset.cr){u.dataset.cr=1;u.style.cursor='pointer';u.setAttribute('role','button');u.insertAdjacentHTML('beforeend',`<span style="opacity:.9">See all courses ›</span>`);u.onclick=courses}}catch(e){}}}
 applyLang();home();initSync();
 showSplash();
 </script>
