@@ -2105,6 +2105,18 @@ button.say#sp.playing::after{animation:aprog var(--dur,1.5s) linear forwards}
 .pgkey{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mute)}.pgkey span{display:flex;align-items:center;gap:6px}.pgkey i{width:12px;height:12px;border-radius:4px;display:inline-block}
 .wkb i.lgstack{display:flex;flex-direction:column-reverse;background:none!important;overflow:hidden}.wkb i.lgstack b{display:block;min-height:2px}
 
+.cpwrap{gap:12px}.cpbar{height:8px;background:var(--surface);border-radius:99px;overflow:hidden}.cpbar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+.cpstep{display:flex;gap:6px;flex-wrap:wrap}.cpstep span{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--surface);color:var(--mute)}.cpstep span.on{background:var(--ink);color:var(--bg)}.cpstep span.done{color:var(--green)}
+.cphint{margin:0;color:var(--mute)}
+.cpcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--sh)}
+.cpsent{font-size:22px;line-height:1.5;font-weight:600;letter-spacing:.2px;word-break:break-word;min-height:33px}
+.cpsent .cpn{color:var(--ink)}.cpsent .cpo{color:var(--green)}.cpsent .cpx{color:#fff;background:var(--red);border-radius:4px}.cpsent .cpa{background:var(--gold);color:#1a1200;border-radius:4px}
+.cpcard.fade .cpsent .cpn{color:transparent;text-shadow:0 0 9px color-mix(in srgb,var(--ink) 45%,transparent)}.cpcard.fade.peek .cpsent .cpn{color:var(--ink);text-shadow:none}
+.cpcard.hide .cpsent{min-height:0}.cpen{color:var(--mute);margin-top:6px;font-size:15px}.cpbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cpin{font-size:20px!important;margin:0!important;resize:none}.cpkb{background:var(--badbg);border-radius:12px;padding:10px 12px;font-size:14px}
+.cpres{border-radius:14px;padding:12px 14px;font-weight:600}.cpres.ok{background:var(--okbg);color:var(--kn)}.cpres.mid{background:color-mix(in srgb,var(--gold) 18%,transparent)}.cpres.bad{background:var(--badbg)}
+.cpsrc{color:var(--mute);text-align:center}.cpstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.cpstats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}.cpstats b{display:block;font-size:26px}.cpstats small{color:var(--mute)}
+
 </style>
 </head>
 <body>
@@ -4691,7 +4703,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='20 Dec 2026 · v5.25';
+const BUILD='20 Dec 2026 · v5.26';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -4797,6 +4809,76 @@ function goAI(){profile();setTimeout(()=>{const sel=document.getElementById('aip
   setTimeout(()=>{const d=document.getElementById('aiset');if(d){d.open=true;const b=document.getElementById('ai_key_box');if(b)b.style.display='';d.scrollIntoView({behavior:'smooth',block:'start'});const k=document.getElementById('aikey');if(k)k.focus({preventScroll:true})}},60)},60)}
 {const _c=chat;chat=function(){const r=_c.apply(this,arguments);try{getSM().then(sm=>{if(sm||TAB!=='chat'||document.getElementById('aiban'))return;const c=document.querySelector('.chat')||document.querySelector('main')||document.body;
   c.insertAdjacentHTML('afterbegin',`<div id='aiban' class='wcard' style='margin:0 0 12px;border:2px solid var(--gold)'><b>Chat needs an AI here</b><p style='margin:4px 0 10px;color:var(--mute)'>Outside claude.ai, Parola needs your own AI key. A Google Gemini key is free and takes a minute.</p><button class='go' id='aigo'>Set up AI key</button></div>`);document.getElementById('aigo').onclick=goAI}).catch(()=>{})}catch(e){}return r}}
+
+/* ==================== ✍️ Copy & type: look, copy, cover, write, check ==================== */
+let CP=null;
+const cpNorm=(t,lang)=>{t=String(t).normalize('NFC').replace(/[’‘`]/g,"'").replace(/[“”«»„]/g,'"').replace(/\s+/g,' ').trim();if(lang==='ru')t=t.replace(/ё/g,'е').replace(/Ё/g,'Е');return t};
+const cpLoose=t=>t.toLowerCase().replace(/[.,!?;:"…—–\-]/g,'').replace(/\s+/g,' ').trim();
+function cpPool(){const out=[],seen=new Set(),miss=((S.cpy||{})[S.lang]||{}).miss||[];
+  const add=(a,b,src)=>{if(!a||seen.has(a)||a.length>90||a.split(' ').length<2)return;seen.add(a);out.push({t:a,en:b||'',src})};
+  miss.forEach(x=>add(x.t,x.en,'again'));
+  sh(live().filter(c=>c.ex&&c.ex[0])).forEach(c=>add(c.ex[0],c.ex[1],c.f));
+  sh(U.flatMap(u=>u.s||[])).forEach(x=>add(x[0],x[1],'course'));
+  return out}
+function copyType(){const pool=cpPool();if(!pool.length){infoModal('Nothing to copy yet','Add some words with example sentences first.','sad');return}
+  CP={q:pool.slice(0,6),i:0,st:0,peek:0,res:[],t0:0,typed:''};cpDraw()}
+const CPST=[['Copy it','Type the sentence exactly as you see it.'],['Copy again','It’s faded now: look closely, or tap Peek.'],['From memory','Type it without looking. The meaning is your clue.']];
+function cpMarks(target,typed,showRest){const T=[...target],Y=[...typed];let h='';
+  T.forEach((ch,i)=>{const y=Y[i];if(y===undefined){h+=`<span class='cpn${showRest?'':' cph'}'>${esc(ch)}</span>`;return}
+    const ok=y===ch||cpNorm(y,S.lang)===cpNorm(ch,S.lang),near=!ok&&y.toLowerCase()===ch.toLowerCase()||!ok&&y.normalize('NFD').replace(/[\u0300-\u036f]/g,'')===ch.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    h+=`<span class='${ok?'cpo':near?'cpa':'cpx'}'>${ch===' '&&!ok?'␣':esc(ch)}</span>`});
+  if(Y.length>T.length)h+=`<span class='cpx'>${esc(Y.slice(T.length).join(''))}</span>`;return h}
+function cpDraw(){stopSay();hideG();L=null;TAB='learn';const c=CP,it=c.q[c.i],st=c.st,last=c.i===c.q.length-1;
+  const pct=Math.round(((c.i*3+st)/(c.q.length*3))*100);
+  let h=`<div class="top"><span class="logo">${flagBtn()}Copy &amp; type</span><button class="reset" id="cpx" style="margin:0">Done</button></div><div class="chat cpwrap">
+   <div class="cpbar"><i style="width:${pct}%"></i></div>
+   <div class="cpstep">${[0,1,2].map(k=>`<span class="${k===st?'on':k<st?'done':''}">${k<st?'✓ ':''}${CPST[k][0]}</span>`).join('')}</div>
+   <p class="cphint">${CPST[st][1]}</p>
+   <div class="cpcard ${st===1?'fade':''}${st===2?' hide':''}${c.peek?' peek':''}" id="cpcard"><div class="cpsent" id="cpsent">${st===2?'':cpMarks(it.t,c.typed,true)}</div>
+     <div class="cpen">${esc(it.en)}</div>
+     <div class="cpbtns"><button class="stog" id="cpsay">🔊 Listen</button>${st===1?`<button class="stog" id="cppk">👀 Peek</button>`:''}${st===2?`<button class="stog" id="cpshow">Show answer</button>`:''}</div></div>
+   <textarea id="cpin" class="tin cpin" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type in ${LN()}…"></textarea>
+   <div id="cpkb" class="cpkb" hidden>⌨️ That looks like Latin letters. Switch your keyboard to Russian (on Android: tap 🌐 or hold the space bar).</div>
+   <div id="cpfb"></div>
+   <button class="go" id="cpgo" style="background:var(--green)">${st===2?'Check':'Next step'}</button>
+   <small class="cpsrc">${it.src==='again'?'🔁 Came back because it was tricky last time':it.src==='course'?'From the course':'From your word: '+esc(it.src)} · sentence ${c.i+1} of ${c.q.length}</small></div>`;
+  app.innerHTML=h+'</div>'+tabs('learn');scrollTo(0,0);
+  const inp=document.getElementById('cpin');inp.value=c.typed;setTimeout(()=>inp.focus({preventScroll:true}),50);if(!c.t0)c.t0=Date.now();
+  const kb=document.getElementById('cpkb'),sent=document.getElementById('cpsent');
+  inp.oninput=()=>{c.typed=inp.value;if(S.lang==='ru')kb.hidden=!/[a-z]{2}/i.test(c.typed);if(st<2)sent.innerHTML=cpMarks(it.t,c.typed,true);
+    if(st<2&&cpNorm(c.typed,S.lang)===cpNorm(it.t,S.lang)){sfx&&sfx(true);setTimeout(cpNext,350)}};
+  inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('cpgo').click()}};
+  document.getElementById('cpsay').onclick=()=>say(it.t);
+  const pk=document.getElementById('cppk');if(pk)pk.onclick=()=>{const cd=document.getElementById('cpcard');cd.classList.add('peek');c.peeks=(c.peeks||0)+1;setTimeout(()=>cd.classList.remove('peek'),2000)};
+  const shw=document.getElementById('cpshow');if(shw)shw.onclick=()=>{c.gave=1;cpCheck(true)};
+  document.getElementById('cpgo').onclick=()=>st===2?cpCheck():cpNext();
+  document.getElementById('cpx').onclick=()=>{CP=null;home()}}
+function cpNext(){const c=CP;if(!c)return;c.st++;c.typed='';c.peek=0;c.t0=0;cpDraw()}   // speed is timed on the from-memory step only
+function lev(a,b){const A=[...a],B=[...b],d=Array(B.length+1).fill(0).map((_,j)=>j);for(let i=1;i<=A.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=B.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(A[i-1]===B[j-1]?0:1));p=t}}return d[B.length]}
+function cpCheck(gaveUp){const c=CP,it=c.q[c.i],y=cpNorm(c.typed,S.lang),t=cpNorm(it.t,S.lang);
+  const exact=y===t,close=!exact&&cpLoose(y)===cpLoose(t),dist=lev(cpLoose(y),cpLoose(t)),acc=gaveUp?0:Math.max(0,Math.round((1-dist/Math.max(1,cpLoose(t).length))*100));
+  const secs=Math.max(1,(Date.now()-c.t0)/1000),cpm=Math.round(y.length/secs*60);
+  c.res.push({t:it.t,en:it.en,acc:exact?100:close?99:acc,cpm,gave:!!gaveUp});
+  const fb=document.getElementById('cpfb'),sent=document.getElementById('cpsent');document.getElementById('cpcard').classList.remove('hide');
+  sent.innerHTML=cpMarks(it.t,gaveUp?'':c.typed,true);document.getElementById('cpin').disabled=true;
+  fb.innerHTML=`<div class="cpres ${exact||close?'ok':acc>=80?'mid':'bad'}">${exact?'✅ Perfect!':close?'✅ Right – just check the punctuation or capitals.':gaveUp?'Here it is. It’ll come back next time.':acc>=80?`Nearly! ${acc}% right – the red letters are the slips.`:`${acc}% right. Have another look at the red letters.`}</div>`;
+  if(typeof sfx==='function')sfx(exact||close);
+  const go=document.getElementById('cpgo');go.textContent=c.i===c.q.length-1?'See results':'Next sentence';
+  go.onclick=()=>{if(c.i===c.q.length-1)return cpEnd();c.i++;c.st=0;c.typed='';c.t0=0;cpDraw()}}
+function cpEnd(){const c=CP,R=c.res,acc=Math.round(R.reduce((a,r)=>a+r.acc,0)/R.length),cpm=Math.round(R.reduce((a,r)=>a+r.cpm,0)/R.length);
+  S.cpy=S.cpy||{};const P=S.cpy[S.lang]=S.cpy[S.lang]||{n:0,best:0,miss:[]};P.n+=R.length;P.best=Math.max(P.best||0,cpm);
+  const hard=R.filter(r=>r.acc<90);P.miss=[...hard.map(r=>({t:r.t,en:r.en})),...(P.miss||[]).filter(m=>!R.some(r=>r.t===m.t))].slice(0,20);
+  const xp=R.length*3+(acc>=95?5:0);gainXP(xp);save();
+  app.innerHTML=`<div class="top"><span class="logo">${flagBtn()}Copy &amp; type</span></div><div class="chat" style="text-align:center">${mascot(acc>=90?'party':acc>=70?'happy':'sad',96)}
+   <h2 style="margin:0">${acc>=95?'Brilliant typing!':acc>=80?'Nice work!':'Good practice!'}</h2>
+   <div class="cpstats"><div><b>${acc}%</b><small>accuracy</small></div><div><b>${cpm}</b><small>letters / min</small></div><div><b>+${xp}</b><small>XP</small></div></div>
+   ${hard.length?`<div class="wcard" style="text-align:left"><h3>🔁 These will come back next time</h3>${hard.map(r=>`<p style="margin:6px 0"><b>${esc(r.t)}</b><br><small style="color:var(--mute)">${esc(r.en)}</small></p>`).join('')}</div>`:''}
+   <small style="color:var(--mute)">Best speed in ${LN()}: ${P.best} letters / min · ${P.n} sentences typed</small>
+   <button class="go" id="cpag" style="background:var(--green)">Another round</button><button class="reset" id="cphm">Done</button></div>`+tabs('learn');
+  document.getElementById('cpag').onclick=copyType;document.getElementById('cphm').onclick=()=>{CP=null;home()}}
+{const _h=home;home=function(){_h();try{const g=document.querySelector('.pgrid');if(g&&!document.querySelector('[data-pr=cpy]')){const html=`<button class="pgbtn" data-pr="cpy"><span class="pgi">✍️</span><span><b>Copy &amp; type</b><small>Copy, then write from memory</small></span></button>`;
+  const r=g.querySelector('[data-pr=rnd]')||g.querySelector('[data-pr=my]');if(r)r.insertAdjacentHTML('afterend',html);else g.insertAdjacentHTML('afterbegin',html);const b=g.querySelector('[data-pr=cpy]');b.onclick=()=>{saveHomePos(b);copyType()}}}catch(e){}}}
+{const _wv=wordsView;wordsView=function(h,all){_wv(h,all);try{const t=document.getElementById('rndb');if(t&&!document.getElementById('cpyb')){t.insertAdjacentHTML('afterend',`<button id="cpyb">✍️ Copy &amp; type</button>`);document.getElementById('cpyb').onclick=copyType}}catch(e){}}}
 applyLang();home();initSync();
 showSplash();
 </script>
