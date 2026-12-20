@@ -2803,8 +2803,8 @@ function profile(){
     <div class='srow-h'><label>Speaking exercises (mic)</label><button class='stog ${S.speak?'on':''}' id='spktog'>${S.speak?'On':'Off'}</button></div>
     ${S.lang==='zh'||S.lang==='yue'?`<div class='srow-h'><label>Show Hanzi characters (汉字)</label><button class='stog ${S.hanzi?'on':''}' id='hztog'>${S.hanzi?'On':'Off'}</button></div>`:''}
   </details>`;
-  h+=`<details class='setcard'><summary><span>✨ Neural Audio &amp; Standalone AI (Optional)</span><span style='color:var(--mute);font-size:12px'>Local only</span></summary>
-    <div class='srow'><small>Keys are saved only on this device (never synced or exported). Use them for studio-quality OpenAI TTS audio or to run Chat, Gloss &amp; Examples offline from claude.ai.</small></div>
+  h+=`<details class='setcard' id='aiset' ${!(LOC.aiKey||'').trim()&&/github\.io$/.test(location.hostname)?'open':''}><summary><span>🤖 AI for Chat &amp; Neural Audio</span><span style='color:var(--mute);font-size:12px'>${(LOC.aiKey||'').trim()?'Key added':'Add a key'}</span></summary>
+    <div class='srow'><small>Keys are saved only on this device (never synced or exported). Needed for Chat, AI readings and examples when Parola is opened outside claude.ai (like the home-screen app). Easiest: a free Google Gemini key from aistudio.google.com → Get API key, then pick Google Gemini below and paste it.</small></div>
     <div class='srow'>
       <label for='ttsprov'>Audio engine</label>
       <select id='ttsprov' class='ssel'>
@@ -4475,7 +4475,7 @@ async function rateChat(){const me=CH,mod=document.createElement('div');mod.clas
     mod.innerHTML=`<div>${mascot(sc>=4?'party':'idle',84)}<div class="stars" style="color:var(--gold)">${'★'.repeat(sc)}<span style="opacity:.25">${'★'.repeat(5-sc)}</span></div><h2 style="margin:0">${['Keep going!','Good start!','Nice work!','Great conversation!','Sounded like a native!'][sc-1]}</h2><p style="margin:0">${esc(j.verdict||'')}</p>${me.goal?`<div class="goalbar" style="margin:0">${j.goal?'✅ Goal reached':'🎯 Goal not reached yet'}: ${esc(me.goal)}</div>`:''}${(j.better||[]).length?`<div style="text-align:left"><b style="font-size:14px">Sound more natural</b>${j.better.map(b=>`<div class="betterrow"><s>${esc(b.you||'')}</s><br>→ <b>${esc(b.natural||'')}</b></div>`).join('')}</div>`:''}<p style="margin:0;color:var(--mute)">+${xp} XP</p><button class="go" id="rtx">Done</button></div>`;
     if(sc>=4){fan();burst(mod.querySelector('.stars'),30)}
     document.getElementById('rtx').onclick=()=>{mod.remove();chat()};
-  }catch(e){mod.innerHTML=`<div>${mascot('sad',72)}<h2 style="margin:0">Couldn’t rate this one</h2><p style="color:var(--mute);margin:0">${e&&e.code==='none'?'Rating needs Parola open from claude.ai, or an AI key in Profile.':'Something went wrong. Try again in a moment.'}</p><button class="go" id="rtx">Close</button></div>`;document.getElementById('rtx').onclick=()=>mod.remove()}}
+  }catch(e){mod.innerHTML=`<div>${mascot('sad',72)}<h2 style="margin:0">Couldn’t rate this one</h2><p style="color:var(--mute);margin:0">${e&&e.code==='none'?'Rating needs Parola open from claude.ai, or an AI key: Profile → 🤖 AI for Chat.':'Something went wrong. Try again in a moment.'}</p><button class="go" id="rtx">Close</button></div>`;document.getElementById('rtx').onclick=()=>mod.remove()}}
 
 /* ---- achievements for the new features ---- */
 ACH.push(['gold','🥇','Gold league','Reach Gold in the weekly league',()=>league().k>=2],['diamond','💎','Diamond league','Reach Diamond in the weekly league',()=>league().k>=3],['reader5','📰','Avid reader','Finish 5 texts in the Reader',()=>stv('reads')>=5],['saver20','🔖','Collector','Save 20 words from the Reader or stories',()=>stv('saved')>=20],['chat5','🗣️','Natural','Get 5 stars in a conversation',()=>stv('chat5')>=1],['gram10','🗺️','Grammar explorer','Use 10 different structures',()=>Object.values(((S.gram||{})[S.lang])||{}).filter(r=>r.n).length>=10],['ladder','🏃','Fast ears','Finish the listening ladder',()=>stv('ladder')>=1],['dress','👕','Fashionable','Unlock 3 outfits for Pip',()=>owned().length>=4]);
@@ -4581,7 +4581,7 @@ function bindInstall(){const b=document.getElementById('inst');if(b)b.onclick=as
 
 /* ==================== v5: best of Coach Studio, folded into the app ==================== */
 const aiAsk=async(prompt)=>{const sm=await getSM();if(!sm)throw{code:'none'};const r=await sm([{role:'user',content:prompt}],{cache:false});return String((r&&r.text)||'')};
-const aiErr=e=>e&&e.code==='none'?'This needs Parola open from claude.ai, or an AI key in Profile.':'Something went wrong. Try again in a moment.';
+const aiErr=e=>e&&e.code==='none'?'This needs Parola open from claude.ai, or an AI key: Profile → 🤖 AI for Chat.':'Something went wrong. Try again in a moment.';
 function infoModal(title,body,mood){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div>${mascot(mood||'idle',64)}<h2 style="margin:0">${title}</h2><div class="mbody" style="text-align:left;max-height:55vh;overflow:auto">${body}</div><button class="go" data-mx>Close</button></div>`;document.body.appendChild(m);m.querySelector('[data-mx]').onclick=()=>m.remove();m.onclick=ev=>{if(ev.target===m)m.remove()};return m}
 const mdLite=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
 
@@ -4675,7 +4675,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='18 Dec 2026 · v5.23';
+const BUILD='20 Dec 2026 · v5.24';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -4775,6 +4775,12 @@ function tintLangs(){tintWeek();document.querySelectorAll('[data-lg]').forEach(b
 function pgKey(){const used=new Set(Object.keys(S.langs||{}).filter(l=>(S.langs[l]||{}).xp>0).concat([S.lang]));Object.values(S.xpl||{}).forEach(d=>Object.keys(d).forEach(l=>used.add(l)));
   return `<div class='pgkey'>${[...used].filter(l=>LANGS[l]).map(l=>`<span><i style='background:${LCOL(l)}'></i>${LANGS[l].f} ${LANGS[l].n}</span>`).join('')}</div>`}
 {const _b=bindProgress;bindProgress=function(){_b();const c=document.getElementById('pgcard');if(c&&!c.querySelector('.pgkey')){c.querySelector('.pgtip').insertAdjacentHTML('beforebegin',pgKey())}}}
+
+/* ---- Chat outside claude.ai: point straight to where the AI key goes ---- */
+function goAI(){profile();setTimeout(()=>{const sel=document.getElementById('aiprov');if(sel&&(LOC.aiProv||'auto')==='auto'){sel.value='gemini';sel.dispatchEvent(new Event('change'))}
+  setTimeout(()=>{const d=document.getElementById('aiset');if(d){d.open=true;const b=document.getElementById('ai_key_box');if(b)b.style.display='';d.scrollIntoView({behavior:'smooth',block:'start'});const k=document.getElementById('aikey');if(k)k.focus({preventScroll:true})}},60)},60)}
+{const _c=chat;chat=function(){const r=_c.apply(this,arguments);try{getSM().then(sm=>{if(sm||TAB!=='chat'||document.getElementById('aiban'))return;const c=document.querySelector('.chat')||document.querySelector('main')||document.body;
+  c.insertAdjacentHTML('afterbegin',`<div id='aiban' class='wcard' style='margin:0 0 12px;border:2px solid var(--gold)'><b>Chat needs an AI here</b><p style='margin:4px 0 10px;color:var(--mute)'>Outside claude.ai, Parola needs your own AI key. A Google Gemini key is free and takes a minute.</p><button class='go' id='aigo'>Set up AI key</button></div>`);document.getElementById('aigo').onclick=goAI}).catch(()=>{})}catch(e){}return r}}
 applyLang();home();initSync();
 showSplash();
 </script>
