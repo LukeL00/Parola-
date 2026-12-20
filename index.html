@@ -2650,9 +2650,9 @@ function out(){
 }
 let TAB='learn';
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const TIC={"learn": `<path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/>`, "cards": `<rect x="4" y="7" width="13" height="13" rx="2.5"/><path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16"/>`, "play": `<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.5" cy="14" r="1" fill="currentColor"/>`, "chat": `<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/>`, "profile": `<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/>`};
-const tabs=a=>{const n=cardDue()+RN();return `<div style='height:96px'></div><nav class='tabs'><button class='tab ${a==='learn'?'on':''}' data-tab='learn' aria-label='Learn'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.learn}</svg></span>Learn</button><button class='tab ${a==='cards'?'on':''}' data-tab='cards' aria-label='Cards'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.cards}</svg>${n?`<span class='tc'>${n>99?'99+':n}</span>`:''}</span>Cards</button><button class='tab ${a==='play'?'on':''}' data-tab='play' aria-label='Play'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.play}</svg></span>Play</button><button class='tab ${a==='chat'?'on':''}' data-tab='chat' aria-label='Chat'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.chat}</svg></span>Chat</button><button class='tab ${a==='profile'?'on':''}' data-tab='profile' aria-label='Profile'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.profile}</svg></span>Profile</button></nav>`};
-const bindTabs=()=>$.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>(scrollTo(0,0),b.dataset.tab==='chat'?chat():b.dataset.tab==='play'?blitzTab():b.dataset.tab==='cards'?cardsTab():b.dataset.tab==='profile'?profile():home()));
+const TIC={"learn": `<path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/>`, "cards": `<rect x="4" y="7" width="13" height="13" rx="2.5"/><path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16"/>`, "play": `<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.5" cy="14" r="1" fill="currentColor"/>`, "chat": `<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/>`, "type": `<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/><path d="M13 20h7"/>`, "profile": `<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/>`};
+const tabs=a=>{const n=cardDue()+RN();return `<div style='height:96px'></div><nav class='tabs'><button class='tab ${a==='learn'?'on':''}' data-tab='learn' aria-label='Learn'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.learn}</svg></span>Learn</button><button class='tab ${a==='cards'?'on':''}' data-tab='cards' aria-label='Cards'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.cards}</svg>${n?`<span class='tc'>${n>99?'99+':n}</span>`:''}</span>Cards</button><button class='tab ${a==='play'?'on':''}' data-tab='play' aria-label='Play'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.play}</svg></span>Play</button><button class='tab ${a==='type'?'on':''}' data-tab='type' aria-label='Copy and type'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.type}</svg></span>Type</button><button class='tab ${a==='profile'?'on':''}' data-tab='profile' aria-label='Profile'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.profile}</svg></span>Profile</button></nav>`};
+const bindTabs=()=>$.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>(scrollTo(0,0),b.dataset.tab==='chat'?chat():b.dataset.tab==='type'?(CP?cpDraw():copyType()):b.dataset.tab==='play'?blitzTab():b.dataset.tab==='cards'?cardsTab():b.dataset.tab==='profile'?profile():home()));
 const PH={it:{record:'Nuovo record!',review:'Ripassa',perfect:'Perfetto!',gap:'Il buco',pairs:'Coppie',bravo:'Bravo!'},
 fr:{record:'Nouveau record !',review:'À revoir',perfect:'Parfait !',gap:'Le trou',pairs:'Paires',bravo:'Bravo !'},
 es:{record:'¡Nuevo récord!',review:'Repasa',perfect:'¡Perfecto!',gap:'El hueco',pairs:'Parejas',bravo:'¡Muy bien!'},
@@ -4703,7 +4703,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='20 Dec 2026 · v5.26';
+const BUILD='20 Dec 2026 · v5.27';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -4828,7 +4828,7 @@ function cpMarks(target,typed,showRest){const T=[...target],Y=[...typed];let h='
     const ok=y===ch||cpNorm(y,S.lang)===cpNorm(ch,S.lang),near=!ok&&y.toLowerCase()===ch.toLowerCase()||!ok&&y.normalize('NFD').replace(/[\u0300-\u036f]/g,'')===ch.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     h+=`<span class='${ok?'cpo':near?'cpa':'cpx'}'>${ch===' '&&!ok?'␣':esc(ch)}</span>`});
   if(Y.length>T.length)h+=`<span class='cpx'>${esc(Y.slice(T.length).join(''))}</span>`;return h}
-function cpDraw(){stopSay();hideG();L=null;TAB='learn';const c=CP,it=c.q[c.i],st=c.st,last=c.i===c.q.length-1;
+function cpDraw(){stopSay();hideG();L=null;TAB='type';const c=CP,it=c.q[c.i],st=c.st,last=c.i===c.q.length-1;
   const pct=Math.round(((c.i*3+st)/(c.q.length*3))*100);
   let h=`<div class="top"><span class="logo">${flagBtn()}Copy &amp; type</span><button class="reset" id="cpx" style="margin:0">Done</button></div><div class="chat cpwrap">
    <div class="cpbar"><i style="width:${pct}%"></i></div>
@@ -4842,7 +4842,7 @@ function cpDraw(){stopSay();hideG();L=null;TAB='learn';const c=CP,it=c.q[c.i],st
    <div id="cpfb"></div>
    <button class="go" id="cpgo" style="background:var(--green)">${st===2?'Check':'Next step'}</button>
    <small class="cpsrc">${it.src==='again'?'🔁 Came back because it was tricky last time':it.src==='course'?'From the course':'From your word: '+esc(it.src)} · sentence ${c.i+1} of ${c.q.length}</small></div>`;
-  app.innerHTML=h+'</div>'+tabs('learn');scrollTo(0,0);
+  app.innerHTML=h+'</div>'+tabs('type');scrollTo(0,0);
   const inp=document.getElementById('cpin');inp.value=c.typed;setTimeout(()=>inp.focus({preventScroll:true}),50);if(!c.t0)c.t0=Date.now();
   const kb=document.getElementById('cpkb'),sent=document.getElementById('cpsent');
   inp.oninput=()=>{c.typed=inp.value;if(S.lang==='ru')kb.hidden=!/[a-z]{2}/i.test(c.typed);if(st<2)sent.innerHTML=cpMarks(it.t,c.typed,true);
@@ -4874,11 +4874,13 @@ function cpEnd(){const c=CP,R=c.res,acc=Math.round(R.reduce((a,r)=>a+r.acc,0)/R.
    <div class="cpstats"><div><b>${acc}%</b><small>accuracy</small></div><div><b>${cpm}</b><small>letters / min</small></div><div><b>+${xp}</b><small>XP</small></div></div>
    ${hard.length?`<div class="wcard" style="text-align:left"><h3>🔁 These will come back next time</h3>${hard.map(r=>`<p style="margin:6px 0"><b>${esc(r.t)}</b><br><small style="color:var(--mute)">${esc(r.en)}</small></p>`).join('')}</div>`:''}
    <small style="color:var(--mute)">Best speed in ${LN()}: ${P.best} letters / min · ${P.n} sentences typed</small>
-   <button class="go" id="cpag" style="background:var(--green)">Another round</button><button class="reset" id="cphm">Done</button></div>`+tabs('learn');
+   <button class="go" id="cpag" style="background:var(--green)">Another round</button><button class="reset" id="cphm">Done</button></div>`+tabs('type');
   document.getElementById('cpag').onclick=copyType;document.getElementById('cphm').onclick=()=>{CP=null;home()}}
 {const _h=home;home=function(){_h();try{const g=document.querySelector('.pgrid');if(g&&!document.querySelector('[data-pr=cpy]')){const html=`<button class="pgbtn" data-pr="cpy"><span class="pgi">✍️</span><span><b>Copy &amp; type</b><small>Copy, then write from memory</small></span></button>`;
   const r=g.querySelector('[data-pr=rnd]')||g.querySelector('[data-pr=my]');if(r)r.insertAdjacentHTML('afterend',html);else g.insertAdjacentHTML('afterbegin',html);const b=g.querySelector('[data-pr=cpy]');b.onclick=()=>{saveHomePos(b);copyType()}}}catch(e){}}}
 {const _wv=wordsView;wordsView=function(h,all){_wv(h,all);try{const t=document.getElementById('rndb');if(t&&!document.getElementById('cpyb')){t.insertAdjacentHTML('afterend',`<button id="cpyb">✍️ Copy &amp; type</button>`);document.getElementById('cpyb').onclick=copyType}}catch(e){}}}
+
+{const _h=home;home=function(){_h();try{const g=document.querySelector('.pgrid');if(g&&!document.querySelector('[data-pr=cht]')){g.insertAdjacentHTML('beforeend',`<button class="pgbtn" data-pr="cht"><span class="pgi">💬</span><span><b>Chat</b><small>Talk with a partner</small></span></button>`);const b=g.querySelector('[data-pr=cht]');b.onclick=()=>{saveHomePos(b);chat()}}}catch(e){}}}
 applyLang();home();initSync();
 showSplash();
 </script>
