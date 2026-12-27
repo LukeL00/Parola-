@@ -2293,7 +2293,7 @@ let SY='',ref=null,tm;
 const lg=x=>({...(x.langs||{}),[x.lang||'it']:{xp:x.xp||0,done:x.done||{},rev:x.rev||{}}});
 function mmax(a,b){const o={...(b||{})};for(const k in (a||{}))o[k]=Math.max(o[k]||0,a[k]||0);return o}
 function mxpl(a,b){const o={};for(const d of new Set([...Object.keys(a||{}),...Object.keys(b||{})]))o[d]=mmax((a||{})[d],(b||{})[d]);return o}
-const merge=(a,b)=>{const n=(a.last||'')>=(b.last||'')?a:b,A=lg(a),B=lg(b),M={};[...new Set([...Object.keys(A),...Object.keys(B)])].forEach(k=>{const x=A[k]||{},y=B[k]||{};M[k]={xp:Math.max(x.xp||0,y.xp||0),done:{...(x.done||{}),...(y.done||{})},rev:mrev(x.rev,y.rev)}});const cur=a.lang||'it',c=M[cur]||{xp:0,done:{},rev:{}};return{...b,...a,xpl:mxpl(a.xpl,b.xpl),hist:mmax(a.hist,b.hist),outfits:[...new Set([...(a.outfits||['none']),...(b.outfits||[])])],gram:{...(b.gram||{}),...(a.gram||{})},xp:c.xp,streak:n.streak||0,last:n.last||'',done:c.done,rev:c.rev,lang:cur,langs:M,stories:{...(a.stories||{}),...(b.stories||{})},cards:mcards(a.cards,b.cards),cdir:a.cdir||b.cdir,goal:a.goal||b.goal,day:mday(a.day,b.day),tipsn:{...(b.tipsn||{}),...(a.tipsn||{})},boosted:{...(b.boosted||{}),...(a.boosted||{})},hist:mhist(a.hist,b.hist),bz:a.bz||b.bz,ach:{...(b.ach||{}),...(a.ach||{})},stat:mhist(a.stat,b.stat),freeze:Math.max(a.freeze||0,b.freeze||0),boost:Math.max(a.boost||0,b.boost||0),qd:mqd(a.qd,b.qd),mast:mcards(a.mast,b.mast)}};
+const merge=(a,b)=>{const n=(a.last||'')>=(b.last||'')?a:b,A=lg(a),B=lg(b),M={};[...new Set([...Object.keys(A),...Object.keys(B)])].forEach(k=>{const x=A[k]||{},y=B[k]||{};M[k]={xp:Math.max(x.xp||0,y.xp||0),done:{...(x.done||{}),...(y.done||{})},rev:mrev(x.rev,y.rev)}});const cur=a.lang||'it',c=M[cur]||{xp:0,done:{},rev:{}};return{...b,...a,xpl:mxpl(a.xpl,b.xpl),outfits:[...new Set([...(a.outfits||['none']),...(b.outfits||[])])],gram:{...(b.gram||{}),...(a.gram||{})},xp:c.xp,streak:n.streak||0,last:n.last||'',done:c.done,rev:c.rev,lang:cur,langs:M,stories:{...(a.stories||{}),...(b.stories||{})},cards:mcards(a.cards,b.cards),cdir:a.cdir||b.cdir,goal:a.goal||b.goal,day:mday(a.day,b.day),tipsn:{...(b.tipsn||{}),...(a.tipsn||{})},boosted:{...(b.boosted||{}),...(a.boosted||{})},hist:mhist(a.hist,b.hist),bz:a.bz||b.bz,ach:{...(b.ach||{}),...(a.ach||{})},stat:mhist(a.stat,b.stat),freeze:Math.max(a.freeze||0,b.freeze||0),boost:Math.max(a.boost||0,b.boost||0),qd:mqd(a.qd,b.qd),mast:mcards(a.mast,b.mast)}};
 const mqd=(x,y)=>!x?y:!y?x:x.d!==y.d?(x.d>y.d?x:y):{...x,chest:x.chest||y.chest,cnt:x.cnt||y.cnt,list:x.list.map((q,i)=>({...q,p:Math.max(q.p,((y.list||[])[i]||{}).p||0)}))};
 const mhist=(x={},y={})=>{const o={...x};for(const k in y)o[k]=Math.max(o[k]||0,y[k]||0);return o};
 const mday=(x,y)=>!x?y:!y?x:x.d>y.d?x:y.d>x.d?y:{d:x.d,xp:Math.max(x.xp||0,y.xp||0)};
@@ -2458,60 +2458,6 @@ function greet(){const h=new Date().getHours(),G=GREET[S.lang]||GREET.it;return 
 const UICON=[['greet','👋'],['food','🍽️'],['people','🧑‍🤝‍🧑'],['family','👪'],['travel','🧳'],['daily','🏠'],['feel','💭'],['number','🔢'],['core','🧩'],['my words','🗂️'],['week','🗓️'],['shop','🛍️'],['work','💼']];
 const unitIcon=u=>{const n=String(u.n).toLowerCase();if(u.my)return '🗂️';const m=UICON.find(x=>n.includes(x[0]));return m?m[1]:'📘'};
 function statsHTML(){return `<span class="stats"><span class="s-fire" title="Day streak">🔥 ${S.streak}${S.freeze?`<span class="s-frz" title="Streak freezes">🧊${S.freeze}</span>`:''}</span><span class="s-xp" title="Total XP in ${LN()}">⚡ ${S.xp}</span><span class="s-lv" title="Level">Lv ${lvOf(totXP())}</span></span>`}
-function home(){
-  stopSay();TAB='learn';L=null;rebuildMy();
-  const g=S.goal||30,tx=todayXP(),pct=Math.min(1,tx/g),gr=greet();
-  const isZH=S.lang==='zh'||S.lang==='yue';
-  let h=`<div class="top"><span class="logo">${flagBtn()}${LOGO_SVG}Parola <small id="sy" style="font-size:12px;font-weight:400;color:var(--mute);margin-left:4px">${SY}</small></span><span style="display:flex;align-items:center;gap:6px">${isZH?`<button class="hzpill ${S.hanzi?'on':''}" id="hzt" title="Toggle characters">汉字</button>`:''}${statsHTML()}</span></div>`;
-  if(DL&&!DLX)h+=`<div class="banner"><span>📱</span><span style="flex:1">You're on a <b>local copy</b>. Add an optional API key in Profile for standalone Chat &amp; Neural Audio, or open from <a href="${APPURL}" target="_blank" rel="noopener">claude.ai</a>.</span><button id="dlx" aria-label="Dismiss">✕</button></div>`;
-  let cur=null,curMy=null;U.forEach((u,ui)=>{for(let li=0;li<u.w.length/4;li++)if(unlocked(ui,li)&&!S.done[lessonKey(ui,li)]){if(u.my){if(!curMy)curMy=ui+'-'+li}else if(!cur)cur=ui+'-'+li}});
-  const ct=cur||curMy,myc=live().filter(c=>c.b);
-  h+=`<section class="hero"><div class="hhead">${mascot('happy',54)}<span style="flex:1;min-width:0"><button class="hg" id="hg" aria-label="Hear the greeting">${esc(gr)}!</button><div class="hsub">${LN()} · level ${lvOf(totXP())}${S.streak?` · ${S.streak}-day streak`:''}</div></span></div>
-  <div class="hgoal"><button class="ring" id="gring" aria-label="Change daily goal">${ringSVG(pct)}<b>${Math.round(pct*100)}%</b></button><div class="gt"><b>${tx>=g?'Goal reached! 🎉':'Daily goal'}</b> <small>${tx} / ${g} XP</small><div class="gbar"><i style="width:${pct*100}%"></i></div>${beatLine()}</div></div>`;
-  if(ct){const [cu,cl]=ct.split('-').map(Number);h+=`<button class="contbtn" id="cont" data-cu="${cu}" data-cl="${cl}"><span class="cb1">▶</span><span style="flex:1;min-width:0"><b>${tx?'Continue':'Start today'}</b><br><small>Unit ${cu+1}: ${esc(U[cu].n)} · lesson ${cl+1}</small></span></button>`}
-  h+=questCard();
-  h+=`</section>`;
-  h+=riskHTML();
-  const pr=[];
-  if(myc.length>=4){const weak=myc.filter(c=>wt(c)>2).length,P=practisedSet(),np=myc.filter(c=>needsFresh(c,P)).length;
-    pr.push(['my','🔀','My words',np?`${np} new · ${myc.length}`:weak?`${weak} weak · ${myc.length}`:`${myc.length} words`]);
-    pr.push(['weak','🎯','Weakest 10','Targeted drill']);}
-  if(dictOK())pr.push(['dict','🎧','Dictation','Listen & type']);
-  if(VERBS[S.lang])pr.push(['verb','🔤','Verb drill','Present tense']);
-  if(pr.length)h+=`<div class="pgrid">${pr.map(p=>`<button class="pgbtn" data-pr="${p[0]}"><span class="pgi">${p[1]}</span><span><b>${p[2]}</b><small>${p[3]}</small></span></button>`).join('')}</div>`;
-  const SS=STORIES[S.lang]||[];
-  if(SS.length){const rd=SS.filter((s,i)=>(S.stories||{})[S.lang+i]).length;h+=`<div class="sech">Stories <small>${rd} of ${SS.length} read</small></div><div class="strip" aria-label="Stories">${SS.map((s,i)=>`<button class="scard" data-st="${i}"><span class="ic">${s.mine?'🗂️':'📖'}</span><span style="flex:1;min-width:0"><b>${esc(s.t)}</b>${s.mine?'<span class="tag">your words</span>':''}<br><small>${(S.stories||{})[S.lang+i]?'Read ✓':'Story · +15 XP'}</small></span></button>`).join('')}</div>`}
-  const dnAll=U.reduce((a,u,ui)=>a+[...Array(Math.ceil(u.w.length/4)).keys()].filter(li=>S.done[lessonKey(ui,li)]).length,0),totL=U.reduce((a,u)=>a+Math.ceil(u.w.length/4),0);
-  h+=`<div class="sech">Lesson path <small>${dnAll} of ${totL} lessons</small></div>`;
-  U.forEach((u,ui)=>{
-    const nl=Math.ceil(u.w.length/4),dn=[...Array(nl).keys()].filter(li=>S.done[lessonKey(ui,li)]).length,all=dn===nl,ok0=u.key||ui,lk=!all&&!unlocked(ui,0),mc=u.my&&!all&&!(curMy&&curMy.split('-')[0]==ui),open=(!all&&!lk&&!mc)||UOPEN[ok0];
-    h+=`<div class="unit${all?' udone':''}${lk?' ulock':''}${mc?' udone':''}" ${all||lk||mc?`data-uo="${ok0}" role="button" tabindex="0" aria-expanded="${!!open}"`:''} style="background:${u.c};--uc:${u.c}"><span class="uic">${unitIcon(u)}</span><span class="ut"><b>Unit ${ui+1} · ${esc(u.n)}</b>${all?'':`<small>${u.real||u.w.length} words · ${nl} lessons</small>`}</span><span class="up">${mc?`${dn}/${nl} ${open?'▴':'▾'}`:lk?`🔒 ${open?'▴':'▾'}`:all?`✓ Done ${open?'▴':'▾'}`:`${dn}/${nl}<span class="ub"><i style="width:${dn/nl*100}%"></i></span>`}</span></div>`;
-    if(!open)return;
-    h+=`<div class="path">`;
-    for(let li=0;li<u.w.length/4;li++){
-      const ok=unlocked(ui,li),d=S.done[lessonKey(ui,li)],isCur=cur===ui+'-'+li||(u.my&&ok&&!d&&(li===0||S.done[lessonKey(ui,li-1)]));
-      const off=Math.round(Math.sin(li*1.4)*80);
-      h+=`<button class="node ${d?'done':''} ${isCur?'cur':''}" style="background:${u.c};--nc:${u.c};margin-left:${off}px;${isCur?'margin-top:24px':''}" ${ok?'':'disabled'} data-u="${ui}" data-l="${li}" aria-label="Unit ${ui+1} lesson ${li+1}">${isCur?'<span class="bub">Start</span>':''}${ok?(d?'✓':li%2?'★':'▶'):'🔒'}</button>`;
-    }
-    h+=`</div>`;
-  });
-  h+=`<button class="reset" id="rs">Reset progress</button>`;
-  $.innerHTML=h+tabs('learn');bindTabs();
-  $.querySelectorAll('.node').forEach(b=>b.onclick=()=>{saveHomePos(b);start(+b.dataset.u,+b.dataset.l)});
-  $.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{saveHomePos(b);story(+b.dataset.st)});
-  $.querySelectorAll('[data-uo]').forEach(b=>b.onclick=()=>{const y=scrollY;UOPEN[b.dataset.uo]=!UOPEN[b.dataset.uo];home();scrollTo(0,y)});
-  $.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{saveHomePos(b);({my:myRandom,weak:weakest,dict:dictation,verb:verbDrill})[b.dataset.pr]()});
-  const cont=document.getElementById('cont');if(cont)cont.onclick=()=>{saveHomePos(cont);start(+cont.dataset.cu,+cont.dataset.cl)};
-  document.getElementById('hg').onclick=()=>say(GSPK[gr]||gr);
-  const hzt=document.getElementById('hzt');if(hzt)hzt.onclick=()=>{S.hanzi=!S.hanzi;save();home()};
-  const qtog=document.getElementById('qtog');if(qtog)qtog.onclick=()=>{QOPEN=!QOPEN;const y=scrollY;home();scrollTo(0,y)};
-  const qch=document.getElementById('qch');if(qch)qch.onclick=questChest;setTimeout(flushRew,300);
-  const dlx=document.getElementById('dlx');if(dlx)dlx.onclick=()=>{DLX=1;home()};
-  document.getElementById('gring').onclick=()=>{const G=[10,20,30,50,100];S.goal=G[(G.indexOf(S.goal||30)+1)%G.length];save();home()};
-  if(HOMEPOS){const P=HOMEPOS;HOMEPOS=null;const go=()=>{let y=P.y;if(P.key){const [u,l]=P.key.split('-'),n=document.querySelector(`.node[data-u="${u}"][data-l="${l}"]`);if(n)y=scrollY+n.getBoundingClientRect().top-P.top}scrollTo(0,Math.max(0,y))};go();requestAnimationFrame(go);setTimeout(go,60)}
-  document.getElementById('rs').onclick=()=>{if(confirm('Reset all progress?')){S={xp:0,streak:0,last:'',done:{},lang:'it',langs:{}};applyLang();save();home()}};
-}
-
 function distract(correct,idx){return sh(ALL.filter(w=>w[idx]!==correct[idx])).slice(0,3).map(w=>w[idx])}
 function start(ui,li){
   const u=U[ui],ws=u.w.slice(li*4,li*4+4),q=[];
@@ -3662,8 +3608,10 @@ function seedCards(){
 }
 /* Words Luke sent again = he didn't recognise them in real life: bring them back for extra practice (applied once per word per list) */
 const BOOST={ru:[['2026-12-14T21:10','разводитесь'],['2026-12-15T08:01','судьба|хрен'],['2026-12-16T07:13','оставишь|появились|записаться'],['2026-12-16T15:55','объяснится|попалось'],['2026-12-17T07:18','проверить|трогать|провожу']],fr:[['2026-11-19T19:35','égarer'],['2026-11-21T16:44','crevé']],it:[['2026-10-22T06:13','stesso|rifiuto'],['2026-10-23T06:12','insomma']]};
+/* bring a word back for extra practice: due now, weighted up, and in the mistakes list */
+function boostCard(c,at){const n=Date.now();c.miss=(c.miss||0)+2;c.boostAt=at;if(c.reps){c.due=Math.min(c.due||n,n);c.iv=Math.min(c.iv||0,1)}c.t=n;S.rev=S.rev||{};S.rev[c.f]={k:'w',it:c.f,en:c.b,box:0,t:n}}
 function applyBoosts(){const B=BOOST[S.lang];if(!B)return;const D=CD();S.boosted=S.boosted||{};let ch=0;
-  B.forEach(([day,list])=>{const t0=Date.parse(day+':00Z');list.split('|').forEach(f=>{const id=fold(f),k=S.lang+':'+id+'@'+day,c=D[id];if(!c||c.del||S.boosted[k])return;S.boosted[k]=1;c.miss=(c.miss||0)+2;c.boostAt=t0;if(c.reps){c.due=Math.min(c.due||Date.now(),Date.now());c.iv=Math.min(c.iv||0,1)}c.t=Date.now();S.rev=S.rev||{};S.rev[c.f]={k:'w',it:c.f,en:c.b,box:0,t:Date.now()};ch=1})});
+  B.forEach(([day,list])=>{const t0=Date.parse(day+':00Z');list.split('|').forEach(f=>{const id=fold(f),k=S.lang+':'+id+'@'+day,c=D[id];if(!c||c.del||S.boosted[k])return;S.boosted[k]=1;boostCard(c,t0);ch=1})});
   if(ch)save()}
 const needsFresh=(c,P)=>!P.has(fold(c.f))||(c.boostAt&&!((c.prAt||0)>c.boostAt));
 /* ---------- My words: card deck turned into lesson units ---------- */
@@ -3711,14 +3659,16 @@ const ivl=d=>d<=0?'<1m':d<30?d+'d':d<365?Math.round(d/30)+'mo':(Math.round(d/36.
 function whenDue(t){const d=t-Date.now();if(d<=0)return 'due now';if(d<36e5)return 'in '+Math.max(1,Math.round(d/6e4))+'m';if(d<20*36e5)return 'in '+Math.round(d/36e5)+'h';return 'in '+Math.max(1,Math.round(d/DAY))+'d'}
 function parseList(txt){const out=[];txt.split(/\n+/).forEach(l=>{l=l.trim().replace(/^[-•*\d.)\s]+(?=\S)/,'');if(!l)return;const m=l.split(/\s*(?:=|\t|\s[-–—]\s|:)\s*/);const f=m[0].trim(),b=m.slice(1).join(' / ').trim();if(f)out.push([f,b])});return out}
 async function addCards(txt){
-  const items=parseList(txt),D=CD(),n=Date.now();let added=0,upd=0;const need=[];
-  items.forEach(([f,b])=>{const id=fold(f);if(!id)return;const ex=D[id];if(!b)b=gl(f)||'';if(ex&&!ex.del){if(b&&b!==ex.b){ex.b=b;ex.t=n;upd++}}else{D[id]={f,b,iv:0,ef:2.5,reps:0,due:n,t:n,add:n+added};added++}if(!D[id].b)need.push(id)});
+  const items=parseList(txt),D=CD(),n=Date.now();let added=0,upd=0,again=0;const need=[];
+  items.forEach(([f,b])=>{const id=fold(f);if(!id)return;const ex=D[id];if(!b&&!(ex&&!ex.del&&ex.b))b=gl(f)||'';if(ex&&!ex.del){
+    // sent again = not remembered in real life. Skip words only just added or just boosted (saving from the Reader calls this too)
+    const old=ex.b&&n-(ex.add||0)>6e5&&n-(ex.boostAt||0)>6e5;if(b&&b!==ex.b){ex.b=b;ex.t=n;upd++}if(old){boostCard(ex,n);again++}}else{D[id]={f,b,iv:0,ef:2.5,reps:0,due:n,t:n,add:n+added};added++}if(!D[id].b)need.push(id)});
   GD=null;save();
   if(need.length){const sm=await getSM();if(sm){try{const r=await sm([{role:'user',content:`Give the short English meaning (1-5 words) of each ${LN()} word or phrase below. Reply with one line per item, exactly in the form: item = meaning. No other text.\n`+need.map(id=>D[id].f).join('\n')}],{cache:false});
     const map={};String(r.text||'').split('\n').forEach(l=>{const p=l.split(/\s*=\s*/);if(p.length>1)map[fold(p[0])]=p.slice(1).join(' = ').trim()});need.forEach(id=>{if(map[id]){D[id].b=map[id];D[id].t=Date.now()}});GD=null;save()}catch(e){}}}
   await genEx(items.map(([f])=>fold(f)));
   const miss=need.filter(id=>!D[id].b).length;
-  return `Added ${added} card${added===1?'':'s'}${upd?`, updated ${upd}`:''}.${miss?` ${miss} still need a meaning — tap ✏️ to add it.`:''}`;
+  return `Added ${added} card${added===1?'':'s'}${upd?`, updated ${upd}`:''}.${again?` ${again} you already had: back for extra practice.`:''}${miss?` ${miss} still need a meaning — tap ✏️ to add it.`:''}`;
 }
 let CS=null,CMSG='',EXTRIED={};
 async function genEx(ids){
@@ -4132,9 +4082,6 @@ function questCard(){
 }
 
 /* chests */
-function rollChest(big){const r=Math.random();if(r<(big?.45:.5)){const x=big?10+Math.floor(Math.random()*4)*5:5+Math.floor(Math.random()*5)*5;return{k:'xp',x,ic:'⚡',t:`+${x} bonus XP`}}
-  if(r<(big?.75:.75)&&(S.freeze||0)<3)return{k:'frz',ic:'🧊',t:'Streak freeze',sub:'Protects your streak if you miss a day'};
-  return{k:'boost',ic:'🚀',t:'Double XP for 15 minutes',sub:'Everything you earn counts twice'}}
 function applyChest(r){stat('chests');if(r.k==='xp'){gainXP(r.x)}else if(r.k==='frz')S.freeze=(S.freeze||0)+1;else S.boost=Math.max(Date.now(),S.boost||0)+15*6e4;save()}
 function chestHTML(id,label){return `<button class="chest" id="${id}"><span class="cbx">🎁</span><b>${label}</b><small style="color:var(--mute)">Tap to open</small></button>`}
 function bindChest(id,big,after){const b=document.getElementById(id);if(!b)return;b.onclick=()=>{if(b.classList.contains('open'))return;const r=rollChest(big);applyChest(r);b.classList.add('open');sfxChest();vib([30,40,60]);burst(b);
@@ -4162,7 +4109,7 @@ function scoreAnswer0(e,ok){const h=new Date().getHours();if(h>=23)stat('owl',1,
   quest('correct');quest('combo',L.combo,'max');vib(L.combo%5===0?[20,30,20,30,40]:25)}
 /* home helpers */
 function beatLine(){const H=S.hist||{},t=today(),y=H[new Date(Date.now()-864e5).toISOString().slice(0,10)]||0,tx=todayXP(),best=Math.max(0,...Object.keys(H).filter(k=>k!==t).map(k=>H[k]));
-  let a=[];if(y>0)a.push(tx>y?`🏆 <b>You've beaten yesterday</b> (${y} XP)`:`Yesterday ${y} XP · <b>${y-tx+1} more</b> to beat it`);if(best>0)a.push(tx>best?'🥇 <b>Best day ever!</b>':`Best day ${best} XP`);return a.length?`<div class="beat">${a.join(' · ')}</div>`:''}
+  let a=[];if(y>0)a.push(tx>y?`🏆 <b>You've beaten yesterday</b> (${y} XP)`:`Yesterday ${y} XP · <b>${y-tx+1} more</b> to beat it`);if(best>0&&tx>best)a.push('🥇 <b>Best day ever!</b>');return a.length?`<div class="beat">${a.join(' · ')}</div>`:''}
 function riskHTML(){let h='';if(S.streak>0&&S.last!==today()&&new Date().getHours()>=17)h+=`<div class="risk"><span style="font-size:28px">🔥</span><span><b>Your ${S.streak}-day streak ends at midnight</b><br>Do one lesson to keep it going${S.freeze?` · 🧊 ${S.freeze} freeze${S.freeze>1?'s':''} ready`:''}</span></div>`;
   if(boostOn())h+=`<div class="risk boost"><span style="font-size:28px">🚀</span><span><b>Double XP is on</b><br>${boostMin()} minute${boostMin()===1?'':'s'} left. Everything you earn counts twice.</span></div>`;return h}
 function profRew0(){const x=totXP(),I=lvInfo(x),got=ACH.filter(a=>(S.ach||{})[a[0]]).length;
@@ -4585,7 +4532,6 @@ document.addEventListener('click',async ev=>{const b=ev.target&&ev.target.closes
 function wotdPick(){const cs=live().filter(c=>c.b);if(!cs.length)return null;const top=cs.slice().sort((a,b)=>wt(b)-wt(a)||fold(a.f).localeCompare(fold(b.f))).slice(0,12);return top[(dayN(today())*7+3)%top.length]}
 function wotd(){S.wotd=S.wotd||{};const W=S.wotd[S.lang];if(W&&W.d===today())return W;const c=wotdPick();if(!c)return null;S.wotd[S.lang]={d:today(),f:c.f,b:c.b,ex:c.ex||null,gen:0};return S.wotd[S.lang]}
 function wotdHTML(){const W=wotd();if(!W)return '';return `<div class="wid wotd"><h3>☀️ Word of the day <small>${W.gen===1?'fresh example':W.gen===2?'another example':'from your weak words'}</small></h3><div class="ww">${esc(W.f)}${regBadge(W.f)}</div><div class="wm">${esc(W.b)}</div>${W.ex&&W.ex[0]?`<div class="wex" data-gs>${gloss(W.ex[0])}${W.ex[1]?`<div class="en" style="font-size:14px">${esc(W.ex[1])}</div>`:''}</div>`:''}<div class="wrow2"><button id="wsay">🔊 Hear it</button><button id="wnew">✨ New example</button><button id="wrem">${notifState()}</button></div></div>`}
-async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElementById('wnew');if(b)b.textContent='Writing…';try{const sm=await getSM();if(!sm)throw 0;const r=await sm([{role:'user',content:`Write ONE short, natural everyday ${LN()} sentence (max 14 words) using "${W.f}" (meaning: ${W.b}).${S.lang==='zh'||S.lang==='yue'||S.lang==='hi'?' Use Latin transliteration only.':S.lang==='ru'?' Write the Russian in Cyrillic, never Latin transliteration.':''} Reply exactly as two lines:\nSENTENCE: ...\nENGLISH: ...`}],{cache:false});const t=r.text||'',s=(t.match(/SENTENCE:\s*(.+)/)||[])[1],e=(t.match(/ENGLISH:\s*(.+)/)||[])[1];if(!s)throw 0;W.ex=[s.trim(),(e||'').trim()];W.gen=1;save();home()}catch(e){if(b)b.textContent='Needs claude.ai or an AI key';setTimeout(()=>{if(b)b.textContent='✨ New example'},2500)}}
 /* daily reminder: installed home-screen app only (service worker + periodic sync) */
 function notifState(){try{if(!('Notification' in window)||!('serviceWorker' in navigator)||!/^https:$/.test(location.protocol)||/claude\.ai|claudeusercontent/.test(location.host))return '🔔 Reminders';return S.remind&&Notification.permission==='granted'?'🔔 Reminder on':'🔔 Remind me daily'}catch(e){return '🔔 Reminders'}}
 async function wotdQueue(){try{const cs=live().filter(c=>c.b).sort((a,b)=>wt(b)-wt(a)).slice(0,14);const days=[...Array(14)].map((_,i)=>{const c=cs[i%Math.max(1,cs.length)];return c?{d:new Date(Date.now()+i*864e5).toISOString().slice(0,10),f:c.f,b:c.b,l:LN()}:null}).filter(Boolean);const ca=await caches.open('parola-wotd');await ca.put('/wotd.json',new Response(JSON.stringify(days),{headers:{'content-type':'application/json'}}))}catch(e){}}
@@ -4818,11 +4764,12 @@ function topicPractice(i){const T=((S.topics||{})[S.lang]||{}).t||[],x=T[i];if(!
 {const _wv=wordsView;wordsView=function(h,all){_wv(h,all);try{const wq=document.getElementById('wq');if(wq&&!document.getElementById('tpb')){const has=((S.topics||{})[S.lang]||{}).t;wq.insertAdjacentHTML('beforebegin',`<div class="wrow2" style="margin:0"><button id="tpb">🗂️ ${has?'Words by topic':'Group into topics with AI'}</button></div>`);document.getElementById('tpb').onclick=()=>has?topicsModal():groupTopics()}}catch(e){}}}
 
 /* ---- monthly XP target (on the home goal card) ---- */
-const MGOALS=[300,600,1000,1500,2500];
+const MGOALS=[300,600,1000,1500,2500,4000,6000];
 function monthXP(){const k=today().slice(0,7),H=S.hist||{};return Object.keys(H).filter(d=>d.slice(0,7)===k).reduce((a,d)=>a+H[d],0)}
-function monthLine(){const g=S.mgoal||600,x=monthXP(),mn=new Date().toLocaleString('en-GB',{month:'long'}),dl=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate()-new Date().getDate()+1,pace=Math.max(0,Math.ceil((g-x)/dl));
-  return `<button class="mline" id="mgl" title="Tap to change your monthly target"><span>📅 ${mn}: <b>${x}</b> / ${g} XP</span><span class="mbar2"><i style="width:${Math.min(100,x/g*100)}%"></i></span><small>${x>=g?'Monthly target hit 🎉':`≈${pace} XP a day to make it`}</small></button>`}
-{const _h=home;home=function(){_h();try{const gt=document.querySelector('.hero .gt');if(gt&&!document.getElementById('mgl')){gt.insertAdjacentHTML('beforeend',monthLine());document.getElementById('mgl').onclick=()=>{S.mgoal=MGOALS[(MGOALS.indexOf(S.mgoal||600)+1)%MGOALS.length];save();const y=scrollY;home();scrollTo(0,y)}}}catch(e){}}}
+const nextMG=()=>{const g=S.mgoal||600,x=monthXP();return x>=g?MGOALS.find(v=>v>x):0};
+function monthLine(){const g=S.mgoal||600,x=monthXP(),nx=nextMG(),mn=new Date().toLocaleString('en-GB',{month:'long'}),dl=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate()-new Date().getDate()+1,pace=Math.max(0,Math.ceil((g-x)/dl));
+  return `<button class="mline" id="mgl" title="Tap to change your monthly target"><span>📅 ${mn}: <b>${x}</b> / ${g} XP</span><span class="mbar2"><i style="width:${Math.min(100,x/g*100)}%"></i></span><small>${x>=g?`Monthly target hit 🎉${nx?` · tap to aim for ${nx}`:''}`:`≈${pace} XP a day to make it`}</small></button>`}
+{const _p=profile;profile=function(){_p();try{const gc=document.querySelector('.chat .goalcard');if(gc&&!document.getElementById('mgl')){const H=S.hist||{},best=Math.max(0,...Object.keys(H).map(k=>H[k]));gc.insertAdjacentHTML('afterend',`<div class="goalcard" id="mgcard" style="margin:0;display:block">${monthLine()}${best?`<div class="beat">🥇 Best day: ${best} XP</div>`:''}</div>`);document.getElementById('mgl').onclick=()=>{S.mgoal=nextMG()||MGOALS[(MGOALS.indexOf(S.mgoal||600)+1)%MGOALS.length];save();const y=scrollY;profile();scrollTo(0,y)}}}catch(e){}}}
 ACH.push(['month','📅','Monthly target','Hit your monthly XP target',()=>monthXP()>=(S.mgoal||600)],['voice','🎙️','Brave voice','Record yourself 10 times',()=>stv('recs')>=10],['level','📊','Know thyself','Get a level estimate in Chat',()=>Object.keys(S.lvEst||{}).length>=1]);
 
 /* ---- 🎲 Random mix: a purely random handful of your words, every time ---- */
@@ -4848,7 +4795,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='27 Dec 2026 · v6.4';
+const BUILD='27 Dec 2026 · v6.5';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -4988,7 +4935,7 @@ function cpDraw(){stopSay();hideG();L=null;TAB='type';const c=CP,it=c.q[c.i],st=
    <div id="cpfb"></div>
    <button class="go" id="cpgo" style="background:var(--green)">${st===2?'Check':'Next step'}</button>
    <small class="cpsrc">${it.src==='again'?'🔁 Came back because it was tricky last time':it.src==='course'?'From the course':'From your word: '+esc(it.src)} · sentence ${c.i+1} of ${c.q.length}</small></div>`;
-  app.innerHTML=h+'</div>'+tabs('type');scrollTo(0,0);
+  $.innerHTML=h+'</div>'+tabs('type');scrollTo(0,0);
   const inp=document.getElementById('cpin');inp.value=c.typed;setTimeout(()=>inp.focus({preventScroll:true}),50);if(!c.t0)c.t0=Date.now();
   const kb=document.getElementById('cpkb'),sent=document.getElementById('cpsent');
   inp.oninput=()=>{if(/^[\s.!?…]+/.test(inp.value))inp.value=inp.value.replace(/^[\s.!?…]+/,'');c.typed=inp.value;if(S.lang==='ru')kb.hidden=!/[a-z]{2}/i.test(c.typed);if(st<2)sent.innerHTML=cpMarks(it.t,c.typed,true);
@@ -5016,7 +4963,7 @@ function cpEnd(){const c=CP,R=c.res,acc=Math.round(R.reduce((a,r)=>a+r.acc,0)/R.
   const hard=R.filter(r=>r.acc<90);P.miss=[...hard.map(r=>({t:r.t,en:r.en})),...(P.miss||[]).filter(m=>!R.some(r=>r.t===m.t))].slice(0,20);
   const mem=r=>r.gave?0:r.acc>=95?8:r.acc>=80?5:2,newBest=cpm>(P.prevBest||0)&&(P.prevBest||0)>0;
   const xp=R.reduce((a,r)=>a+6+mem(r),0)+(R.every(r=>r.acc>=95)?10:0)+(newBest?5:0);P.prevBest=P.best;gainXP(xp);save();
-  app.innerHTML=`<div class="top"><span class="logo">${flagBtn()}Copy &amp; type</span></div><div class="chat" style="text-align:center">${mascot(acc>=90?'party':acc>=70?'happy':'sad',96)}
+  $.innerHTML=`<div class="top"><span class="logo">${flagBtn()}Copy &amp; type</span></div><div class="chat" style="text-align:center">${mascot(acc>=90?'party':acc>=70?'happy':'sad',96)}
    <h2 style="margin:0">${acc>=95?'Brilliant typing!':acc>=80?'Nice work!':'Good practice!'}</h2>
    <div class="cpstats"><div><b>${acc}%</b><small>accuracy</small></div><div><b>${cpm}</b><small>letters / min</small></div><div><b>+${xp}</b><small>XP</small></div></div>
    ${hard.length?`<div class="wcard" style="text-align:left"><h3>🔁 These will come back next time</h3>${hard.map(r=>`<p style="margin:6px 0"><b>${esc(r.t)}</b><br><small style="color:var(--mute)">${esc(r.en)}</small></p>`).join('')}</div>`:''}
@@ -5040,7 +4987,7 @@ function courses(){const back=TAB;stopSay();hideG();L=null;CBACK=back==='courses
      <span class="crflag">${r.f}</span><span class="crmid"><b>${r.n}</b>${r.cur?`<small class="crnow">Studying now</small>`:r.xp?`<small>${r.dn} lesson${r.dn===1?'':'s'}${r.words?` · ${r.words} words`:''}</small>`:`<small>Not started</small>`}
      <i class="crbar"><i style="width:${(r.xp/mx*100).toFixed(1)}%"></i></i></span><span class="crxp">${r.xp.toLocaleString('en-GB')} XP</span></button>`).join('')}</div>
    <small style="color:var(--mute);text-align:center">Tap a language to switch to it.</small></div>`;
-  app.innerHTML=h+'</div>'+tabs('profile');scrollTo(0,0);bindTabs&&bindTabs();
+  $.innerHTML=h+'</div>'+tabs('profile');scrollTo(0,0);bindTabs&&bindTabs();
   document.getElementById('crb').onclick=()=>{const b=CBACK;b==='profile'?profile():b==='cards'?cardsTab():b==='play'?blitzTab():b==='type'?(CP?cpDraw():copyType()):home()};
   document.querySelectorAll('[data-crl]').forEach(b=>b.onclick=()=>{const id=b.dataset.crl;if(id===S.lang)return home();switchLang(id)})}
 {const _p=profile;profile=function(){_p();try{const u=document.querySelector('.chat > .unit');if(u&&!u.dataset.cr){u.dataset.cr=1;u.style.cursor='pointer';u.setAttribute('role','button');u.insertAdjacentHTML('beforeend',`<span style="opacity:.9">See all courses ›</span>`);u.onclick=courses}}catch(e){}}}
