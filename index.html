@@ -4520,6 +4520,14 @@ function reader(){stopSay();hideG();L=null;TAB='reader';
 }
 const LEXK=()=>{if(LEXK.l!==S.lang){LEXK.l=S.lang;LEXK.s=new Set(ALL.map(w=>fold(w[0])))}return LEXK.s};
 function markUnknown(){const D=CD(),K=LEXK();let n=0;const seen=new Set();document.querySelectorAll('.rdtext .gw').forEach(g=>{const w=fold(clean(g.dataset.w));if(!w)return;if(D[w]&&!D[w].del){g.classList.add('mine');return}if(K.has(w)||w.length<3)return;g.classList.add('unk');if(!seen.has(w)){seen.add(w);n++}});const s=document.getElementById('rdstat');if(s)s.textContent=n?`${n} word${n===1?'':'s'} not in your cards yet · tap to look up and save`:'Every word here is in your cards 🎉'}
+/* ---- words saved in Lettura (same phone, same github.io address) wait in localStorage 'lettura-outbox' and become cards here ---- */
+const hzCards=()=>{for(const c of Object.values((S.cards||{}).zh||{}))if(c&&c.hz)SPK[c.f]=c.hz};
+function fromLettura(){let q;try{q=JSON.parse(localStorage.getItem('lettura-outbox')||'[]');localStorage.removeItem('lettura-outbox')}catch(e){return}if(!Array.isArray(q)||!q.length)return;
+  const now=Date.now();let n=0;S.cards=S.cards||{};q.forEach((x,i)=>{if(!x||typeof x.w!=='string'||!x.m||!LANGS[x.l])return;const zh=x.l==='zh',f=(zh?x.py:x.w)||'',id=fold(f);if(!id)return;const D=S.cards[x.l]=S.cards[x.l]||{};if(D[id]&&!D[id].del)return;
+    const c=zh?'':String(x.c||'').trim(),ex=c&&c.length<=160&&fold(c).includes(id)?[c,'']:null;D[id]={f,b:String(x.m).slice(0,120),iv:0,ef:2.5,reps:0,due:now,t:now,add:now+i,...(ex?{ex}:{}),...(zh?{hz:x.w}:{})};n++});
+  if(!n)return;hzCards();GD=null;save();toast('📖',n===1?'1 word from Lettura':n+' words from Lettura','Added to your cards')}
+setTimeout(()=>{try{hzCards();fromLettura()}catch(e){}},1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{fromLettura()}catch(e){}});
 async function saveWord(w,meaning,ctx){const D=CD(),id=fold(w);if(D[id]&&!D[id].del)return false;const n=Date.now();let ex=null;if(ctx){const sent=String(ctx).split(/(?<=[.!?…])\s+/).find(x=>fold(x).includes(id));if(sent&&sent.length<=160)ex=[sent.trim(),'']}
   D[id]={f:w,b:meaning&&!/^(Looking up|No translation)/.test(meaning)?meaning:'',iv:0,ef:2.5,reps:0,due:n,t:n,add:n,...(ex?{ex}:{})};GD=null;save();stat('saved');
   if(!D[id].b){try{await addCards(w)}catch(e){}}return true}
