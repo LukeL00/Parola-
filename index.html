@@ -2173,6 +2173,12 @@ button.say#sp.playing::after{animation:aprog var(--dur,1.5s) linear forwards}
 .clr{display:flex;align-items:center;gap:12px;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.clr:last-child{border:0}
 .clr>small{width:26px;color:var(--mute);font-variant-numeric:tabular-nums}.clr>span{flex:1;min-width:0}.clr em{display:block;font-style:normal;font-size:14px;color:var(--mute)}
 .clr>i{font-style:normal;font-size:12px;font-weight:700;color:var(--mute)}.clr>i.k{color:#138a57}.clr>i.l{color:#b86e00}
+.wwc{margin:12px 18px 0;padding:12px 14px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.wwh{display:flex;align-items:center;justify-content:space-between;min-height:32px;font-size:13px;font-weight:700;color:var(--mute)}
+.wwh button{border:0;background:none;color:var(--ink);font:inherit;min-height:36px;padding:0 2px;cursor:pointer}
+.wwb{display:flex;align-items:center;gap:12px;width:100%;padding:4px 0 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.wwf{font-size:28px;line-height:1}.wwt{flex:1;min-width:0}.wwt b{display:block;font-size:16px;line-height:1.25}.wwt small{display:block;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wwb em{flex:none;max-width:104px;font-style:normal;font-size:14px;font-weight:700;line-height:1.2;text-align:center;padding:11px 13px;border-radius:12px;background:#138a57;color:#fff}
 </style>
 </head>
 <body>
@@ -4832,7 +4838,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='28 Dec 2026 · v6.8';
+const BUILD='28 Dec 2026 · v6.9';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -5418,6 +5424,23 @@ function focusChip(){if(!CORE200[S.lang])return;const t=app.querySelector('.tab.
   top.insertAdjacentHTML('afterend',`<button class="fchip2" id="fsw"><span>${on?'🎯 Focus: <b>Top 200</b>':'📚 Focus: <b>Everything else</b>'}</span><u>Switch</u></button>`);
   document.getElementById('fsw').onclick=()=>{setFocus(!on);k==='cards'?cardsTab():k==='play'?blitzTab():copyType()}}
 if(CORE200.de){CORE200.de.split('\n').forEach(x=>{if(x[0]==='#')return;const fb=x.split(' >> ')[0],i=fb.indexOf(' = '),f=fb.slice(0,i),b=fb.slice(i+3).replace(/\s*\(.*?\)/g,'');XG.de.push([f,b]);const m=f.match(/^(?:der|die|das) (\S+)$/);if(m)XG.de.push([m[1],b.replace(/\bthe /g,'')])})}
+/* ---- What to work on: one line under the home card that picks where practice would help most, in any language ---- */
+let WWI=0;
+const wwDeck=l=>(S.cards||{})[l+(CORE200[l]&&((S.focus||{})[l]??1)===1?'#200':'')]||{};
+function wwLast(l){const ds=Object.keys(S.xpl||{}).filter(d=>S.xpl[d][l]>0).sort();return ds.length?Math.max(0,dayN(today())-dayN(ds[ds.length-1])):null}
+function wwPicks(){const A=lg(S),now=Date.now(),done=S.ww&&S.ww.d===today()?S.ww.k:[],out=[];
+  Object.keys(LANGS).forEach(l=>{const cur=l===S.lang,rev=(cur?S.rev:(A[l]||{}).rev)||{};if(!cur&&!((A[l]||{}).xp>0))return;
+    const all=Object.values(wwDeck(l)).filter(c=>c&&!c.del&&c.b);if(all.length<6)return;
+    const bad=c=>{const r=rev[c.f];return (r&&r.box<99?4:0)+(c.miss||0)+((c.lapses||0)>0&&(c.iv||0)<7?c.lapses*2:0)},slip=all.filter(c=>bad(c)>0).sort((a,b)=>bad(b)-bad(a)),due=all.filter(c=>(c.reps||0)>0&&(c.due||0)<=now).length,ago=wwLast(l),gap=ago==null?0:Math.min(ago,14),nm=LANGS[l].n;
+    if(slip.length>=3){const n=Math.min(10,slip.length);out.push({k:l+'s',l,go:'slip',s:slip.length*2+gap*2+(cur?12:0),t:`${nm}: ${slip.length} words keep slipping`,d:`${slip.slice(0,3).map(c=>c.f).join(', ')}${slip.length>3?' and more':''}`,b:'Drill '+n})}
+    // words due in the current language are already covered by Today's session
+    if(!cur&&due>=5)out.push({k:l+'d',l,go:'due',s:due+gap*3,t:`${nm}: ${due} words to review`,d:ago?`Last practised ${ago===1?'yesterday':ago+' days ago'}`:ago===0?'You’ve started on it today':'Keep them fresh',b:'Review'})});
+  out.forEach(o=>{if(done.includes(o.k))o.s-=1000});return out.sort((a,b)=>b.s-a.s).slice(0,4)}
+function wwGo(o){S.ww=S.ww&&S.ww.d===today()?S.ww:{d:today(),k:[]};if(!S.ww.k.includes(o.k))S.ww.k.push(o.k);WWI=0;save();if(o.l!==S.lang)switchLang(o.l);o.go==='slip'?weakest():todaySession()}
+function wwHTML(o,n){return `<section class="wwc" aria-label="What to work on"><div class="wwh"><span>What to work on</span>${n>1?'<button id="wwn">Something else</button>':''}</div><button class="wwb" id="wwg"><span class="wwf">${LANGS[o.l].f}</span><span class="wwt"><b>${esc(o.t)}</b><small>${esc(o.d)}</small></span><em>${esc(o.b)}</em></button></section>`}
+function wwDraw(){const old=app.querySelector('.wwc');const P=wwPicks();if(!P.length){if(old)old.remove();return}const o=P[WWI%P.length],h=wwHTML(o,P.length);if(old)old.outerHTML=h;else{const he=app.querySelector('.hero');if(!he)return;he.insertAdjacentHTML('afterend',h)}
+  document.getElementById('wwg').onclick=()=>wwGo(o);const n=document.getElementById('wwn');if(n)n.onclick=()=>{WWI++;wwDraw()}}
+{const _h=home;home=function(){_h();try{wwDraw()}catch(e){}}}
 applyLang();home();initSync();
 showSplash();
 </script>
