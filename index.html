@@ -2158,6 +2158,21 @@ button.say#sp.playing::after{animation:aprog var(--dur,1.5s) linear forwards}
 .clw{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.clw span{flex:1;min-width:0}.clw b,.clw small{display:block}.clw small,.clw em{color:var(--mute);font-style:normal;font-size:13px}
 @media (prefers-reduced-motion:reduce){.clstage *,.clch{animation:none!important;transition:none!important}.clfx b{opacity:1}}
 
+.fcard{margin:14px 18px 0;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.fch{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 8px 2px}
+.fseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--surface)}
+.fseg button{min-height:44px;border:0;border-radius:11px;background:none;color:var(--mute);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.fseg button.on{background:#138a57;color:#fff}
+.fbar{display:flex;height:8px;border-radius:9px;overflow:hidden;background:var(--line);margin-top:12px}.fbar i{background:#138a57}.fbar i.l{background:#f7a823}
+.fst{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;color:var(--mute)}.fst b{color:var(--ink)}
+.fst button{border:0;background:none;color:var(--ink);font:inherit;font-weight:700;min-height:36px;padding:0 4px;cursor:pointer;white-space:nowrap}
+.fchip{flex:none;font-size:12px;font-weight:700;padding:5px 9px;border-radius:99px;background:#138a57;color:#fff;white-space:nowrap}
+.fchip2{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 36px);margin:12px 18px 0;min-height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.fwin{font-size:15px;padding:8px 14px;border-radius:99px;background:var(--surface);color:var(--ink)}
+.cl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+.clr{display:flex;align-items:center;gap:12px;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.clr:last-child{border:0}
+.clr>small{width:26px;color:var(--mute);font-variant-numeric:tabular-nums}.clr>span{flex:1;min-width:0}.clr em{display:block;font-style:normal;font-size:14px;color:var(--mute)}
+.clr>i{font-style:normal;font-size:12px;font-weight:700;color:var(--mute)}.clr>i.k{color:#138a57}.clr>i.l{color:#b86e00}
 </style>
 </head>
 <body>
@@ -2472,7 +2487,7 @@ function start(ui,li){
   });
   if(speakOn()){const sw=u.s[li*2+1]||ws[0];q.push({t:'speak',q:'Say this in '+LN(),prompt:sw[0],en:sw[1],a:sw[0],speak:sw[0]})}
   if(S.lang!=='yue'&&S.lang!=='hi'){const ds=u.s[li*2],dw=ws[2];[ws[1],ws[3]].filter((w,i,a)=>w&&canType(w[0])&&a.findIndex(x=>x&&x[0]===w[0])===i).forEach(tw=>q.push({t:'type',q:`Type the ${LN()} for “${short(tw[1])}”`,a:tw[0],speak:tw[0]}));q.push(ds?{t:'type',q:'Type what you hear',listen:1,say:ds[0],a:ds[0],speak:ds[0],en:ds[1]}:{t:'type',q:'Type what you hear',listen:1,say:dw[0],a:dw[0],speak:dw[0]})}
-  if(u.my){const pool=live().filter(c=>c.b).map(c=>[c.f]);let n=0;sh(ws).forEach(w=>{if(n>=2)return;const z=mkCloze(w,pool);if(z&&!q.some(x=>x.t==='cloze'&&x.a===z.a)){q.push(z);n++}})}
+  if(u.my||u.core){const pool=live().filter(c=>c.b).map(c=>[c.f]);let n=0;sh(ws).forEach(w=>{if(n>=2)return;const z=mkCloze(w,pool);if(z&&!q.some(x=>x.t==='cloze'&&x.a===z.a)){q.push(z);n++}})}
   const tn=S.tipsn||{},tp=(TIPS[S.lang]||[]).find(t=>(tn[t.id]||0)<2&&ws.some(w=>t.w.includes(fold(w[0]))));
   L={ui,li,q:tp?[{...tp,t:'tip'},...sh(q)]:sh(q),i:0,total:q.length,solved:0,hearts:5,wrong:0,sel:null,built:[],res:null};
   lesson();
@@ -2511,7 +2526,7 @@ function lesson(){hideG();
     document.getElementById('x').onclick=()=>{if(confirm('Quit? Lesson progress will be lost.'))home()};
     document.getElementById('tg').onclick=()=>{S.tipsn=S.tipsn||{};S.tipsn[e.id]=(S.tipsn[e.id]||0)+1;save();L.i++;lesson()};return;
   }
-  let h=`<div class="lesson"><div class="lhead"><button class="x" id="x" aria-label="Quit lesson">✕</button><div class="bar"><i style="width:${L.solved/L.total*100}%"></i></div>${L.combo>=2?`<span class="combo">🔥 ${L.combo}${L.combo>=5?`<small>×${L.combo>=10?3:2}</small>`:''}</span>`:''}${boostOn()?'<span class="boostchip">2× XP</span>':''}</div><div class="q">${e.q}</div>${picFor(e)?`<div class="pic">${picFor(e)}</div>`:''}`;
+  let h=`<div class="lesson"><div class="lhead"><button class="x" id="x" aria-label="Quit lesson">✕</button><div class="bar"><i style="width:${L.solved/L.total*100}%"></i></div>${L.combo>=2?`<span class="combo">🔥 ${L.combo}${L.combo>=5?`<small>×${L.combo>=10?3:2}</small>`:''}</span>`:''}${boostOn()?'<span class="boostchip">2× XP</span>':''}${focusOn()?'<span class="fchip" title="Top 200 focus">🎯 Top 200</span>':''}</div><div class="q">${e.q}</div>${picFor(e)?`<div class="pic">${picFor(e)}</div>`:''}`;
   if(e.t==='cloze')h+=`<div class="say cloze" style="cursor:default"><span>${gloss(e.pre)}<span class="blank">${L.res?esc(e.shown):L.sel?esc(L.sel):'&nbsp;'}</span>${gloss(e.post)}</span>${e.en?`<small style="display:block;font-size:15px;color:var(--mute);margin-top:6px">${esc(e.en)}</small>`:''}</div>`;
   if(e.t==='listen'&&L.mute)h+=`<div class="say" style="cursor:default;font-size:22px">${esc(e.say||e.speak)}</div>`;
   else if(e.t==='listen')h+=`<div class="audrow"><button class="say" id="sp">Play audio</button><button class="slowbtn" id="sps" aria-label="Play slowly" title="Slow playback">🐢</button></div>`;
@@ -2658,7 +2673,8 @@ let TAB='learn';
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const TIC={"learn": `<path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/>`, "cards": `<rect x="4" y="7" width="13" height="13" rx="2.5"/><path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V16"/>`, "play": `<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor"/><circle cx="17.5" cy="14" r="1" fill="currentColor"/>`, "chat": `<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/>`, "type": `<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/><path d="M13 20h7"/>`, "profile": `<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/>`};
 const tabs=a=>{const n=cardDue()+RN();return `<div style='height:96px'></div><nav class='tabs'><button class='tab ${a==='learn'?'on':''}' data-tab='learn' aria-label='Learn'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.learn}</svg></span>Learn</button><button class='tab ${a==='cards'?'on':''}' data-tab='cards' aria-label='Cards'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.cards}</svg>${n?`<span class='tc'>${n>99?'99+':n}</span>`:''}</span>Cards</button><button class='tab ${a==='play'?'on':''}' data-tab='play' aria-label='Play'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.play}</svg></span>Play</button><button class='tab ${a==='type'?'on':''}' data-tab='type' aria-label='Copy and type'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.type}</svg></span>Type</button><button class='tab ${a==='profile'?'on':''}' data-tab='profile' aria-label='Profile'><span class='tb'><svg viewBox='0 0 24 24' aria-hidden='true'>${TIC.profile}</svg></span>Profile</button></nav>`};
-const bindTabs=()=>$.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>(scrollTo(0,0),b.dataset.tab==='chat'?chat():b.dataset.tab==='type'?(CP?cpDraw():copyType()):b.dataset.tab==='play'?blitzTab():b.dataset.tab==='cards'?cardsTab():b.dataset.tab==='profile'?profile():home()));
+const bindTabs=()=>{try{focusChip()}catch(e){}return bindTabs0()};
+const bindTabs0=()=>$.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>(scrollTo(0,0),b.dataset.tab==='chat'?chat():b.dataset.tab==='type'?(CP?cpDraw():copyType()):b.dataset.tab==='play'?blitzTab():b.dataset.tab==='cards'?cardsTab():b.dataset.tab==='profile'?profile():home()));
 const PH={it:{record:'Nuovo record!',review:'Ripassa',perfect:'Perfetto!',gap:'Il buco',pairs:'Coppie',bravo:'Bravo!'},
 fr:{record:'Nouveau record !',review:'À revoir',perfect:'Parfait !',gap:'Le trou',pairs:'Paires',bravo:'Bravo !'},
 es:{record:'¡Nuevo récord!',review:'Repasa',perfect:'¡Perfecto!',gap:'El hueco',pairs:'Parejas',bravo:'¡Muy bien!'},
@@ -2903,6 +2919,7 @@ XG0.fr=(XG0.fr?XG0.fr+'|':'')+`l'addition:the bill|s'il:if it|plaît:pleases|ai:
 XG0.it=(XG0.it?XG0.it+'|':'')+`ritorno:return|all'aeroporto:at / to the airport|l'italiano:Italian|polenta:polenta|salsiccia:sausage|molti:many|ristoranti:restaurants|quella:that|tanti:many|quell'estate:that summer|l'ho:I have (it)|un'altra:another|stata:been|bella:beautiful / nice|scusa:sorry|troppe:too many|farvi:to make you (all)|schifo:disgust|nuove:new|dorme:sleeps|arrivo:I'm coming / arrival|l'allenamento:training|giro:tour / ride|devi:you must|questi:these|ragazzi:guys|nuova:new|cose:things|quelle:those|ragazze:girls|state:been / you are|resta:stay / stays|fosse:were|moda:fashion|palestra:gym|tanto:a lot|buona:good|nostre:our|giusta:right|bassi:low / short`;
 XG0.fr+=`|pip:Pip|attend:is waiting for|son:his|ami:friend|au café:at the café|café:café|une heure:an hour|heure:hour|plus tard:later|plus:more|tard:late|posé un lapin:stood (someone) up|me voilà:here I am|voilà:there is / here is|me:me|t'es:you are|en retard:late|retard:delay|léon:Léon (a name)|suis:am|trompé de rue:got the wrong street|trompé:got wrong|rue:street|et:and|perdu:lost|mes:my|bouder:to sulk|t'invite:treat you (it's on me)|d'accord:OK|crève la dalle:am starving|crève:am dying|dalle:slab (slang: hunger)|tout:everything|mangé:eaten|coûte:costs|merci:thank you|bon:right / good|barre:go away|quoi:what`;
 XG0.tr=`merhaba:hello|selam:hi|günaydın:good morning|nasılsın:how are you|tanıştığıma:to have met you|memnun oldum:I'm pleased|memnun:pleased|oldum:I became|benim:my|adım:my name|ve:and|londra'da:in London|londrada:in London|yaşıyorum:I live|anlamadım:I didn't understand|daha:more|yavaş:slowly|konuşabilir misin:can you speak|konuşabilir:can speak|misin:are you? (question)|ingilizce:English|biliyor musun:do you know|biliyor:knows|musun:do you? (question)|yarın:tomorrow|görüşürüz:see you|hoşça kal:bye|hoşça:pleasantly|kal:stay|bir:a / one|çay:tea|alabilir miyim:can I have|alabilir:can take|miyim:can I? (question)|yemek:food / to eat|çok:very / a lot|lezzetli:tasty|et:meat|yemiyorum:I don't eat|balığı:fish (object)|tercih ederim:I prefer|tercih:preference|ederim:I do|hesap:the bill|lütfen:please|dün:yesterday|akşam:evening|dün akşam:last night|pilav:rice|balık:fish|yedik:we ate|sahilde:on the beach|bira:beer|içelim mi:shall we drink|içelim:let's drink|mi:? (question)|istasyon:station|nerede:where|bilet:ticket|ne kadar:how much|ne:what|kadar:as much as|sola:to the left|dön:turn|düz:straight|git:go|otel:hotel|buraya:to here|yakın:near|mı:? (question)|otobüs:bus|plaja:to the beach|gidiyor mu:does it go|gidiyor:goes|mu:? (question)|bu:this|sokak:street|güzel:beautiful / nice|annem:my mum|istanbul'da:in Istanbul|istanbulda:in Istanbul|yaşıyor:lives|iki:two|kardeşim var:I have brothers and sisters|kardeşim:my brother / sister|var:there is / have|babam:my dad|her:every|sabah:morning|kahve:coffee|içer:drinks|en iyi:best|en:most|iyi:good|arkadaşım:my friend|türk:Turkish (person)|ailem:my family|kalabalık:big / crowded|büyükannem:my grandmother|yapar:makes|yemek yapar:cooks|saat:o'clock / hour|kaç:how many|saat kaç:what time is it|üçte:at three|buluşalım:let's meet|bugün:today|yorgunum:I'm tired|işe:to work|gitmiyorum:I'm not going|haftalığına:for a week|türkiye'ye:to Turkey|türkiyeye:to Turkey|gidiyorum:I'm going|on:ten|kilometre:kilometres|koştum:I ran|seni:you|gördüğüme:to have seen|mutlu:happy|biraz:a bit|endişeliyim:I'm worried|türkçe:Turkish (language)|zor:difficult|ama:but|açım:I'm hungry|yiyelim:let's eat|her zaman:always|zaman:time|luke:Luke|geç:late|kalıyor:stays / is|geç kalıyor:is late|bunu:this (object)|asla:never|unutmayacağım:I won't forget`;
+XG0.de+=`|bin:am|bist:are|will:want / wants|ist:is|kommt:comes / come|spät:late|kann:can|kennst:know (a person)|kannst:can (you)|kenne:know (a person)|helfe:help|kennt:knows|freut:is pleased (sich freuen)|hause:home (zu Hause = at home, nach Hause = home)|willst:want (you)|kommst:come / are coming|dir:to you / you|weiß:know / white|auto:car|moment:moment|bleibe:stay|glaube:believe / think|älter:older|gehe:go|schneller:faster|machst:do / are doing|habe:have|komme:come|war:was|sind:are|arbeite:work|eine:a / an (feminine)|arbeitet:works|sehe:see|buch:book|dem:the (dative)|dich:you|denke:think|berlin:Berlin|drei:three|hast:have (you)|bleibt:stays|keine:no / not any|steht:stands / is standing|mache:do / make|wohnung:flat|musst:must (you)|muss:must|darf:may|deutsch:German|wasser:water|im:in the|bett:bed|den:the (masculine object)|kinder:children|alles:everything|vergeht:passes (time)|erste:first|mal:time (occasion)|anna:Anna (a name)|spielt:plays / is playing|braucht:needs|nett:nice|zimmer:room|sprichst:speak (you)|lese:read|fleisch:meat|fisch:fish|rechnung:bill|heißt:is called|heiße:am called|wohnt:lives|geht:goes|tisch:table|london:London`;
 XG0.es=`quiero:I want|recorrer:to travel around|todo:all / the whole|el:the|la:the|los:the|las:the|país:country|en:in / on / by|tren:train|vamos:we're going / let's go|vamos a:we're going to|a:to / at|hacer:to do / to make|un:a|una:a|reto:challenge|esta:this|semana:week|voy:I go / I'm going|al:to the|trabajo:work|patinete:scooter|fue:was|ataque:attack|agua:water|era:was|solo:only|conducir:to drive / driving|tan:so / such|rápido:fast|es:is|temeridad:recklessness|más:more / most|pija:posh|de:of / from|clase:class|guardias:guards|llevan:wear / carry|no:no / not|que:that / which|qué:what / how|nadie:nobody|sepa:knows / know (subjunctive)|mi:my|secreto:secret|perdimos:we missed / we lost|ni:nor / not even|modo:way|tío:uncle|nunca:never|paga:pays|nada:nothing|mesa:table|su:his / her|respuesta:answer|tengo:I have|juego:game|mola:is cool|mucho:a lot|zapatos:shoes|hay que:you have to|hay:there is / there are|normas:rules|profesor:teacher|escribe:writes|cocina:cooks|muy:very|bien:well|enciende:turn on / start|furgoneta:van|nos vamos:we're leaving|nos:us / ourselves|chico:boy / guy|te:you / yourself|animas:feel like / are up for|venir:to come|con:with|nosotros:us / we|demasiado:too much|sopa:soup|le:to him / her / it|falta:is missing|sal:salt|basura:rubbish|me:me / myself|compré:I bought|ha:has|costado:cost|dormir:to sleep|muchos:many|jóvenes:young people|viven:live|probarlo:to try it|ser:to be|para:for|ti:you|perro:dog|se:himself / herself / itself|asusta:scares|ruido:noise|jefa:boss (female)|lo:it|hago:I do|porque:because|da:gives|gana:desire / wish|me da la gana:I feel like it|abre:open|mermelada:jam|vergüenza:embarrassment / shame|cantar:to sing|público:public|jodas:mess about (vulgar)|verdad:true / truth|cómo:how|estás:are you|hoy:today|mucho gusto:nice to meet you|gusto:pleasure|conocerte:to meet you|entiendo:I understand|puedes:can you|hablar:to speak|despacio:slowly|llamo:I call (me llamo = my name is)|marco:Marco (a name)|y:and|vivo:I live|londres:London|quisiera:I would like|dos:two|como:I eat / like, as|prefiero:I prefer|puede:can you (formal)|traer:to bring|cuenta:bill|por favor:please|por:for / by|favor:favour|ayer:yesterday|comimos:we ate|restaurante:restaurant|bueno:good`;
 XG0.pt=`fiquei:I was / I ended up|fiquei preso:I was stuck|no trânsito:in traffic|trânsito:traffic|por uma hora:for an hour|por:for / by|que saudade de você:I've missed you so much|que:what / how|que cachorro fofinho:what a cute dog|cachorro:dog|hoje é:today it's|a sua vez:your turn|sua:your|vez:turn / time|lavar a louça:to do the washing-up|lavar:to wash|quando:when|eu era:I was|era:was|eu morava:I used to live|no rio:in Rio|fica aqui:stay here|aqui:here|está quentinho:it's nice and warm|perto da lareira:by the fire|lareira:fireplace|deus te abençoe:God bless you|deus:God|meu filho:my son|filho:son|ele quer:he wants|quer:wants|antes do verão:before summer|antes:before|do:of the|verão:summer|as crianças:the children|subiram:climbed|subiram na árvore:climbed the tree|praia:beach|irmã:sister|mãe:mother|pai:father|irmão:brother|filho:son|filha:daughter|marido:husband|esposa:wife|avô:grandfather|avó:grandmother|criança:child|estação:station|ônibus:bus|passagem:ticket|rua:street|hora:hour / time|conta:bill|tudo bem:all good / how are you|tudo:everything|bem:well|com você:with you|com:with|você:you|muito prazer:very nice to meet you|muito:very / a lot|prazer:pleasure|em te conhecer:to meet you|em:in / to|te:you|conhecer:to meet / to know|meu nome é:my name is|meu:my|nome:name|é:is|luke:Luke (a name)|e:and|eu:I|moro:I live|em londres:in London|londres:London|não entendi:I didn't understand|entendi:I understood|pode:can you|falar:to speak|mais devagar:more slowly|mais:more|devagar:slowly|fala:speak (you)|inglês:English|até amanhã:see you tomorrow|até:until|amanhã:tomorrow|eu queria:I'd like|queria:would like|um:a / one|com leite:with milk|a comida:the food|comida:food|está:is|gostosa:tasty (feminine)|como:I eat / how|prefiro:I prefer|ontem:yesterday|a gente:we (casual)|gente:people|comeu:ate|vamos:shall we / let's|tomar:to have (a drink)|uma:a / one|na praia:on the beach|na:in the / on the|fica:is (located)|quanto custa:how much does it cost|quanto:how much|custa:costs|vire:turn|siga:go / follow|perto da:near the|da:of the|está atrasado:is late|atrasado:late|vai:goes / is going|para o rio:to Rio|para:to / for|o rio:Rio|minha:my (feminine)|trabalha:works|num hospital:in a hospital|num:in a|hospital:hospital|tenho:I have|eu tenho:I have|irmãos:brothers / siblings|família:family|muito grande:very big|cozinha:cooks / kitchen|muito bem:really well|meus avós:my grandparents|meus:my (plural)|avós:grandparents|moram:live (they)|no interior:in the countryside|no:in the|interior:countryside / inland|as crianças:the children|crianças:children|estão brincando:are playing|brincando:playing|lá fora:outside|que horas são:what time is it|que:what / that|horas:hours / o'clock|são:are|são três horas:it's three o'clock|preciso de:I need|preciso:I need|de:of|minutos:minutes|fico:I stay|em casa:at home|casa:house / home|isso:this / that|reais:reais (Brazilian money)|a loja:the shop|loja:shop|abre:opens|às nove:at nine|às:at|estou:I am|estou cansado:I'm tired|porque:because|trabalhei:I worked|o dia todo:all day|dia:day|todo:all / whole|o português:Portuguese|português:Portuguese|mas:but|a nossa casa:our house|nossa:our|pequena:small (feminine)|aconchegante:cosy|ele:he|chega:arrives|vou esquecer:I'm going to forget|vou:I'm going to|esquecer:to forget|o:the|a:the|os:the|favor:favour|esquerda:left|frente:front|hotel:hotel|rio:Rio|estão:are|lá:there|fora:outside|saudade:longing`;
 XG0.hi=`aap:you (formal)|kaise:how|hain:are|aap kaise hain:how are you|main:I|theek:fine / okay|hoon:am|mera:my|naam:name|mark:Mark (a name)|hai:is|london:London|mein:in|rehta:live (said by a man)|rehta hoon:I live|mujhe:to me / me|samajh:understanding|aaya:came|samajh nahin aaya:didn't understand|kya:(makes it a question) / what|angrezi:English|bolte:speak|bolte hain:(you) speak|chahiye:is needed / want|bahut:very|swaadisht:tasty|maans:meat|khaata:eat (said by a man)|kam:less|banaiye:please make|de dijiye:please give|kal:yesterday / tomorrow|humne:we (did)|khaaye:ate|yeh:this|kitne ka:how much (for)|kitne:how many|jaiye:please go|phir:then|mudiye:please turn|yahan:here|se:from|yahan se:from here|der se:late|der:delay|aa rahi hai:is coming|hum:we|dilli:Delhi|jaayenge:will go|meri:my (feminine)|doctor:doctor|mere:my (plural)|mere do bhai hain:I have two brothers|achchha:good|banaati hain:cooks / makes (she, respectful)|banaati:makes|dada ji:Grandad|ji:(polite suffix)|gaanv:village|gaanv mein:in the village|rehte hain:lives (respectful) / live|rehte:live|bachche:children|bahar:outside|khel rahe hain:are playing|khel:play|abhi:now|baje:o'clock|kitne baje hain:what time is it|minute:minutes|ghar:home / house|par:at / on|ghar par:at home|sau:hundred|rupaye:rupees|ka:of|dukaan:shop|khulti hai:opens|lekin:but|woh:he / she / that|aata hai:comes|bhoolunga:I will forget|hindi:Hindi|ek chai:a tea|kitne ka hai:how much is it|de:give|dijiye:please give|aa:come|rahi:-ing (feminine)|rahe:-ing (plural)|khulti:opens|thaka:tired|hua:became|aata:comes|kabhi:ever / sometimes`;
@@ -3601,6 +3618,7 @@ la caisse = the till / checkout (also: box, crate; slang: car, motor) >> Il faut
 aboutir = to succeed / to come to something (aboutir à = to lead to, to end up in) >> Les négociations ont fini par aboutir. >> The negotiations finally came to something.
 ficelé = tied up / put together (bien ficelé = well put together; ficelle = string) >> Le scénario est bien ficelé. >> The plot is well put together.`]]};
 function seedCards(){
+  if(focusOn())return seedCore();
   const L0=SEED[S.lang];if(!L0)return;const D=CD();let ch=0;
   L0.forEach(([day,list],bi)=>{const t0=Date.parse(day.length>10?day+':00Z':day+'T12:00:00Z');list.split('\n').forEach((x,i)=>{const [fb,ei,ee]=x.split(' >> '),p=fb.split(' = '),f=p[0].trim(),b=p.slice(1).join(' = ').trim(),id=fold(f);if(!id)return;if(!D[id]){D[id]={f,b,iv:0,ef:2.5,reps:0,due:t0,t:1,add:t0+i};ch=1}if(ei&&!D[id].ex){D[id].ex=[ei.trim(),(ee||'').trim()];ch=1}})});
   if(ch){GD=null;save()}
@@ -3641,10 +3659,12 @@ function myRandom(){
 }
 /* words already practised: answered in a lesson, studied as a card, or part of a finished My words lesson */
 function practisedSet(){const P=new Set();live().forEach(c=>{if((c.pr||0)>0||(c.reps||0)>0)P.add(fold(c.f))});U.forEach((u,ui)=>{if(!u.my||u.tmp)return;for(let li=0;li<u.w.length/4;li++)if(S.done[lessonKey(ui,li)])u.w.slice(li*4,li*4+4).forEach(w=>P.add(fold(w[0])))});return P}
-function rebuildMy(){seedCards();const l=LANGS[S.lang]||LANGS.it;U=[...l.U,...myUnits()];ALL=U.flatMap(u=>u.w)}
+function rebuildMy(){if(focusOn()){seedCore();U=coreUnits();ALL=U.flatMap(u=>u.w);return}seedCards();const l=LANGS[S.lang]||LANGS.it;U=[...l.U,...myUnits()];ALL=U.flatMap(u=>u.w)}
 /* ---------- Cards: Anki-style spaced repetition ---------- */
 const DAY=864e5;
-const CD=()=>{S.cards=S.cards||{};const d=S.cards[S.lang]=S.cards[S.lang]||{};if(S.lang==='ru')ruMigrate();return d};
+const focusOn=()=>{try{return !!CORE200[S.lang]&&((S.focus||{})[S.lang]??1)===1}catch(e){return false}};
+const ckey=()=>S.lang+(focusOn()?'#200':'');
+const CD=()=>{S.cards=S.cards||{};const k=ckey(),d=S.cards[k]=S.cards[k]||{};if(S.lang==='ru')ruMigrate();return d};
 const live=()=>Object.values(CD()).filter(c=>!c.del);
 const cardDue=()=>{try{const n=Date.now();return live().filter(c=>c.reps&&c.due<=n).length}catch(e){return 0}};
 const cardNew=()=>live().filter(c=>!c.reps).length;
@@ -3690,7 +3710,7 @@ function cardsTab(){
   h+=`<div class='unit' style='margin:0;background:#3a9d5d'><b>${todo?`${todo} to study`:'All done for now'}</b><span>${due} due · ${nw} new · ${all.length} total</span></div>`;
   h+=all.length?`<div style="display:flex;gap:8px"><button class='go' id='cst' style="flex:1" ${todo?'':'disabled'}>${todo?'Study now':nextDue?'Next card '+whenDue(nextDue):'No cards to study'}</button><button class='bz-go alt' id='cshdw' style="flex:0 0 auto;padding:14px 16px;font-size:15px" title="Hands-free audio playlist">🎧 Shadow</button></div>`:'';
   h+=`<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><span style='color:var(--mute)'>Show first:</span>${[['f',LN()],['b','English'],['x','Mixed']].map(([k,t])=>`<button class='tile' data-dir='${k}' style='font-size:14px;padding:6px 12px;${dir===k?'background:var(--sel);border-color:var(--selb)':''}'>${t}</button>`).join('')}</div>`;
-  h+=`<p style='margin:6px 0 0;font-weight:700'>Add words</p><textarea id='cin' class='tin' rows='4' style='margin-top:0;font-size:15.5px;resize:vertical' placeholder='One per line, e.g.\ncasa = house\ngatto - cat\nlibro   (meaning filled in for you)'></textarea><button class='go' id='cad' style='background:var(--selb)'>Add to deck</button>
+  h+=`<p style='margin:6px 0 0;font-weight:700'>Add words</p><textarea id='cin' class='tin' rows='4' style='margin-top:0;font-size:15.5px;resize:vertical' placeholder='One per line, e.g.\nword = meaning\nword - meaning\nword   (meaning filled in for you)'></textarea><button class='go' id='cad' style='background:var(--selb)'>Add to deck</button>
   <div class='io-row'><button id='cimp'>📥 Import CSV / TSV</button><button id='cexp' ${all.length?'':'disabled'}>📤 Export Anki TSV</button><input type='file' id='cimpf' accept='.csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain' hidden></div>
   <div id='cmsg' style='color:var(--mute);font-size:13.5px;min-height:18px'>${esc(CMSG)}</div>`;
   if(all.length)h+=`<button class='opt' data-cv='words' style='display:flex;align-items:center;gap:12px'><span style='font-size:26px'>📚</span><span style='flex:1'><b>See all ${all.length} words</b><br><small style='color:var(--mute)'>Search, check how well you know each one, edit or delete</small></span><span>›</span></button>`;
@@ -3783,7 +3803,7 @@ const blitzTab=(()=>{
     return live().filter(c=>c.f&&c.b).map(c=>{
       const ex=Array.isArray(c.ex)?c.ex:[];let gap='';
       if(ex[0]){try{const m=new RegExp('(^|[^\\p{L}])('+reEsc(c.f)+')(?![\\p{L}])','iu').exec(ex[0]);if(m){const st=m.index+m[1].length;gap=ex[0].slice(0,st)+'___'+ex[0].slice(st+m[2].length)}}catch(e){}}
-      return [c.f,String(c.b).replace(/\s*\(.*?\)/g,'').trim()||c.b,c.b,ex[0]||'',ex[1]||'',gap];
+      return [c.f,short(c.b),c.b,ex[0]||'',ex[1]||'',gap];
     });
   }
   /* audio: recorded clips (Italian) first, Parola's device voice as fallback */
@@ -3928,7 +3948,7 @@ it:{slang:"raga|zola|sbatti|spaccano|fighissima|vabbè|fa schifo|provarci|scocci
 const RLAB={slang:'slang',vulgar:'vulgar',insult:'insult',old:'old-fashioned',formal:'formal'};
 const REG={};for(const l in REG0){REG[l]={};for(const k in REG0[l])REG0[l][k].split('|').forEach(w=>REG[l][fold(w)]=k)}
 function regBadge(f){const k=(REG[S.lang]||{})[fold(String(f))];return k?`<span class="rg rg-${k}">${RLAB[k]}</span>`:''}
-const short=b=>String(b).replace(/\s*\(.*?\)/g,'').trim()||String(b);
+const short=b=>focusOn()?String(b):String(b).replace(/\s*\(.*?\)/g,'').trim()||String(b);
 const canType=f=>S.lang!=='yue'&&S.lang!=='hi'&&!f.includes('...')&&f.length<=30;
 const tf=s=>fold(String(s).replace(/[-–—:;"“”«»()…]/g,' '));
 function recap(e){let p=pair(e)||[e.speak||e.a,''];if(e.t==='cloze'){const c=CD()[fold(e.a)];p=[e.a,c&&c.b?short(c.b):'']}L.miss2=L.miss2||[];if(!L.miss2.some(m=>m[0]===p[0]))L.miss2.push(p)}
@@ -4028,7 +4048,7 @@ const dayN=d=>Math.round(new Date(d+'T12:00:00Z').getTime()/864e5);
 /* stats + achievements */
 function stat(k,v,mode){S.stat=S.stat||{};if(mode==='max')S.stat[k]=Math.max(S.stat[k]||0,v);else S.stat[k]=(S.stat[k]||0)+(v==null?1:v)}
 const stv=k=>(S.stat||{})[k]||0;
-function allCards(){const C=S.cards||{};let n=0,k=0;for(const l in C)for(const f in C[l]){const c=C[l][f];if(c&&!c.del){n++;if((c.iv||0)>=21)k++}}return[n,k]}
+function allCards(){const C=S.cards||{};let n=0,k=0;for(const l in C)for(const f in C[l]){const c=C[l][f];if(c&&!c.del&&(!c.core||c.reps)){n++;if((c.iv||0)>=21)k++}}return[n,k]}
 const ACH=[
 ['first','🎓','First steps','Finish your first lesson',()=>stv('lessons')>=1],
 ['les25','📘','Bookworm','Finish 25 lessons',()=>stv('lessons')>=25],
@@ -4096,7 +4116,7 @@ function burst(el,n){try{if(matchMedia('(prefers-reduced-motion: reduce)').match
 function flyXP(el,txt){try{const r=el.getBoundingClientRect(),fx=document.createElement('div');fx.className='fx';const t=document.createElement('span');t.className='flyxp';t.textContent=txt;t.style.left=(r.left+r.width/2)+'px';t.style.top=(r.top-6)+'px';fx.appendChild(t);document.body.appendChild(fx);setTimeout(()=>fx.remove(),1200)}catch(e){}}
 
 /* mastered words */
-function newMastered(){const l=S.lang;S.mast=S.mast||{};const C=(S.cards||{})[l]||{},known=Object.values(C).filter(c=>c&&!c.del&&c.f&&mastery(c)==='known').map(c=>c.f);
+function newMastered(){const l=ckey();S.mast=S.mast||{};const C=(S.cards||{})[l]||{},known=Object.values(C).filter(c=>c&&!c.del&&c.f&&mastery(c)==='known').map(c=>c.f);
   if(!S.mast[l]){S.mast[l]={};known.forEach(f=>S.mast[l][f]=1);return[]}const nw=known.filter(f=>!S.mast[l][f]);nw.forEach(f=>S.mast[l][f]=1);return nw}
 
 /* per-answer scoring, called from check() */
@@ -4342,7 +4362,7 @@ let LY=0;addEventListener('scroll',()=>{LY=scrollY},{passive:true});
 {let lastScr='';const mo=new MutationObserver(()=>{const id=L?'L'+L.ui+'-'+L.li+'-'+L.i:TAB+(typeof CS!=='undefined'&&CS?'cs':'')+(typeof RDV!=='undefined'?RDV:'');if(id===lastScr){if(Math.abs(scrollY-LY)>2){const y=LY;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))}return}lastScr=id;if(L){scrollTo(0,0);LY=0}try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;$.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}});mo.observe($,{childList:true})}
 
 /* ---- map: every unit is a stop on a journey ---- */
-const CITIES={it:'Milano🏙️|Venezia🚤|Verona💕|Bologna🍝|Firenze⛪|Pisa🗼|Siena🐎|Roma🏛️|Napoli🍕|Amalfi🍋|Bari⛵|Palermo🌋',fr:'Paris🗼|Lille🧇|Strasbourg🥨|Annecy🏔️|Lyon🦁|Avignon🌉|Marseille⛵|Nice🌴|Bordeaux🍷|Mont-Saint-Michel🏰|Nantes🐘|Rouen⛪',es:'Madrid🏛️|Toledo⚔️|Barcelona🎨|Valencia🥘|Granada🕌|Sevilla💃|Málaga🏖️|Salamanca📚|Bilbao🎭|San Sebastián🍤|Santiago⛪|Ibiza🌅',tr:'İstanbul🕌|Kapadokya🎈|İzmir⛵|Antalya🏖️|Efes🏛️|Ankara🏙️|Pamukkale♨️|Trabzon🍵',pt:'Rio de Janeiro🏖️|São Paulo🏙️|Paraty⛵|Ouro Preto⛪|Brasília🏛️|Salvador🥁|Recife🎭|Fortaleza🌴|Manaus🌳|Foz do Iguaçu💦|Florianópolis🏄|Lisboa🚋',de:'Berlin🐻|Hamburg⚓|Köln⛪|Heidelberg🏰|München🍺|Neuschwanstein🏰|Dresden🎻|Leipzig📚|Frankfurt🏦|Bremen🐓',ru:'Москва🏰|Санкт-Петербург⛲|Казань🕌|Сочи🏖️|Байкал🏞️|Владивосток⚓',lt:'Vilnius🏰|Trakai🛶|Kaunas⛪|Šiauliai✝️|Klaipėda⚓|Nida🏖️|Palanga🌅',zh:'Běijīng🏯|Shànghǎi🌆|Xī\'ān🗿|Chéngdū🐼|Guìlín⛰️|Hángzhōu🍵',yue:'Central🏙️|Tsim Sha Tsui🌃|Mong Kok🛍️|Lantau🗿|Stanley⛵|Sai Kung🏝️',hi:'Dilli🕌|Agra🕍|Jaipur🏰|Varanasi🪔|Mumbai🌆|Goa🏖️|Rishikesh🧘|Kolkata🚋'};
+const CITIES={it:'Milano🏙️|Venezia🚤|Verona💕|Bologna🍝|Firenze⛪|Pisa🗼|Siena🐎|Roma🏛️|Napoli🍕|Amalfi🍋|Bari⛵|Palermo🌋',fr:'Paris🗼|Lille🧇|Strasbourg🥨|Annecy🏔️|Lyon🦁|Avignon🌉|Marseille⛵|Nice🌴|Bordeaux🍷|Mont-Saint-Michel🏰|Nantes🐘|Rouen⛪',es:'Madrid🏛️|Toledo⚔️|Barcelona🎨|Valencia🥘|Granada🕌|Sevilla💃|Málaga🏖️|Salamanca📚|Bilbao🎭|San Sebastián🍤|Santiago⛪|Ibiza🌅',tr:'İstanbul🕌|Kapadokya🎈|İzmir⛵|Antalya🏖️|Efes🏛️|Ankara🏙️|Pamukkale♨️|Trabzon🍵',pt:'Rio de Janeiro🏖️|São Paulo🏙️|Paraty⛵|Ouro Preto⛪|Brasília🏛️|Salvador🥁|Recife🎭|Fortaleza🌴|Manaus🌳|Foz do Iguaçu💦|Florianópolis🏄|Lisboa🚋',de:'Berlin🐻|Hamburg⚓|Köln⛪|Heidelberg🏰|München🍺|Neuschwanstein🏰|Dresden🎻|Leipzig📚|Frankfurt🏦|Bremen🐓|Nürnberg🏰|Stuttgart🚗|Wien🎡|Salzburg🎼|Zürich⛰️|Düsseldorf🛍️|Rostock🌊',ru:'Москва🏰|Санкт-Петербург⛲|Казань🕌|Сочи🏖️|Байкал🏞️|Владивосток⚓',lt:'Vilnius🏰|Trakai🛶|Kaunas⛪|Šiauliai✝️|Klaipėda⚓|Nida🏖️|Palanga🌅',zh:'Běijīng🏯|Shànghǎi🌆|Xī\'ān🗿|Chéngdū🐼|Guìlín⛰️|Hángzhōu🍵',yue:'Central🏙️|Tsim Sha Tsui🌃|Mong Kok🛍️|Lantau🗿|Stanley⛵|Sai Kung🏝️',hi:'Dilli🕌|Agra🕍|Jaipur🏰|Varanasi🪔|Mumbai🌆|Goa🏖️|Rishikesh🧘|Kolkata🚋'};
 function cityFor(ui){const u=U[ui];if(u&&u.my)return['Your words','🗂️'];const list=(CITIES[S.lang]||CITIES.it).split('|');const nonMy=U.slice(0,ui+1).filter(x=>!x.my).length-1;const c=list[nonMy%list.length];const m=c.match(/^(.*?)(\p{Extended_Pictographic}.*)$/u);return m?[m[1],m[2]]:[c,'📍']}
 
 /* ---- league against yourself ---- */
@@ -4628,7 +4648,7 @@ function home(){
   W.alerts=riskHTML();
   {const pr=[];
   if(myc.length>=4){const weak=myc.filter(c=>wt(c)>2).length,P=practisedSet(),np=myc.filter(c=>needsFresh(c,P)).length;
-    pr.push(['my','🔀','My words',np?`${np} new · ${myc.length}`:weak?`${weak} weak · ${myc.length}`:`${myc.length} words`]);
+    pr.push(['my','🔀',focusOn()?'Top 200 mix':'My words',np?`${np} new · ${myc.length}`:weak?`${weak} weak · ${myc.length}`:`${myc.length} words`]);
     pr.push(['weak','🎯','Weakest 10','Targeted drill']);}
   if(live().filter(c=>c.b&&c.ex&&c.ex[0]).length>=4){const cw=live().filter(ctxWeak).length;pr.push(['ctx','🧩','In context',cw?`${cw} weak in sentences`:'Words in sentences'])}
   if(dictOK())pr.push(['dict','🎧','Dictation','Listen & type']);
@@ -4640,7 +4660,7 @@ function home(){
   {const SS=STORIES[S.lang]||[];const rd=SS.filter((s,i)=>(S.stories||{})[S.lang+i]).length;
   W.stories=`<div class="sech">Stories <small>${SS.length?`${rd} of ${SS.length} read`:''}</small></div><div class="strip" aria-label="Stories">${SS.map((s,i)=>`<button class="scard" data-st="${i}"><span class="ic">${s.mine?'🗂️':'📖'}</span><span style="flex:1;min-width:0"><b>${esc(s.t)}</b>${s.mine?'<span class="tag">your words</span>':''}<br><small>${(S.stories||{})[S.lang+i]?'Read ✓':'Story · +15 XP'}</small></span></button>`).join('')}<button class="scard" data-pr="read"><span class="ic">📰</span><span style="flex:1;min-width:0"><b>Read your own text</b><br><small>Paste anything · save new words</small></span></button></div>`}
   {const dnAll=U.reduce((a,u,ui)=>a+[...Array(Math.ceil(u.w.length/4)).keys()].filter(li=>S.done[lessonKey(ui,li)]).length,0),totL=U.reduce((a,u)=>a+Math.ceil(u.w.length/4),0);
-  let p=`<div class="sech">Your journey <small>${dnAll} of ${totL} lessons</small></div>`;
+  let p=`<div class="sech">${focusOn()?'Top 200 lessons':'Your journey'} <small>${dnAll} of ${totL} lessons</small></div>`;
   U.forEach((u,ui)=>{
     if(u.tmp)return;
     const nl=Math.ceil(u.w.length/4),dn=[...Array(nl).keys()].filter(li=>S.done[lessonKey(ui,li)]).length,all=dn===nl,ok0=u.key||ui,lk=!all&&!unlocked(ui,0),mc=(u.my&&!all&&!(curMy&&curMy.split('-')[0]==ui))||(!all&&myc.length>=40&&!u.my&&!(cur&&cur.split('-')[0]==ui)),open=(!all&&!lk&&!mc)||UOPEN[ok0],cy=cityFor(ui);
@@ -4803,7 +4823,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='27 Dec 2026 · v6.5';
+const BUILD='28 Dec 2026 · v6.7';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -5005,7 +5025,7 @@ const isDueC=c=>(c.reps||0)>0&&(c.due||0)<=Date.now();
 function todayPick(){const all=live().filter(c=>c.b);if(all.length<6)return null;
   const due=all.filter(isDueC).sort((a,b)=>wt(b)-wt(a)||(a.due||0)-(b.due||0)),used=new Set(),take=(arr,n)=>{const o=arr.filter(c=>!used.has(c)).slice(0,n);o.forEach(c=>used.add(c));return o};
   const D=take(due,7),W=take(all.filter(c=>c.reps&&!isDueC(c)&&(c.miss||(c.boostAt&&!c.pr))).sort((a,b)=>wt(b)-wt(a)),2),
-    N=take([...sh(all.filter(c=>!c.reps&&c.boostAt)),...sh(all.filter(c=>!c.reps&&!c.boostAt))],Math.max(3,10-D.length-W.length));
+    N=take([...sh(all.filter(c=>!c.reps&&c.boostAt)),...(focusOn()?all.filter(c=>!c.reps&&!c.boostAt).sort((a,b)=>a.add-b.add):sh(all.filter(c=>!c.reps&&!c.boostAt)))],Math.max(3,10-D.length-W.length));
   return{D,W,N,due:due.length}}
 function todayPlan(){try{const p=todayPick();if(!p||p.D.length+p.W.length+p.N.length<4)return null;const b=[];if(p.D.length)b.push(`${p.D.length} to review`);if(p.W.length)b.push(`${p.W.length} tricky`);if(p.N.length)b.push(`${p.N.length} new`);b.push('3 sentences');return{sub:b.join(' · ')}}catch(e){return null}}
 function sentQ(ex){const words=ex[0].split(' ');if(words.length<3||words.length>10||!ex[1])return null;const have=new Set(words.map(fold));
@@ -5145,6 +5165,250 @@ function clipQuiz(c){const pl=x=>x.replace(/’/g,"'");rebuildMy();const pool=[.
 function clipsHTML(){const C=clipList();if(!C.length)return '';const seen=S.clips||{};
   return `<div class="sech" id="clsec">Videos <small>${C.filter(c=>seen[S.lang+'-'+c.id]).length} of ${C.length} watched</small></div>${C.map((c,n)=>`<button class="clcard" data-clip="${n}"><span class="clth"><svg viewBox="0 0 360 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${CLBG[c.l[4].s]}</svg><span class="cltp">${mascot('happy',74)}</span><span class="clto">${c.oth==='cat'?CLCAT:CLRAB}</span><span class="clpb">▶</span></span><span class="clmeta"><b>${esc(c.t)}</b><small>${esc(c.en)} · ${c.lv} · about 1 min${seen[S.lang+'-'+c.id]?' · Watched ✓':' · +15 XP'}</small></span></button>`).join('')}`}
 {const _h=home;home=function(){if(VID){clipStop();VID=null}_h();try{const h=clipsHTML();if(!h)return;const g=document.querySelector('.pgrid')||document.querySelector('.hero');g.insertAdjacentHTML('afterend',h);$.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>{saveHomePos(b);clipOpen(+b.dataset.clip)})}catch(e){}}}
+/* ---- Top 200: the most useful words as their own track, with a focus switch.
+   In focus, lessons, sessions, cards, games and typing all use the Top 200 deck ('de#200'); out of focus they use everything else. ---- */
+const CORE200={de:`# First words
+ich = I >> Ich bin hier. >> I'm here.
+du = you (one person, informal) >> Wo bist du? >> Where are you?
+sein = to be / also: his >> Ich will hier sein. >> I want to be here.
+und = and >> Ich bin hier und du bist da. >> I'm here and you're there.
+nicht = not >> Das ist nicht gut. >> That's not good.
+ja = yes >> Ja, das ist gut. >> Yes, that's good.
+nein = no >> Nein, ich will nicht. >> No, I don't want to.
+das = the (neuter) / that >> Das ist neu. >> That's new.
+der = the (masculine) >> Der Mann ist groß. >> The man is tall.
+die = the (feminine and plural) >> Die Frau ist hier. >> The woman is here.
+ein = a / an / one >> Das ist ein Problem. >> That's a problem.
+gut = good / well >> Mir geht es gut. >> I'm doing well.
+# People
+er = he >> Er kommt heute. >> He's coming today.
+sie = she / they (Sie with a capital S = you, formal) >> Sie kommt heute nicht. >> She isn't coming today.
+es = it >> Es ist spät. >> It's late.
+wir = we >> Wir gehen jetzt. >> We're going now.
+ihr = you all / her / their >> Kommt ihr heute? >> Are you all coming today?
+man = you / one (people in general) >> Hier kann man gut essen. >> You can eat well here.
+mich = me >> Kennst du mich? >> Do you know me?
+mir = to me / me >> Kannst du mir helfen? >> Can you help me?
+ihn = him >> Ich kenne ihn nicht. >> I don't know him.
+ihm = to him / him >> Ich helfe ihm. >> I'm helping him.
+uns = us / to us >> Er kennt uns. >> He knows us.
+sich = himself / herself / themselves >> Sie freut sich. >> She's pleased.
+# The big verbs
+haben = to have >> Wir haben Zeit. >> We have time.
+werden = to become / will >> Es kann spät werden. >> It could get late.
+können = can / to be able to >> Wir können gehen. >> We can go.
+müssen = must / to have to >> Wir müssen jetzt gehen. >> We have to go now.
+wollen = to want >> Wir wollen nach Hause. >> We want to go home.
+sollen = should / to be supposed to >> Was sollen wir machen? >> What should we do?
+dürfen = may / to be allowed to >> Dürfen wir hier sein? >> Are we allowed to be here?
+mögen = to like >> Wir mögen das Haus. >> We like the house.
+machen = to do / to make >> Was willst du machen? >> What do you want to do?
+gehen = to go / to walk >> Ich will nach Hause gehen. >> I want to go home.
+kommen = to come >> Kannst du heute kommen? >> Can you come today?
+sagen = to say >> Was willst du sagen? >> What do you want to say?
+# Questions
+was = what >> Was ist das? >> What is that?
+wer = who >> Wer ist da? >> Who's there?
+wo = where >> Wo ist das Haus? >> Where is the house?
+wann = when (in questions) >> Wann kommst du? >> When are you coming?
+wie = how / like >> Wie geht es dir? >> How are you?
+warum = why >> Warum bist du hier? >> Why are you here?
+welche = which >> Welche Stadt ist das? >> Which city is that?
+wie viel = how much >> Wie viel ist das? >> How much is that?
+ob = whether >> Ich weiß nicht, ob er kommt. >> I don't know whether he's coming.
+was für = what kind of >> Was für ein Auto ist das? >> What kind of car is that?
+bitte = please / you're welcome >> Einen Moment, bitte. >> One moment, please.
+danke = thank you >> Danke, mir geht es gut. >> Thank you, I'm well.
+# Linking words
+aber = but >> Ich will, aber ich kann nicht. >> I want to, but I can't.
+oder = or >> Kommst du heute oder morgen? >> Are you coming today or tomorrow?
+weil = because (the verb goes to the end) >> Ich bleibe hier, weil es spät ist. >> I'm staying here because it's late.
+wenn = if / whenever >> Wenn du willst, gehen wir. >> If you want, we'll go.
+dass = that (I think that ...) >> Ich glaube, dass er kommt. >> I think that he's coming.
+als = than / when (in the past) / as >> Er ist älter als ich. >> He's older than me.
+denn = for / since (giving a reason) >> Ich gehe, denn es ist spät. >> I'm going, for it's late.
+also = so / therefore (it doesn't mean "also") >> Also, was machen wir? >> So, what are we doing?
+sondern = but rather (not X but Y) >> Nicht heute, sondern morgen. >> Not today but tomorrow.
+damit = so that / with it >> Ich helfe dir, damit es schneller geht. >> I'm helping you so that it goes faster.
+doch = yes it is! (disagreeing) / after all >> Doch, das ist richtig! >> Yes it is, that's right!
+dann = then >> Was machen wir dann? >> What do we do then?
+# When?
+jetzt = now >> Was machst du jetzt? >> What are you doing now?
+heute = today >> Heute habe ich Zeit. >> I have time today.
+morgen = tomorrow >> Ich komme morgen. >> I'm coming tomorrow.
+gestern = yesterday >> Gestern war ich zu Hause. >> I was at home yesterday.
+immer = always >> Er kommt immer zu spät. >> He always comes too late.
+nie = never >> Ich habe nie Zeit. >> I never have time.
+oft = often >> Wir sind oft hier. >> We're often here.
+schon = already >> Bist du schon da? >> Are you there already?
+noch = still / yet >> Bist du noch da? >> Are you still there?
+wieder = again >> Er ist wieder hier. >> He's here again.
+gleich = in a moment / the same >> Ich komme gleich. >> I'll be there in a moment.
+gerade = right now / just / straight >> Ich arbeite gerade. >> I'm working right now.
+# Little words
+auch = also / too >> Ich komme auch. >> I'm coming too.
+nur = only >> Ich habe nur eine Frage. >> I only have one question.
+sehr = very >> Das ist sehr gut. >> That's very good.
+ganz = completely / quite / whole >> Das ist ganz neu. >> That's completely new.
+mehr = more >> Ich will mehr. >> I want more.
+viel = much / a lot >> Er arbeitet viel. >> He works a lot.
+so = so / like this >> Das ist nicht so gut. >> That's not so good.
+hier = here >> Wir bleiben hier. >> We're staying here.
+da = there / here >> Er ist nicht da. >> He's not there.
+kein = no / not a >> Das ist kein Problem. >> That's no problem.
+etwas = something / a bit >> Ich will dir etwas sagen. >> I want to tell you something.
+nichts = nothing >> Ich sehe nichts. >> I see nothing.
+# Where and with whom
+in = in / into >> Ich bin in der Stadt. >> I'm in the city.
+zu = to / too >> Ich gehe zu ihm. >> I'm going to his place.
+mit = with >> Kommst du mit mir? >> Are you coming with me?
+von = from / of >> Er ist ein Freund von mir. >> He's a friend of mine.
+auf = on / at >> Das Buch ist auf dem Tisch. >> The book is on the table.
+für = for >> Das ist für dich. >> That's for you.
+an = at / on / to (right up against) >> Ich denke an dich. >> I'm thinking of you.
+bei = at someone's place / near >> Er wohnt bei mir. >> He lives at my place.
+nach = to (a city or country) / after >> Wir fahren nach Berlin. >> We're going to Berlin.
+aus = out of / from (your home town) >> Ich komme aus London. >> I come from London.
+um = at (a time) / around >> Ich komme um drei. >> I'm coming at three.
+vor = in front of / before / ago >> Ich bin vor dem Haus. >> I'm in front of the house.
+# More connectors
+über = about / over / above >> Wir sprechen über dich. >> We're talking about you.
+unter = under / among >> Das Geld ist unter dem Tisch. >> The money is under the table.
+ohne = without >> Ich gehe nicht ohne dich. >> I'm not going without you.
+gegen = against >> Was hast du gegen mich? >> What do you have against me?
+durch = through >> Wir gehen durch die Stadt. >> We're walking through the city.
+bis = until / up to >> Ich bleibe bis morgen. >> I'm staying until tomorrow.
+seit = since / for (time so far) >> Ich bin seit gestern hier. >> I've been here since yesterday.
+zwischen = between >> Das bleibt zwischen uns. >> That stays between us.
+während = during / while >> Während der Arbeit habe ich keine Zeit. >> During work I have no time.
+wegen = because of >> Ich bin wegen dir hier. >> I'm here because of you.
+neben = next to >> Er steht neben mir. >> He's standing next to me.
+zum = to the (zu + dem) >> Ich gehe zum Auto. >> I'm going to the car.
+# Whose and which
+mein = my >> Das ist mein Haus. >> That's my house.
+dein = your (one person, informal) >> Ist das dein Auto? >> Is that your car?
+unser = our >> Das ist unser Kind. >> That's our child.
+dieser = this (masculine; diese, dieses) >> Dieser Mann ist neu hier. >> This man is new here.
+jeder = everyone / every >> Jeder kann das lernen. >> Everyone can learn that.
+alle = all / everybody >> Alle sind da. >> Everybody is there.
+andere = other / others >> Ich habe andere Fragen. >> I have other questions.
+viele = many >> Viele Leute sind hier. >> Many people are here.
+einige = some / several >> Ich habe einige Fragen. >> I have some questions.
+beide = both >> Wir beide wissen das. >> We both know that.
+selbst = myself, yourself ... / even >> Das mache ich selbst. >> I'll do that myself.
+eigene = own (my own, your own) >> Ich will eine eigene Wohnung. >> I want my own flat.
+# Everyday verbs
+geben = to give >> Kannst du mir das geben? >> Can you give me that?
+nehmen = to take >> Ich will das Auto nehmen. >> I want to take the car.
+sehen = to see >> Ich kann dich sehen. >> I can see you.
+finden = to find >> Ich kann es nicht finden. >> I can't find it.
+lassen = to let / to leave >> Du musst mich gehen lassen. >> You have to let me go.
+bleiben = to stay >> Willst du hier bleiben? >> Do you want to stay here?
+stehen = to stand >> Ich kann nicht mehr stehen. >> I can't stand up any more.
+sprechen = to speak / to talk >> Können wir sprechen? >> Can we talk?
+wissen = to know (a fact) >> Ich will es wissen. >> I want to know it.
+denken = to think >> Ich muss immer an dich denken. >> I'm always thinking of you.
+glauben = to believe >> Du musst mir glauben. >> You have to believe me.
+tun = to do (less common than machen) >> Was kann ich tun? >> What can I do?
+# More everyday verbs
+kennen = to know (a person or place) >> Wir kennen uns. >> We know each other.
+heißen = to be called >> Wie heißen Sie? >> What are you called?
+fragen = to ask >> Darf ich etwas fragen? >> May I ask something?
+helfen = to help >> Ich kann dir helfen. >> I can help you.
+arbeiten = to work >> Ich muss heute arbeiten. >> I have to work today.
+leben = to live (be alive) >> Hier kann man gut leben. >> You can live well here.
+brauchen = to need >> Wir brauchen mehr Zeit. >> We need more time.
+verstehen = to understand >> Ich kann dich nicht verstehen. >> I can't understand you.
+lernen = to learn >> Ich will Deutsch lernen. >> I want to learn German.
+bringen = to bring >> Kannst du mir Wasser bringen? >> Can you bring me water?
+halten = to hold / to stop >> Kannst du das halten? >> Can you hold that?
+liegen = to lie (be lying down) >> Ich will nur im Bett liegen. >> I just want to lie in bed.
+# Getting things done
+bekommen = to get / to receive (it doesn't mean "become") >> Kann ich Wasser bekommen? >> Can I get some water?
+zeigen = to show >> Kannst du mir den Weg zeigen? >> Can you show me the way?
+spielen = to play >> Die Kinder spielen. >> The children are playing.
+stellen = to put / to place (eine Frage stellen = ask a question) >> Ich will eine Frage stellen. >> I want to ask a question.
+hören = to hear / to listen >> Kannst du mich hören? >> Can you hear me?
+essen = to eat >> Was wollen wir essen? >> What do we want to eat?
+fahren = to drive / to go (by vehicle) >> Ich muss nach Hause fahren. >> I have to drive home.
+schreiben = to write >> Ich muss ihm schreiben. >> I have to write to him.
+lesen = to read >> Ich will das Buch lesen. >> I want to read the book.
+erzählen = to tell (a story) >> Kannst du mir alles erzählen? >> Can you tell me everything?
+versuchen = to try >> Ich will es versuchen. >> I want to try it.
+warten = to wait >> Wir müssen warten. >> We have to wait.
+# People and time
+die Zeit = the time >> Die Zeit vergeht schnell. >> Time passes quickly.
+das Jahr = the year >> Das Jahr ist lang. >> The year is long.
+der Tag = the day >> Der Tag war gut. >> The day was good.
+das erste Mal = the first time (das Mal = time, occasion) >> Das ist das erste Mal. >> That's the first time.
+der Mann = the man / the husband >> Wer ist der Mann? >> Who is the man?
+die Frau = the woman / the wife >> Die Frau heißt Anna. >> The woman is called Anna.
+das Kind = the child >> Das Kind spielt. >> The child is playing.
+der Mensch = the human being / the person >> Der Mensch braucht Wasser. >> Humans need water.
+die Leute = the people >> Die Leute hier sind sehr nett. >> The people here are very nice.
+der Freund = the friend / the boyfriend >> Der Freund von Anna ist nett. >> Anna's boyfriend is nice.
+die Woche = the week >> Die Woche war lang. >> The week was long.
+der Name = the name >> Der Name ist neu. >> The name is new.
+# Places and things
+das Haus = the house >> Das Haus ist alt. >> The house is old.
+die Stadt = the city / the town >> Die Stadt ist groß. >> The city is big.
+das Land = the country / the land >> Das Land ist klein. >> The country is small.
+die Welt = the world >> Die Welt ist klein. >> The world is small.
+der Weg = the way / the path >> Der Weg ist lang. >> The way is long.
+die Arbeit = the work / the job >> Die Arbeit ist wichtig. >> The work is important.
+die Frage = the question >> Die Frage ist einfach. >> The question is simple.
+das Problem = the problem >> Das Problem ist neu. >> The problem is new.
+das Geld = the money >> Wo ist das Geld? >> Where is the money?
+das Leben = the life >> Das Leben ist kurz. >> Life is short.
+das Ende = the end >> Das Ende war gut. >> The end was good.
+das Beispiel = the example (zum Beispiel = for example) >> Das Beispiel ist einfach. >> The example is simple.
+# Describing
+groß = big / tall >> Das Auto ist zu groß. >> The car is too big.
+klein = small >> Das Zimmer ist klein. >> The room is small.
+neu = new >> Ist das Auto neu? >> Is the car new?
+alt = old >> Wie alt bist du? >> How old are you?
+lang = long >> Der Tag war lang. >> The day was long.
+kurz = short / briefly >> Das Buch ist kurz. >> The book is short.
+wichtig = important >> Das ist mir wichtig. >> That's important to me.
+richtig = right / correct >> Das ist nicht richtig. >> That's not correct.
+einfach = simple / easy / simply >> Das ist ganz einfach. >> That's quite simple.
+schnell = fast / quickly >> Du sprichst zu schnell. >> You speak too fast.
+wie schön = how lovely (schön = beautiful, nice) >> Wie schön, dass du da bist! >> How lovely that you're here!
+möglich = possible >> Das ist nicht möglich. >> That's not possible.
+# Sounding natural
+vielleicht = maybe / perhaps >> Vielleicht kommt er morgen. >> Maybe he's coming tomorrow.
+natürlich = of course / naturally >> Natürlich helfe ich dir. >> Of course I'll help you.
+wirklich = really >> Ist das wirklich neu? >> Is that really new?
+eigentlich = actually >> Was machst du eigentlich? >> What are you actually doing?
+genau = exactly >> Genau das will ich. >> That's exactly what I want.
+gern = gladly / (with a verb) like doing >> Ich lese gern. >> I like reading.
+zwei = two >> Ich habe zwei Kinder. >> I have two children.
+oben = upstairs / at the top >> Das Zimmer ist oben. >> The room is upstairs.`};
+const C200C=['#0f7a5a','#2e5aae','#9b5de5','#d9822b','#0ea5a4','#c2415b'];
+const coreP={};
+function coreData(){const l=S.lang;if(coreP[l])return coreP[l];const us=[];CORE200[l].split('\n').forEach(x=>{if(x.startsWith('# '))return us.push({n:x.slice(2),w:[]});const [fb,a,b]=x.split(' >> '),i=fb.indexOf(' = ');us[us.length-1].w.push([fb.slice(0,i),fb.slice(i+3),[a,b]])});return coreP[l]=us}
+function coreUnits(){return coreData().map((u,i)=>{const s=[];for(let k=0;k<u.w.length;k+=4)s.push(u.w[k+(i%2)][2],u.w[k+2+(i%2)][2]);return{n:u.n,c:C200C[i%C200C.length],w:u.w,s,key:'c200-'+i,core:1}})}
+function seedCore(){const D=CD();let ch=0,i=0;coreData().forEach(u=>u.w.forEach(([f,b,ex])=>{const id=fold(f),c=D[id];i++;if(!c){D[id]={f,b,ex,iv:0,ef:2.5,reps:0,due:i,t:1,add:i,core:1};ch=1}else if(c.b!==b||c.ex[0]!==ex[0]||c.del){c.b=b;c.ex=ex;c.core=1;delete c.del;ch=1}}));
+  // anything you add yourself while in Top 200 focus belongs with your own words
+  const own=S.cards[S.lang]=S.cards[S.lang]||{};for(const k in D)if(!D[k].core){if(!own[k])own[k]=D[k];delete D[k];ch=1}
+  if(ch){GD=null;save()}}
+function coreStat(){const D=Object.values((S.cards||{})[S.lang+'#200']||{}).filter(c=>c.core),known=D.filter(c=>(c.reps||0)>=2).length,learning=D.filter(c=>c.reps===1).length;return{n:coreData().reduce((a,u)=>a+u.w.length,0),known,learning}}
+function setFocus(on){S.focus=S.focus||{};S.focus[S.lang]=on?1:0;GD=null;CP=null;LEXK.l=null;S.wotd=S.wotd||{};delete S.wotd[S.lang];rebuildMy();save()}
+function focusHTML(){if(!CORE200[S.lang])return '';const on=focusOn(),c=on?coreStat():null;
+  return `<section class="fcard" aria-label="What you are focusing on"><div class="fch">Focusing on</div><div class="fseg"><button data-foc="1" class="${on?'on':''}" aria-pressed="${on}">🎯 Top 200</button><button data-foc="0" class="${on?'':'on'}" aria-pressed="${!on}">📚 Everything else</button></div>`
+  +(on?`<div class="fbar" role="img" aria-label="${c.known} learnt, ${c.learning} learning, out of ${c.n}"><i style="width:${c.known/c.n*100}%"></i><i class="l" style="width:${c.learning/c.n*100}%"></i></div><div class="fst"><span><b>${c.known}</b> learnt · <b>${c.learning}</b> learning · <b>${c.n-c.known-c.learning}</b> to go</span><button id="fall">See all ›</button></div>`
+     :`<div class="fst"><span>Topic lessons and words you’ve added. Your Top 200 progress is kept.</span></div>`)+`</section>`}
+function coreList(){stopSay();hideG();L=null;rebuildMy();const D=CD();let i=0;
+  app.innerHTML=`<div class="top"><button class="crback" id="crb" aria-label="Back">←</button><span class="logo" style="flex:1;justify-content:center">${LN()} Top 200</span><span style="width:40px"></span></div><div class="chat"><small style="color:var(--mute)">Most useful first. Tap a word to hear it. A word counts as learnt once you’ve got it right on two different days.</small>`
+  +coreData().map(u=>`<div class="sech">${esc(u.n)}</div><div class="cl">${u.w.map(([f,b])=>{const r=(D[fold(f)]||{}).reps||0;i++;return `<button class="clr" data-cs="${esc(f)}"><small>${i}</small><span><b>${esc(f)}</b><em>${esc(b)}</em></span><i class="${r>=2?'k':r?'l':''}">${r>=2?'Learnt':r?'Learning':'New'}</i></button>`}).join('')}</div>`).join('')+'</div>'+tabs('learn');
+  bindTabs();scrollTo(0,0);document.getElementById('crb').onclick=home;app.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>say(b.dataset.cs))}
+{const _h=home;home=function(){_h();if(!CORE200[S.lang])return;const he=app.querySelector('.hero');if(!he)return;he.insertAdjacentHTML('beforebegin',focusHTML());
+  app.querySelectorAll('[data-foc]').forEach(b=>b.onclick=()=>{const on=b.dataset.foc==='1';if(on===focusOn())return;setFocus(on);home()});const f=document.getElementById('fall');if(f)f.onclick=coreList}}
+{const _w=win;win=function(){const c0=CORE200[S.lang]&&focusOn();_w();if(c0)try{const c=coreStat(),m=app.querySelector('.wend .mas')||app.querySelector('.mas');if(m)m.insertAdjacentHTML('afterend',`<div class="fwin">🎯 Top 200: <b>${c.known+c.learning}</b> of ${c.n} started · <b>${c.known}</b> learnt</div>`)}catch(e){}}}
+function focusChip(){if(!CORE200[S.lang])return;const t=app.querySelector('.tab.on'),k=t&&t.dataset.tab;if(!['cards','play','type'].includes(k))return;const top=app.querySelector('.top');if(!top||app.querySelector('.fchip2'))return;const on=focusOn();
+  top.insertAdjacentHTML('afterend',`<button class="fchip2" id="fsw"><span>${on?'🎯 Focus: <b>Top 200</b>':'📚 Focus: <b>Everything else</b>'}</span><u>Switch</u></button>`);
+  document.getElementById('fsw').onclick=()=>{setFocus(!on);k==='cards'?cardsTab():k==='play'?blitzTab():copyType()}}
+if(CORE200.de){CORE200.de.split('\n').forEach(x=>{if(x[0]==='#')return;const fb=x.split(' >> ')[0],i=fb.indexOf(' = '),f=fb.slice(0,i),b=fb.slice(i+3).replace(/\s*\(.*?\)/g,'');XG.de.push([f,b]);const m=f.match(/^(?:der|die|das) (\S+)$/);if(m)XG.de.push([m[1],b.replace(/\bthe /g,'')])})}
 applyLang();home();initSync();
 showSplash();
 </script>
