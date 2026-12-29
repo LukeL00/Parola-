@@ -4978,7 +4978,7 @@ function cpDraw(){stopSay();hideG();L=null;TAB='type';const c=CP,it=c.q[c.i],st=
    <div id="cpfb"></div>
    <button class="go" id="cpgo" style="background:var(--green)">${st===2?'Check':'Next step'}</button>
    <small class="cpsrc">${it.src==='again'?'🔁 Came back because it was tricky last time':it.src==='course'?'From the course':'From your word: '+esc(it.src)} · sentence ${c.i+1} of ${c.q.length}</small></div>`;
-  $.innerHTML=h+'</div>'+tabs('type');scrollTo(0,0);
+  $.innerHTML=h+'</div>'+tabs('type');bindTabs0();scrollTo(0,0);
   const inp=document.getElementById('cpin');inp.value=c.typed;setTimeout(()=>inp.focus({preventScroll:true}),50);if(!c.t0)c.t0=Date.now();
   const kb=document.getElementById('cpkb'),sent=document.getElementById('cpsent');
   inp.oninput=()=>{if(/^[\s.!?…]+/.test(inp.value))inp.value=inp.value.replace(/^[\s.!?…]+/,'');c.typed=inp.value;if(S.lang==='ru')kb.hidden=!/[a-z]{2}/i.test(c.typed);if(st<2)sent.innerHTML=cpMarks(it.t,c.typed,true);
