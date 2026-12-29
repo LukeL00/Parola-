@@ -4374,7 +4374,7 @@ function say(t,n=0,slow=false,onEnd=null,langCode=null){
 
 /* ---- screen transitions ---- */
 let LY=0;addEventListener('scroll',()=>{LY=scrollY},{passive:true});
-{let lastScr='';const mo=new MutationObserver(()=>{const id=L?'L'+L.ui+'-'+L.li+'-'+L.i:TAB+(typeof CS!=='undefined'&&CS?'cs':'')+(typeof RDV!=='undefined'?RDV:'');if(id===lastScr){if(Math.abs(scrollY-LY)>2){const y=LY;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))}return}lastScr=id;if(L){scrollTo(0,0);LY=0}try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;$.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}});mo.observe($,{childList:true})}
+{let lastScr='';const mo=new MutationObserver(()=>{const id=L?'L'+L.ui+'-'+L.li+'-'+L.i:TAB+(typeof CS!=='undefined'&&CS?'cs':'')+(typeof RDV!=='undefined'?RDV:'');if(id===lastScr){if(Math.abs(scrollY-LY)>2){const y=LY;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))}return}lastScr=id;if(L){scrollTo(0,0);LY=0}});mo.observe($,{childList:true})}
 
 /* ---- map: every unit is a stop on a journey ---- */
 const CITIES={it:'Milano🏙️|Venezia🚤|Verona💕|Bologna🍝|Firenze⛪|Pisa🗼|Siena🐎|Roma🏛️|Napoli🍕|Amalfi🍋|Bari⛵|Palermo🌋',fr:'Paris🗼|Lille🧇|Strasbourg🥨|Annecy🏔️|Lyon🦁|Avignon🌉|Marseille⛵|Nice🌴|Bordeaux🍷|Mont-Saint-Michel🏰|Nantes🐘|Rouen⛪',es:'Madrid🏛️|Toledo⚔️|Barcelona🎨|Valencia🥘|Granada🕌|Sevilla💃|Málaga🏖️|Salamanca📚|Bilbao🎭|San Sebastián🍤|Santiago⛪|Ibiza🌅',tr:'İstanbul🕌|Kapadokya🎈|İzmir⛵|Antalya🏖️|Efes🏛️|Ankara🏙️|Pamukkale♨️|Trabzon🍵',pt:'Rio de Janeiro🏖️|São Paulo🏙️|Paraty⛵|Ouro Preto⛪|Brasília🏛️|Salvador🥁|Recife🎭|Fortaleza🌴|Manaus🌳|Foz do Iguaçu💦|Florianópolis🏄|Lisboa🚋',de:'Berlin🐻|Hamburg⚓|Köln⛪|Heidelberg🏰|München🍺|Neuschwanstein🏰|Dresden🎻|Leipzig📚|Frankfurt🏦|Bremen🐓|Nürnberg🏰|Stuttgart🚗|Wien🎡|Salzburg🎼|Zürich⛰️|Düsseldorf🛍️|Rostock🌊',ru:'Москва🏰|Санкт-Петербург⛲|Казань🕌|Сочи🏖️|Байкал🏞️|Владивосток⚓',lt:'Vilnius🏰|Trakai🛶|Kaunas⛪|Šiauliai✝️|Klaipėda⚓|Nida🏖️|Palanga🌅',zh:'Běijīng🏯|Shànghǎi🌆|Xī\'ān🗿|Chéngdū🐼|Guìlín⛰️|Hángzhōu🍵',yue:'Central🏙️|Tsim Sha Tsui🌃|Mong Kok🛍️|Lantau🗿|Stanley⛵|Sai Kung🏝️',hi:'Dilli🕌|Agra🕍|Jaipur🏰|Varanasi🪔|Mumbai🌆|Goa🏖️|Rishikesh🧘|Kolkata🚋'};
@@ -5495,6 +5495,300 @@ showSplash();
   });
 
 })();
+</script>
+<!-- Transitions: purely visual, see the comment at the top of Glide -->
+<style>
+.opt.right .okey{background:transparent!important;color:transparent!important}
+.gpop{touch-action:none}
+.node .gl-ring{inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px)}
+</style>
+<script>
+/* Glide: the motion layer. It only watches and decorates: the app never waits for it, new screens are
+   live straight away, nothing here is saved, and deleting this script leaves the app working the same.
+   Everything is off when the phone asks for reduced motion. */
+const Glide=(cfg=>{
+  const rm=matchMedia('(prefers-reduced-motion: reduce)'),still=()=>rm.matches||document.hidden;
+  const OUT='cubic-bezier(.22,1,.36,1)',IO='cubic-bezier(.65,0,.35,1)',BACK='cubic-bezier(.34,1.5,.64,1)';
+  const D=cfg.speed||1,list=x=>x||[],q=(s,r)=>s?[...(r||document).querySelectorAll(s)]:[];
+  const A=(el,kf,o)=>{try{return el.animate(kf,{fill:'backwards',easing:OUT,...o,duration:(o.duration||240)*D})}catch(e){return null}};
+  const after=(a,fn)=>{if(!a)return fn();a.onfinish=a.oncancel=fn};
+  const mine=new WeakSet();           // nodes this script put on the page itself
+  const css=document.createElement('style');css.textContent=`
+html,body{overflow-x:clip}body{-webkit-tap-highlight-color:transparent}
+.gl-ghost{position:fixed;inset:0;overflow:hidden;pointer-events:none;margin:0;padding:0}
+.gl-ghost *,.gl-gone,.gl-gone *{animation:none!important;transition:none!important;pointer-events:none!important}
+.gl-glow{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:0;box-shadow:inset 0 0 22px 3px var(--gl),inset 0 0 90px 6px color-mix(in srgb,var(--gl) 55%,transparent)}
+.gl-odo{display:inline-flex;overflow:hidden;height:1.2em;line-height:1.2;vertical-align:bottom;font-variant-numeric:tabular-nums}
+.gl-odo>span{display:block;height:1.2em}.gl-odo i{display:block;height:1.2em;width:auto!important;background:none!important;border:0!important;font-style:inherit;text-align:center}
+.gl-ch{display:inline-block;white-space:pre}
+.gl-pill{position:absolute!important;z-index:-1;pointer-events:none;margin:0!important;padding:0!important}
+.gl-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.gl-over{position:fixed;z-index:80;pointer-events:none;margin:0}`;
+  document.head.append(css);
+
+  /* ---- where the last tap was, so things can grow out of it ---- */
+  let tap=null;
+  const near=()=>tap&&performance.now()-tap.t<1400?tap:null;
+  addEventListener('pointerdown',e=>{
+    const t=e.target.closest&&e.target.closest(cfg.origin||'button,a,summary,[role=button]');
+    const r=t?t.getBoundingClientRect():{left:e.clientX-24,top:e.clientY-24,width:48,height:48};
+    tap={t:performance.now(),x:e.clientX,y:e.clientY,r:{x:r.left,y:r.top,w:r.width,h:r.height},big:!!t,rad:t?parseFloat(getComputedStyle(t).borderRadius)||12:24};
+  },true);
+
+  /* ---- squash and stretch on every button ---- */
+  let down=null;
+  const press=cfg.press||'button,a.btn,[role=button]';
+  addEventListener('pointerdown',e=>{if(still())return;const b=e.target.closest&&e.target.closest(press);if(!b||b.disabled)return;
+    const w=b.offsetWidth,k=w>220?.55:1;   // wide buttons need less
+    down={b,k,a:A(b,[{scale:'1 1'},{scale:`${1+.03*k} ${1-.08*k}`}],{duration:90,fill:'forwards'})}},true);
+  const up=()=>{if(!down)return;const{b,k,a}=down;down=null;if(b.isConnected)A(b,[{scale:`${1+.03*k} ${1-.08*k}`},{scale:`${1-.03*k} ${1+.06*k}`,offset:.35},{scale:`${1+.012*k} ${1-.02*k}`,offset:.7},{scale:'1 1'}],{duration:320,easing:'ease-out'});if(a)a.cancel()};
+  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+  const squash=(el,s=1)=>A(el,[{scale:'1 1'},{scale:`${1+.05*s} ${1-.1*s}`,offset:.25},{scale:`${1-.04*s} ${1+.07*s}`,offset:.55},{scale:'1 1'}],{duration:360,easing:'ease-out'});
+
+  /* ---- edge glow ---- */
+  function glow(color){if(still())return;q('.gl-glow').forEach(x=>x.remove());const d=document.createElement('div');mine.add(d);d.className='gl-glow';d.setAttribute('aria-hidden','true');d.style.setProperty('--gl',color);document.body.append(d);
+    after(A(d,[{opacity:0},{opacity:.85,offset:.22},{opacity:0}],{duration:820,easing:'ease-out'}),()=>d.remove())}
+
+  /* ---- odometer: only the digits that changed roll ---- */
+  const NUM=/\d[\d,]*/;
+  const textIn=el=>[...el.childNodes].find(n=>n.nodeType===3&&NUM.test(n.data));
+  function roll(el,from){
+    if(el.querySelector('.gl-odo'))return;const n=textIn(el);if(!n)return;const m=n.data.match(NUM),a=String(from).replace(/,/g,''),b=m[0];if(+a===+b.replace(/,/g,''))return;
+    const raw=n.data,box=document.createElement('span'),odo=document.createElement('span');odo.className='gl-odo';
+    const upw=+b.replace(/,/g,'')>+a,L=b.length,pad=a.padStart(b.replace(/,/g,'').length,' ').slice(-b.replace(/,/g,'').length);let di=0;
+    [...b].forEach((c,i)=>{const s=document.createElement('span');if(c===','){s.textContent=c;odo.append(s);return}
+      const o=pad[di++],f=o===' '||o===undefined?null:+o,t=+c;const seq=[f===null?'\u00a0':f];
+      if(f!==t||f===null){let k=f===null?(upw?-1:t+1):f,g=0;do{k=upw?(k+1)%10:(k+9)%10;seq.push(k)}while(k!==t&&++g<10)}
+      seq.forEach(x=>{const y=document.createElement('i');y.textContent=x;s.append(y)});odo.append(s);
+      if(seq.length>1)A(s,[{transform:'none'},{transform:`translateY(${-(seq.length-1)*1.2}em)`}],{duration:460+(L-i)*70,fill:'both',easing:'cubic-bezier(.3,1.25,.5,1)'})});
+    box.append(raw.slice(0,m.index),odo,raw.slice(m.index+b.length));mine.add(box);
+    own(()=>n.replaceWith(box));setTimeout(()=>{if(box.isConnected)own(()=>box.replaceWith(raw))},980*D)}
+
+  /* ---- text morph: letters that stay put stay, the rest blur across ---- */
+  const plain=el=>el.childNodes.length===1&&el.firstChild.nodeType===3;
+  function morph(el,old){
+    if(!plain(el))return;const now=el.textContent,t=old.trim(),u=now.trim();if(!t||!u||t===u||u.length>30||t.length>40)return;
+    const box=document.createElement('span');box.style.whiteSpace='pre-wrap';let k=0;while(k<t.length&&k<u.length&&t[k]===u[k])k++;
+    u.split(/(\s+)/).reduce((at,word)=>{if(/^\s*$/.test(word)){box.append(word);return at+word.length}const w=document.createElement('span');w.style.cssText='display:inline-block;white-space:nowrap';
+      [...word].forEach((c,i)=>{const s=document.createElement('span');s.className='gl-ch';s.textContent=c;w.append(s);const j=at+i;if(j>=k)A(s,[{opacity:0,filter:'blur(5px)',transform:'translateY(45%) scale(.8)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:260,delay:(j-k)*13})});box.append(w);return at+word.length},0);
+    mine.add(box);own(()=>{el.replaceChildren(box)});setTimeout(()=>{if(box.parentNode===el)own(()=>{el.textContent=now})},(300+u.length*13)*D+60)}
+
+  /* ---- icon swap: the old icon shrinks away as the new one turns in ---- */
+  const face=el=>{const p=el.querySelector('path,use,circle,polygon');return p?el.querySelector('svg').innerHTML:null};
+  function icon(el,oldSvg){const s=el.querySelector('svg');if(!s)return;
+    const r=s.getBoundingClientRect();if(r.width&&oldSvg){const g=oldSvg.cloneNode(true);g.classList.add('gl-over');g.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;color:${getComputedStyle(s).color}`;mine.add(g);document.body.append(g);
+      after(A(g,[{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:'scale(.35) rotate(50deg)',filter:'blur(3px)'}],{duration:180,fill:'both'}),()=>g.remove())}
+    A(s,[{opacity:0,transform:'scale(.35) rotate(-50deg)',filter:'blur(3px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:300,easing:BACK})}
+
+  /* ---- ring that closes and turns into a tick ---- */
+  function ringTick(el,color,keep){if(still()||!el)return;if(getComputedStyle(el).position==='static')el.style.position='relative';
+    const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 36 36');s.setAttribute('class','gl-ring');s.setAttribute('aria-hidden','true');
+    s.innerHTML=`<circle cx="18" cy="18" r="17" style="fill:${color}"/><circle cx="18" cy="18" r="16" fill="none" style="stroke:${color}" stroke-width="3.4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" transform="rotate(-90 18 18)"/><path d="M10.5 18.5l5 5 10-11" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/>`;
+    mine.add(s);own(()=>el.append(s));const[f,c,p]=s.children;f.style.transformOrigin='18px 18px';
+    A(c,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:300,easing:IO});
+    A(f,[{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:200,delay:240*D});
+    A(p,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:.9,opacity:1,offset:.1},{strokeDashoffset:0,opacity:1}],{duration:240,delay:340*D});
+    setTimeout(()=>squash(el,2),340*D);
+    if(!keep)setTimeout(()=>after(A(s,[{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}),()=>own(()=>s.remove())),1200*D)}
+
+  /* ---- genie: a panel pours out of, and back into, the thing you tapped ---- */
+  function genie(panel,from,opening){
+    const r=panel.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,x=from?from.x:cx,y=from?from.y:innerHeight;
+    const dx=x-cx,dy=y-cy,below=dy>0;
+    const neck=below?'polygon(0% 0%,100% 0%,62% 100%,38% 100%)':'polygon(38% 0%,62% 0%,100% 100%,0% 100%)',full='polygon(0% 0%,100% 0%,100% 100%,0% 100%)',thin=below?'polygon(30% 0%,70% 0%,54% 100%,46% 100%)':'polygon(46% 0%,54% 0%,70% 100%,30% 100%)';
+    const kf=[{transform:`translate(${dx}px,${dy}px) scale(.08,.04)`,clipPath:thin,opacity:.2},{transform:`translate(${dx*.42}px,${dy*.42}px) scale(.5,.62)`,clipPath:neck,opacity:1,offset:.42},{transform:'translate(0,0) scale(1.015,.99)',clipPath:full,opacity:1,offset:.82},{transform:'none',clipPath:full,opacity:1}];
+    return opening?A(panel,kf,{duration:380,easing:'ease-out'}):A(panel,[...kf].reverse().map(k=>({...k,offset:k.offset===undefined?undefined:1-k.offset})),{duration:300,easing:'ease-in',fill:'both'})}
+
+  /* ---- old screens are kept for a moment as a picture that can move away ---- */
+  let ghosts=[];const dropGhosts=()=>{ghosts.forEach(g=>g.remove());ghosts=[]};
+  const COPY=['display','flexDirection','gap','padding','color','font','textAlign','background','border','borderRadius','lineHeight'];
+  function ghostOf(el,s,hold){const w=document.createElement('div'),b=el.cloneNode(false);mine.add(w);w.className='gl-ghost';w.setAttribute('aria-hidden','true');w.inert=true;
+    b.removeAttribute('id');b.removeAttribute('style');b.removeAttribute('role');COPY.forEach(k=>{b.style[k]=s.cs[k]});
+    Object.assign(b.style,{position:'absolute',margin:0,left:s.r.left+'px',top:s.r.top+s.y+'px',width:s.r.width+'px',minHeight:s.r.height+'px',maxWidth:'none'});
+    s.nodes.forEach(n=>{if(n.nodeType!==1)return;[n,...n.querySelectorAll('[id]')].forEach(x=>{if(!(x instanceof SVGElement))x.removeAttribute('id')});q('video,audio,script',n).forEach(x=>x.remove())});
+    b.append(...s.nodes);q(hold,b).forEach(x=>{x.style.visibility='hidden'});w.append(b);return w}
+  const show=(w,z,y)=>{w.style.zIndex=z;document.body.append(w);w.scrollTop=y;ghosts.push(w)};
+
+  const isFixed=el=>cfg.fixed&&el.matches(cfg.fixed),hasFixed=el=>cfg.fixed&&el.querySelector(cfg.fixed);
+  function blocks(root,hold){const out=[];const walk=(el,d)=>{for(const c of el.children){if(isFixed(c)||hold&&c.matches(hold)||mine.has(c))continue;const r=c.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!r.height)continue;
+      if(d<5&&cfg.flat&&c.matches(cfg.flat))walk(c,d+1);else out.push(c);if(out.length>=22)return}};walk(root,0);return out}
+  const rise=(els,x,y,o={})=>els.forEach((el,i)=>{const f=hasFixed(el);A(el,[{opacity:0,...(f?{}:{translate:`${x}px ${y}px`})},{opacity:1,...(f?{}:{translate:'0 0'})}],{duration:o.d||300,delay:Math.min(i,12)*(o.gap===undefined?26:o.gap)*D+(o.delay||0)*D})});
+
+  /* arc path between two places, with a little stretch on the way */
+  function arc(el,dx,dy,dur){const n=10,h=Math.min(70,Math.hypot(dx,dy)*.32),kf=[];for(let i=0;i<=n;i++){const p=i/n,e=1-Math.pow(1-p,2.2),s=Math.sin(Math.PI*p);kf.push({transform:`translate(${dx*(1-e)}px,${dy*(1-e)-h*s}px) scale(${1-.05*s},${1+.1*s})`,offset:p})}el.style.zIndex=7;after(A(el,kf,{duration:dur||340,easing:'linear'}),()=>{el.style.zIndex='';squash(el,.8)})}
+
+  const flipKey=(els,f)=>{const n={},m=new Map();els.forEach(e=>{if(f.not&&e.matches(f.not))return;const t=f.id?f.id(e):e.textContent.trim(),k=t+'#'+(n[t]=(n[t]||0)+1);m.set(k,e)});return m};
+  const back=[];                       // where each opened screen came from
+  const watched=new WeakSet();
+  const proto=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+
+  /* Take over one element's innerHTML: same result, but the old contents get a send-off */
+  function swap(root,c){
+    if(!root||watched.has(root))return;watched.add(root);let pend=null,last=c.key();
+    const snap=()=>{const cs=getComputedStyle(root),keep={};COPY.forEach(k=>keep[k]=cs[k]);
+      pend={y:scrollY,r:root.getBoundingClientRect(),cs:keep,tap:near(),flips:list(cfg.flip).map(f=>{const m=new Map();flipKey(q(f.sel,root),f).forEach((e,k)=>m.set(k,e.getBoundingClientRect()));return m})};
+      pend.nodes=[...root.childNodes];root.replaceChildren();requestAnimationFrame(()=>{const s=pend;pend=null;try{commit(s)}catch(e){dropGhosts();console.warn('Glide',e)}})};
+    Object.defineProperty(root,'innerHTML',{configurable:true,get(){return proto.get.call(root)},set(v){
+      if(still())last=null;else if(!pend&&root.childNodes.length)snap();
+      proto.set.call(root,v)}});
+    function commit(s){
+      if(!root.isConnected)return;const from=last,to=c.key();last=to;const same=from===to||from===null;
+      const old=document.createElement('div');old.append(...s.nodes);
+      details(old,root,same);
+      list(cfg.flip).forEach((f,i)=>{const was=s.flips[i];if(!same&&!f.always)return;flipKey(q(f.sel,root),f).forEach((e,k)=>{const o=was.get(k);if(!o)return;const r=e.getBoundingClientRect(),dx=o.left-r.left,dy=o.top-r.top;if(Math.abs(dx)<2&&Math.abs(dy)<2)return;f.arc&&Math.hypot(dx,dy)>30?arc(e,dx,dy):A(e,[{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:260})})});
+      if(same){q(cfg.pop,root).forEach(e=>{if(!q(cfg.pop,old).some(o=>o.textContent===e.textContent))squash(e,.8)});sweep();return}
+      q(cfg.fixed,root).forEach(e=>{if(!q(cfg.fixed,old).length)A(e,[{opacity:0,translate:'0 40px'},{opacity:1,translate:'0 0'}],{duration:320,delay:120})});
+      s.nodes=[...old.childNodes];dropGhosts();
+      const k=c.kind(from,to,root,old)||{t:'fade'};c.after&&setTimeout(()=>c.after(from,to,root,old),0);
+      const hold=list(cfg.keep).filter(x=>old.querySelector(x)&&root.querySelector(x)).join(',');
+      const g=ghostOf(root,s,hold),bg=getComputedStyle(document.body).backgroundColor,done=()=>{g.remove()};
+      if(k.t==='none'){sweep();return}
+      if(k.t==='open'&&s.tap&&s.tap.big){
+        const t=s.tap,R=root.getBoundingClientRect(),W=innerWidth,H=innerHeight;back.push({key:from,r:t.r,rad:t.rad,y:s.y});if(back.length>8)back.shift();
+        show(g,-1,s.y);A(g,[{transform:'none',opacity:1},{transform:'scale(.95)',opacity:.35}],{duration:340,fill:'both'});
+        // clip in the element's own box, which may be taller than the screen
+        const ins=(x,y,w,h,r)=>`inset(${Math.max(0,y-R.top)}px ${Math.max(0,R.right-x-w)}px ${Math.max(0,R.bottom-y-h)}px ${Math.max(0,x-R.left)}px round ${r}px)`;
+        const pb=root.style.background;root.style.background=bg;
+        after(A(root,[{clipPath:ins(t.r.x,t.r.y,t.r.w,t.r.h,t.rad)},{clipPath:ins(R.left,Math.max(R.top,0),R.width,H,0)}],{duration:360,easing:'cubic-bezier(.4,.2,.15,1)'}),()=>{root.style.background=pb;done()});
+        rise(blocks(root,hold),0,18,{delay:20,gap:16,d:240});
+      }else if(k.t==='back'){
+        const b=back.length&&back[back.length-1].key===to?back.pop():null;show(g,60,s.y);g.style.background=bg;g.style.left=s.r.left+'px';g.style.width=s.r.width+'px';g.style.right='auto';g.firstChild.style.left=0;
+        const W=s.r.width,H=innerHeight,aim=b&&Math.abs(b.y-scrollY)<3?b:null;
+        const end=aim?{clipPath:`inset(${Math.max(0,aim.r.y)}px ${Math.max(0,W-(aim.r.x-s.r.left)-aim.r.w)}px ${Math.max(0,H-aim.r.y-aim.r.h)}px ${Math.max(0,aim.r.x-s.r.left)}px round ${aim.rad}px)`,opacity:0}:{transform:'translateY(14vh) scale(.94)',opacity:0,clipPath:'inset(0 round 28px)'};
+        after(A(g,aim?[{clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1},{...end,opacity:1,offset:.8},end]:[{transform:'none',opacity:1,clipPath:'inset(0 round 0px)'},end],{duration:aim?340:260,easing:aim?'cubic-bezier(.4,.1,.2,1)':'ease-in',fill:'both'}),done);
+        rise(blocks(root,hold),0,-10,{gap:0,d:260});
+      }else if(k.t==='next'||k.t==='tab'){
+        const d=k.dir||1,far=k.t==='next'?1:.5;show(g,1,s.y);
+        after(A(g,[{transform:'none',opacity:1},{transform:`translateX(${-d*(k.t==='next'?70:34)}px)${k.t==='next'?` rotate(${-d*1.2}deg)`:''}`,opacity:0}],{duration:k.quick?130:170,easing:'ease-in',fill:'both'}),done);
+        rise(blocks(root,hold),d*60*far,0,{gap:k.quick?16:24,d:k.quick?220:300,delay:k.quick?30:50});
+      }else if(k.t==='win'){
+        show(g,1,s.y);after(A(g,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.06)'}],{duration:200,fill:'both'}),done);
+        blocks(root,hold).forEach((el,i)=>A(el,[{opacity:0,transform:'translateY(34px) scale(.86)'},{opacity:1,transform:'none'}],{duration:460,delay:(80+i*70)*D,easing:BACK}));
+      }else{show(g,1,s.y);after(A(g,[{opacity:1},{opacity:0}],{duration:170,fill:'both'}),done);rise(blocks(root,hold),0,k.t==='open'?26:14,{})}
+      sweep();
+    }
+    return()=>{last=c.key()}
+  }
+
+  /* numbers, labels, icons and bars that exist before and after a redraw */
+  function details(old,now,same){
+    list(cfg.odo).forEach(sel=>{const a=q(sel,old);q(sel,now).forEach((e,i)=>{const n=textIn(e),o=a[i]&&(a[i].textContent.match(NUM)||[])[0];if(n&&o)roll(e,o)})});
+    if(same){list(cfg.morph).forEach(sel=>{const a=q(sel,old);q(sel,now).forEach((e,i)=>{if(a[i])morph(e,a[i].textContent)})});
+      list(cfg.icons).forEach(sel=>{const a=q(sel,old);q(sel,now).forEach((e,i)=>{const o=a[i];if(o&&o.querySelector('svg')&&face(o)!==face(e))icon(e,o.querySelector('svg'))})});
+      q(cfg.appear,now).forEach(e=>{if(!q(cfg.appear,old).length)A(e,[{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:280})});
+      const tag=e=>(e.closest('li,button,tr')||e).textContent;list(cfg.glow).concat(list(cfg.ring)).forEach(g=>{const had=q(g.sel,old).map(tag);q(g.sel,now).forEach(e=>{if(had.includes(tag(e))||had.length&&g.once)(seen.get(g)||seen.set(g,new WeakSet).get(g)).add(e)})});
+      if(cfg.tint){const a=q(cfg.tint,old),b=q(cfg.tint,now);if(a.length===b.length)b.forEach((e,i)=>{if(a[i].className.replace(' sel','')!==e.className.replace(' sel',''))A(e,[{backgroundColor:'color-mix(in srgb,var(--acc) 55%,transparent)'},{}],{duration:700})})}}
+    list(cfg.grow).forEach(sel=>{const a=q(sel,old);q(sel,now).forEach((e,i)=>{const w=e.style.width,o=a[i]?a[i].style.width:same?null:'0%';if(o!==null&&w&&o!==w)A(e,[{width:o},{width:w}],{duration:620})})});
+    if(!same)list(cfg.fill).forEach(sel=>q(sel,now).slice(0,20).forEach((e,i)=>{if(e.style.width)A(e,[{width:'0%'},{width:e.style.width}],{duration:700,delay:160+i*40})}));
+    if(!same||!list(cfg.search).some(s=>old.querySelector(s)))list(cfg.search).forEach(sel=>q(sel,now).forEach(e=>{const h=e.offsetHeight,rr=getComputedStyle(e).borderRadius;A(e,[{clipPath:`inset(0 calc(100% - ${h}px) 0 0 round ${h/2}px)`,opacity:.5},{clipPath:`inset(0 calc(100% - ${h}px) 0 0 round ${h/2}px)`,opacity:1,offset:.25},{clipPath:`inset(0 0 0 0 round ${rr})`,opacity:1}],{duration:520,delay:120})}))}
+
+  /* ---- highlight that slides from one choice to the next, stretching as it goes ---- */
+  const spots=new Map();
+  function pills(){list(cfg.pills).forEach(p=>q(p.box).forEach((box,bi)=>{if(box.closest('.gl-ghost'))return;const kids=[...box.children].filter(x=>!x.classList.contains('gl-pill')),i=kids.findIndex(x=>x.matches(p.on)),id=p.box+bi,was=spots.get(id);
+    if(i<0)return;spots.set(id,{i,n:kids.length});if(!was||was.i===i||was.n!==kids.length||still())return;
+    const el=kids[i],a=kids[was.i].getBoundingClientRect(),b=el.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;if(!b.width)return;
+    const kf=[{transform:`translate(${dx}px,${dy}px) scale(${a.width/b.width},1)`},{transform:`translate(${dx*.45}px,${dy*.45}px) scale(${1+Math.min(.45,Math.abs(dx)/b.width*.22)},.86)`,offset:.45},{transform:'none'}],o={duration:360,easing:'ease-out'};
+    if(p.pseudo){try{el.animate(kf,{...o,duration:360*D,pseudoElement:p.pseudo})}catch(e){}}
+    else{const cs=getComputedStyle(el),B=box.getBoundingClientRect(),d=document.createElement('span');d.className='gl-pill';d.setAttribute('aria-hidden','true');
+      d.style.cssText=`left:${b.left-B.left-box.clientLeft+box.scrollLeft}px;top:${b.top-B.top-box.clientTop+box.scrollTop}px;width:${b.width}px;height:${b.height}px;border-radius:${cs.borderRadius};background:${cs.background};box-shadow:${cs.boxShadow}`;
+      const ps=box.style.position,is=box.style.isolation,eb=el.style.cssText;mine.add(d);
+      own(()=>{if(getComputedStyle(box).position==='static')box.style.position='relative';box.style.isolation='isolate';el.style.setProperty('background','transparent','important');el.style.setProperty('box-shadow','none','important');el.style.setProperty('transition','none','important');box.append(d)});
+      after(A(d,kf,o),()=>own(()=>{d.remove();el.style.cssText=eb;box.style.position=ps;box.style.isolation=is}))}
+  }))}
+
+  /* things that react to a state appearing, however the app got there */
+  const seen=new Map();
+  function sweep(){
+    for(const kind of['glow','ring']){let lit=false;for(const g of list(cfg[kind])){const s=seen.get(g)||seen.set(g,new WeakSet).get(g);let hit=false;q(g.sel).forEach(e=>{if(s.has(e)||e.closest('.gl-ghost,.gl-gone'))return;s.add(e);hit=true;if(kind==='ring'&&!still())ringTick(e,g.color,g.keep!==false)});if(hit&&kind==='glow'&&!lit){lit=true;glow(g.color)}}}
+    pills();list(cfg.subs).forEach(c=>q(c.sel).forEach(el=>swap(el,c)))}
+
+  /* ---- watch for small changes the app makes in place ---- */
+  const opts={childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-pressed']};
+  const mo=new MutationObserver(handle);
+  function own(fn){const r=mo.takeRecords();if(r.length)handle(r);fn();mo.takeRecords()}
+  const at=(el,sels)=>list(sels).some(s=>el.matches(s));
+  function handle(recs){
+    if(still()){return}
+    const added=[],gone=[],jobs=[];
+    for(const r of recs){const t=r.target;if(t.nodeType!==1||t.closest&&t.closest('.gl-ghost,.gl-gone'))continue;
+      if(r.type==='attributes')continue;
+      for(const n of r.addedNodes)if(n.nodeType===1&&!mine.has(n))added.push(n);
+      for(const n of r.removedNodes)if(n.nodeType===1&&!mine.has(n)&&!n.isConnected)gone.push([n,t,r.nextSibling]);
+      if(r.removedNodes.length&&r.addedNodes.length&&t.isConnected){
+        const ot=[...r.removedNodes].map(n=>n.textContent).join('');
+        if(at(t,cfg.odo)&&textIn(t)){const o=ot.match(NUM);if(o)jobs.push(()=>roll(t,o[0]))}
+        else if(at(t,cfg.beat)&&plain(t))jobs.push(()=>A(t,[{transform:'scale(1.7)',opacity:0,filter:'blur(6px)'},{transform:'scale(.92,1.08)',opacity:1,filter:'blur(0)',offset:.55},{transform:'none',opacity:1}],{duration:380}));
+        else if(at(t,cfg.morph)&&plain(t))jobs.push(()=>morph(t,ot));
+        if(at(t,cfg.icons)){const o=[...r.removedNodes].find(n=>n.nodeName==='svg');if(o&&t.querySelector('svg')&&o.innerHTML!==t.querySelector('svg').innerHTML)jobs.push(()=>icon(t,o))}}}
+    jobs.forEach(f=>f());
+    list(cfg.lists).forEach(sel=>{const ad=added.filter(n=>n.matches(sel)&&n.isConnected),x=ad.length-gone.filter(([n])=>n.matches(sel)).length;if(x>0)ad.slice(-x).slice(0,14).forEach((n,i)=>A(n,[{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:240,delay:i*22}))});
+    list(cfg.modals).forEach(m=>{
+      added.filter(n=>n.matches(m.sel)&&n.isConnected).forEach(n=>{const p=m.panel?n.querySelector(m.panel):n;n.__from=near();if(p)genie(p,n.__from,true)});
+      gone.filter(([n])=>n.matches(m.sel)).forEach(([n])=>{leave(n,()=>{const p=m.panel?n.querySelector(m.panel):n;A(n,[{opacity:1},{opacity:1,offset:.55},{opacity:0}],{duration:300,fill:'both'});return genie(p||n,n.__from,false)})})});
+    list(cfg.leave).forEach(l=>{if(added.some(n=>n.matches(l.sel)&&n.isConnected))return;gone.filter(([n])=>n.matches(l.sel)).forEach(([n])=>leave(n,()=>A(n,l.kf,{duration:l.d||200,easing:'ease-in',fill:'both'})))});
+    sweep()}
+  function leave(n,go){if(!document.body)return;q('[id]',n).forEach(x=>{if(!(x instanceof SVGElement))x.removeAttribute('id')});n.removeAttribute('id');n.classList.add('gl-gone');n.inert=true;mine.add(n);own(()=>document.body.append(n));after(go(),()=>own(()=>n.remove()))}
+
+  /* ---- a bottom panel follows the finger, and drops away if you let go low or fast ---- */
+  function drag(sel,handle,close){let el=null,y0=0,t0=0,dy=0;
+    addEventListener('touchstart',e=>{const t=e.target,s=t.closest&&t.closest(sel);if(!s||e.touches.length>1||s.closest('.gl-gone')||t.closest('button,a,input,select,textarea')||!t.closest(handle)||s.scrollTop>0)return;el=s;y0=e.touches[0].clientY;t0=performance.now();dy=0},{passive:true});
+    addEventListener('touchmove',e=>{if(!el)return;dy=Math.max(0,e.touches[0].clientY-y0);el.style.transition='none';el.style.translate=`0 ${dy}px`},{passive:true});
+    const end=()=>{if(!el)return;const s=el,d=dy,shut=d>110||d>36&&d/(performance.now()-t0)>.55;el=null;if(!d)return;s.style.transition='';
+      if(shut){close(s);setTimeout(()=>{s.style.translate=''},340)}else{s.style.translate='';if(!still())A(s,[{translate:`0 ${d}px`},{translate:'0 0'}],{duration:300,easing:BACK})}};
+    addEventListener('touchend',end);addEventListener('touchcancel',end)}
+
+  mo.observe(document.body,opts);
+  let main=null;if(cfg.root){const r=document.querySelector(cfg.root);swap(r,cfg);main=r;if(!still())rise(blocks(r),0,18,{gap:34,d:380})}
+  sweep();
+  return{glow,squash,ringTick,arc,roll,morph,icon,genie,drag,rise,still,A,blocks,near}
+});
+</script>
+<script>
+{const app=document.getElementById('app'),ORDER=['learn','cards','play','type','chat','profile'],CVO=['study','words','review'];
+const key=()=>{const f=app.firstElementChild,c=f?f.className.split(' ').slice(0,2).join('.'):'',tx=s=>{const e=app.querySelector(s);return e?e.textContent.slice(0,60):''};
+  if(c.includes('end'))return`2|win|${c}|`;
+  if(c==='bz-cd')return'2|go||';
+  if(c==='bz.bz-play')return`2|blitz|${tx('.bz-word,.bz-sent,.bz-pairs')}|`;
+  if(L)return`2|lesson|${L.ui}.${L.li}.${L.i}|${c}`;
+  if(CS)return`2|cards|${CS.cur}.${CS.done}|`;
+  const sub=!!app.querySelector('#crb,.crback');
+  return`${sub?1:0}|${TAB}|${TAB==='cards'?CV:TAB==='reader'?RDV:TAB==='type'&&CP?CP.i+'.'+CP.st:sub?tx('.logo'):S.lang}|${c}`};
+const kind=(a,b,root,old)=>{const[da,ta,sa]=a.split('|'),[db,tb,sb]=b.split('|');
+  if(tb==='win')return{t:'win'};
+  if(ta==='go'||tb==='go')return{t:tb==='go'?'open':'fade'};
+  if(ta===tb&&da==='2')return{t:'next',dir:1,quick:ta==='blitz'};
+  if(+db>+da)return{t:'open'};if(+db<+da)return{t:'back'};
+  if(ta!==tb)return{t:'tab',dir:ORDER.indexOf(tb)>=ORDER.indexOf(ta)?1:-1};
+  if(tb==='cards')return{t:'tab',dir:CVO.indexOf(sb)>CVO.indexOf(sa)?1:-1};
+  return tb==='type'?{t:'next',dir:1}:{t:'fade'}};
+let xp0=S.xp,lang0=S.lang,did=null,goal0=(S.goal||30)<=todayXP();
+const G=Glide({root:'#app',key,kind,
+  fixed:'.tabs,.comp',keep:['.lhead','.bz-hud','.tabs','.cpbar'],
+  flat:'.lesson,.chat,.bz,.opts,.tiles,.pgrid,.bz-modes,.bz-opts,.bz-pairs,.bz-pcol,.path,#wl,.wstats,.cl',
+  flip:[{sel:'.tile[data-t],.tile[data-b]',arc:true}],
+  pop:'.opt.sel',
+  odo:['.s-xp','.s-fire','.pill','.top>.stat','.bz-score','.bz-combo','.combo','.tab .tc','.hgoal .ring b','.lhead>span:not([class])'],
+  morph:['.go','.bz-tg b','.modal h2','#clplay'],beat:['.bz-cd'],
+  grow:['.lesson .bar i','.cpbar i','.gbar i'],fill:['.gbar i','.ub i','.mbar i','.fbar i'],
+  search:['#wq'],lists:['#msgs>.b','#wl>.wrow'],
+  pills:[{box:'.tabs',on:'.on',pseudo:'::before'},{box:'.seg',on:'.on'},{box:'.fseg',on:'.on'}],
+  modals:[{sel:'.modal',panel:':scope>div'}],
+  leave:[{sel:'.gpop',kf:[{transform:'none'},{transform:'translateY(110%)'}]},{sel:'.toast',kf:[{opacity:1,translate:'0 0',scale:'1'},{opacity:0,translate:'0 18px',scale:'.9'}]}],
+  glow:[{sel:'.foot.bad,.bz-opt.wrong,.bz-pt.wrong',color:'var(--red)',once:1},{sel:'.foot.ok,.bz-opt.right',color:'var(--green)',once:1}],
+  ring:[{sel:'.opt.right .okey',color:'var(--green)'}],
+  after(from,to,root){
+    if(from.startsWith('2|lesson')){const p=from.split('|')[2].split('.');did=p}
+    if(to.startsWith('2|win'))root.querySelectorAll('.wstats b,.sum b,.bz-n,.bz-stats b').forEach((e,i)=>setTimeout(()=>e.isConnected&&!G.still()&&G.roll(e,'0'),260+i*110));
+    if(!to.startsWith('0|learn'))return;
+    // XP earned since the last look at the map flies up to the counter in an arc
+    const pill=root.querySelector('.s-xp'),got=lang0===S.lang?S.xp-xp0:0;xp0=S.xp;lang0=S.lang;
+    if(pill&&got>0&&!G.still()){const r=pill.getBoundingClientRect();if(r.bottom>0)for(let i=0;i<4;i++){const d=document.createElement('span');d.textContent='⚡';d.className='gl-over';d.style.cssText=`left:${r.left+4}px;top:${r.top+2}px;font-size:18px`;document.body.append(d);
+        const dx=innerWidth*.5-r.left+(i-1.5)*26,dy=innerHeight*.55-r.top;G.arc(d,dx,dy,520+i*90);setTimeout(()=>d.remove(),540+i*90)}
+      setTimeout(()=>{if(pill.isConnected){G.roll(pill,String(S.xp-got));G.squash(pill,2)}},560)}
+    if(did){const n=root.querySelector(`.node.done[data-u="${did[0]}"][data-l="${did[1]}"]`);did=null;if(n)setTimeout(()=>G.ringTick(n,'var(--green)',false),380)}
+    const g=(S.goal||30)<=todayXP();if(g&&!goal0){const r=root.querySelector('#gring');setTimeout(()=>r&&G.ringTick(r,'var(--green)',false),700)}goal0=g}
+});
+G.drag('.gpop','.gpop',()=>hideG())}
 </script>
 </body>
 </html>
