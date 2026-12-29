@@ -2180,10 +2180,13 @@ button.say#sp.playing::after{animation:aprog var(--dur,1.5s) linear forwards}
 .wwb{display:flex;align-items:center;gap:12px;width:100%;padding:4px 0 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .wwf{font-size:28px;line-height:1}.wwt{flex:1;min-width:0}.wwt b{display:block;font-size:16px;line-height:1.25}.wwt small{display:block;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wwb em{flex:none;max-width:104px;font-style:normal;font-size:14px;font-weight:700;line-height:1.2;text-align:center;padding:11px 13px;border-radius:12px;background:#138a57;color:#fff}
-.lprog{display:flex;align-items:center;gap:12px;padding:16px 0 4px}
-.lprog .bar{position:relative;height:18px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.lprog{display:flex;align-items:center;gap:16px;padding:18px 0 8px}
+.lprog .bar{position:relative;overflow:visible;margin-left:17px;margin-right:8px;height:16px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
 .lprog .bar i{min-width:0;background:linear-gradient(180deg,#3ecf8a,#1fa566)}
-.lprog .bar.seg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/var(--n) - 2px),var(--bg) calc(100%/var(--n) - 2px) calc(100%/var(--n)))}
+.lprog .bar i{position:relative;box-shadow:0 0 14px rgba(47,191,122,.35)}
+.lprog .bar i::after{content:"";position:absolute;left:8px;right:12px;top:3px;height:4px;border-radius:9px;background:rgba(255,255,255,.38)}
+.lpip{position:absolute;top:50%;width:34px;height:34px;right:-17px;margin-top:-17px;display:grid;place-items:center;border-radius:50%;background:#fbecd5;overflow:hidden;border:2px solid #2fbf7a;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.lpip .mas{display:grid;transform:none}.lpip .mas svg{width:27px;height:25px;animation:none}
 .lcount{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;font-size:20px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}.lcount small{font-size:15px;font-weight:600;color:var(--mute)}
 .lprog+.lhead{padding-top:6px;gap:8px}.lprog+.lhead .x{width:44px;height:44px}@media(max-width:380px){.lprog+.lhead{gap:6px}.lprog+.lhead .combo,.lprog+.lhead .fchip,.lprog+.lhead .boostchip{padding-left:7px;padding-right:7px}}.lprog+.lhead #mute{margin-left:auto}
 </style>
@@ -2539,7 +2542,7 @@ it:[
 {id:'part',w:['scelto','passati','pentito','rimasti','ritrasferita','ferito','raggiunte'],tt:'Past participles',p:'The past participle makes the perfect tense with <b>avere</b> or <b>essere</b>. With essere it agrees with the subject.',ex:['scegliere → <b>Ho scelto</b> = I chose','passare → <b>Sono passati</b> tre anni = Three years have passed','pentirsi → Sono <b>pentito</b> = I regret it']}]};
 
 /* lesson progress: its own full-width row, one segment per question, with a count */
-const lprog=()=>{const n=Math.max(1,L.total),d=Math.min(n,L.solved);return `<div class="lprog"><div class="bar${n<=24?' seg':''}" style="--n:${n}" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}"><i style="width:${d/n*100}%"></i></div><b class="lcount">${d}<small> of ${n}</small></b></div>`};
+const lprog=()=>{const n=Math.max(1,L.total),d=Math.min(n,L.solved);return `<div class="lprog"><div class="bar" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}"><i style="width:${d/n*100}%"><span class="lpip">${mascot(L.res==='ok'?'happy':'idle',30).replace('viewBox="0 -14 100 114"','viewBox="14 -10 76 68"').replace('overflow:visible','overflow:hidden')}</span></i></div><b class="lcount">${d}<small> of ${n}</small></b></div>`};
 function lesson(){hideG();
   if(L.hearts<=0)return out();
   if(L.i>=L.q.length)return win();
@@ -4847,7 +4850,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='29 Dec 2026 · v7.0';
+const BUILD='29 Dec 2026 · v7.1';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
