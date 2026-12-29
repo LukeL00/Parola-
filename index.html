@@ -20,6 +20,7 @@ icons:[{src:ic('iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlApw1AAACWFBMVEX88t/77tb7
 const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l)}catch(e){}})();
 </script>
 <title>Parola – language learning</title>
+<meta name="claude:search" content="Parola is a language learning app with short lessons, flashcards, spaced review, typing practice and a Blitz game. It covers Italian, French, German and other languages, and tracks streaks, XP and the words that need more work.">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* ==========================================================================
@@ -2179,6 +2180,12 @@ button.say#sp.playing::after{animation:aprog var(--dur,1.5s) linear forwards}
 .wwb{display:flex;align-items:center;gap:12px;width:100%;padding:4px 0 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .wwf{font-size:28px;line-height:1}.wwt{flex:1;min-width:0}.wwt b{display:block;font-size:16px;line-height:1.25}.wwt small{display:block;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wwb em{flex:none;max-width:104px;font-style:normal;font-size:14px;font-weight:700;line-height:1.2;text-align:center;padding:11px 13px;border-radius:12px;background:#138a57;color:#fff}
+.lprog{display:flex;align-items:center;gap:12px;padding:16px 0 4px}
+.lprog .bar{position:relative;height:18px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.lprog .bar i{min-width:0;background:linear-gradient(180deg,#3ecf8a,#1fa566)}
+.lprog .bar.seg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/var(--n) - 2px),var(--bg) calc(100%/var(--n) - 2px) calc(100%/var(--n)))}
+.lcount{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;font-size:20px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}.lcount small{font-size:15px;font-weight:600;color:var(--mute)}
+.lprog+.lhead{padding-top:6px;gap:8px}.lprog+.lhead .x{width:44px;height:44px}@media(max-width:380px){.lprog+.lhead{gap:6px}.lprog+.lhead .combo,.lprog+.lhead .fchip,.lprog+.lhead .boostchip{padding-left:7px;padding-right:7px}}.lprog+.lhead #mute{margin-left:auto}
 </style>
 </head>
 <body>
@@ -2531,16 +2538,18 @@ it:[
 {id:'slang',w:['raga','zola','vabbe'],tt:'Spoken shortcuts',p:'Italians shorten words in casual speech. Great with friends, too casual for formal writing.',ex:['<b>raga</b> = ragazzi (guys)','<b>zola</b> = gorgonzola','<b>vabbè</b> = va bene (OK / oh well)','<b>prof</b> = professore (teacher)']},
 {id:'part',w:['scelto','passati','pentito','rimasti','ritrasferita','ferito','raggiunte'],tt:'Past participles',p:'The past participle makes the perfect tense with <b>avere</b> or <b>essere</b>. With essere it agrees with the subject.',ex:['scegliere → <b>Ho scelto</b> = I chose','passare → <b>Sono passati</b> tre anni = Three years have passed','pentirsi → Sono <b>pentito</b> = I regret it']}]};
 
+/* lesson progress: its own full-width row, one segment per question, with a count */
+const lprog=()=>{const n=Math.max(1,L.total),d=Math.min(n,L.solved);return `<div class="lprog"><div class="bar${n<=24?' seg':''}" style="--n:${n}" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}"><i style="width:${d/n*100}%"></i></div><b class="lcount">${d}<small> of ${n}</small></b></div>`};
 function lesson(){hideG();
   if(L.hearts<=0)return out();
   if(L.i>=L.q.length)return win();
   const e=L.q[L.i];
   if(e.t==='tip'){
-    $.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" id="x" aria-label="Quit lesson">✕</button><div class="bar"><i style="width:0%"></i></div></div><div class="q">💡 Grammar tip</div><div class="tipc flip"><h2>${e.tt}</h2><p>${e.p}</p><ul>${e.ex.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="foot"><button class="go" id="tg">Got it</button></div></div>`;
+    $.innerHTML=`<div class="lesson">${lprog()}<div class="lhead"><button class="x" id="x" aria-label="Quit lesson">✕</button></div><div class="q">💡 Grammar tip</div><div class="tipc flip"><h2>${e.tt}</h2><p>${e.p}</p><ul>${e.ex.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="foot"><button class="go" id="tg">Got it</button></div></div>`;
     document.getElementById('x').onclick=()=>{if(confirm('Quit? Lesson progress will be lost.'))home()};
     document.getElementById('tg').onclick=()=>{S.tipsn=S.tipsn||{};S.tipsn[e.id]=(S.tipsn[e.id]||0)+1;save();L.i++;lesson()};return;
   }
-  let h=`<div class="lesson"><div class="lhead"><button class="x" id="x" aria-label="Quit lesson">✕</button><div class="bar"><i style="width:${L.solved/L.total*100}%"></i></div>${L.combo>=2?`<span class="combo">🔥 ${L.combo}${L.combo>=5?`<small>×${L.combo>=10?3:2}</small>`:''}</span>`:''}${boostOn()?'<span class="boostchip">2× XP</span>':''}${focusOn()?'<span class="fchip" title="Top 200 focus">🎯 Top 200</span>':''}</div><div class="q">${e.q}</div>${picFor(e)?`<div class="pic">${picFor(e)}</div>`:''}`;
+  let h=`<div class="lesson">${lprog()}<div class="lhead"><button class="x" id="x" aria-label="Quit lesson">✕</button>${L.combo>=2?`<span class="combo">🔥 ${L.combo}${L.combo>=5?`<small>×${L.combo>=10?3:2}</small>`:''}</span>`:''}${boostOn()?'<span class="boostchip">2× XP</span>':''}${focusOn()?'<span class="fchip" title="Top 200 focus">🎯 Top 200</span>':''}</div><div class="q">${e.q}</div>${picFor(e)?`<div class="pic">${picFor(e)}</div>`:''}`;
   if(e.t==='cloze')h+=`<div class="say cloze" style="cursor:default"><span>${gloss(e.pre)}<span class="blank">${L.res?esc(e.shown):L.sel?esc(L.sel):'&nbsp;'}</span>${gloss(e.post)}</span>${e.en?`<small style="display:block;font-size:15px;color:var(--mute);margin-top:6px">${esc(e.en)}</small>`:''}</div>`;
   if(e.t==='listen'&&L.mute)h+=`<div class="say" style="cursor:default;font-size:22px">${esc(e.say||e.speak)}</div>`;
   else if(e.t==='listen')h+=`<div class="audrow"><button class="say" id="sp">Play audio</button><button class="slowbtn" id="sps" aria-label="Play slowly" title="Slow playback">🐢</button></div>`;
@@ -4838,7 +4847,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='28 Dec 2026 · v6.9';
+const BUILD='29 Dec 2026 · v7.0';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -5763,11 +5772,11 @@ const kind=(a,b,root,old)=>{const[da,ta,sa]=a.split('|'),[db,tb,sb]=b.split('|')
   return tb==='type'?{t:'next',dir:1}:{t:'fade'}};
 let xp0=S.xp,lang0=S.lang,did=null,goal0=(S.goal||30)<=todayXP();
 const G=Glide({root:'#app',key,kind,
-  fixed:'.tabs,.comp',keep:['.lhead','.bz-hud','.tabs','.cpbar'],
+  fixed:'.tabs,.comp',keep:['.lprog','.lhead','.bz-hud','.tabs','.cpbar'],
   flat:'.lesson,.chat,.bz,.opts,.tiles,.pgrid,.bz-modes,.bz-opts,.bz-pairs,.bz-pcol,.path,#wl,.wstats,.cl',
   flip:[{sel:'.tile[data-t],.tile[data-b]',arc:true}],
   pop:'.opt.sel',
-  odo:['.s-xp','.s-fire','.pill','.top>.stat','.bz-score','.bz-combo','.combo','.tab .tc','.hgoal .ring b','.lhead>span:not([class])'],
+  odo:['.lcount','.s-xp','.s-fire','.pill','.top>.stat','.bz-score','.bz-combo','.combo','.tab .tc','.hgoal .ring b','.lhead>span:not([class])'],
   morph:['.go','.bz-tg b','.modal h2','#clplay'],beat:['.bz-cd'],
   grow:['.lesson .bar i','.cpbar i','.gbar i'],fill:['.gbar i','.ub i','.mbar i','.fbar i'],
   search:['#wq'],lists:['#msgs>.b','#wl>.wrow'],
