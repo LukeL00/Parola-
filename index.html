@@ -2425,6 +2425,7 @@ function sayBrowser(t,n,rate,langCode,onEnd){
   }catch(e){if(onEnd)onEnd();else warn('Speech is not supported in this app. Try opening Parola in Chrome.')}
 }
 function say0(t,n=0,slow=false,onEnd=null,langCode=null){
+  if(!t){if(onEnd)onEnd();return}
   const spoken=langCode?t:(SPK[t]||t);
   const baseRate=Math.max(0.65,Math.min(1.2,Number(LOC.rate)||0.9));
   const rate=slow==='fast'?Math.min(1.5,baseRate*1.45):slow?0.62:baseRate;
@@ -2543,6 +2544,8 @@ it:[
 
 /* lesson progress: its own full-width row, one segment per question, with a count */
 const lprog=()=>{const n=Math.max(1,L.total),d=Math.min(n,L.solved);return `<div class="lprog"><div class="bar" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${d}"><i style="width:${d/n*100}%"><span class="lpip">${mascot(L.res==='ok'?'happy':'idle',30).replace('viewBox="0 -14 100 114"','viewBox="14 -10 76 68"').replace('overflow:visible','overflow:hidden')}</span></i></div><b class="lcount">${d}<small> of ${n}</small></b></div>`};
+/* true when the answer choices are English ("What does … mean?", video questions): those are never read aloud */
+const enOpts=e=>e.t==='listen'||!!e.cw||!e.speak||/^What does [“"]/.test(e.q||'');
 function lesson(){hideG();
   if(L.hearts<=0)return out();
   if(L.i>=L.q.length)return win();
@@ -2581,7 +2584,7 @@ function lesson(){hideG();
   document.getElementById('x').onclick=()=>{if(confirm('Quit? Lesson progress will be lost.'))home()};
   const sp=document.getElementById('sp');if(sp){sp.onclick=()=>say(e.say||e.speak,0,e.spd||false);if(!L.res&&L.autoplay!==L.i){L.autoplay=L.i;say(e.say||e.speak,0,e.spd||false)}}
   const sps=document.getElementById('sps');if(sps)sps.onclick=()=>say(e.say||e.speak,0,true);
-  $.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{L.sel=b.dataset.o;if(e.t==='mc')say(L.sel);lesson()});
+  $.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{L.sel=b.dataset.o;if(e.t==='mc'&&!enOpts(e))say(L.sel);lesson()});
   if(e.t==='bank')bindDrag(e);
   
   const ti=document.getElementById('ti');
@@ -4850,7 +4853,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='29 Dec 2026 · v7.1';
+const BUILD='29 Dec 2026 · v7.2';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
