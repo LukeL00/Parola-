@@ -2327,12 +2327,33 @@ function sfx(ok){
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>s.toLowerCase().replace(/[.,!?¿¡]/g,'').replace(/\bthat\b/g,' ').replace(/\s+/g,' ').trim();
 let S={xp:0,streak:0,last:'',done:{},lang:'it',langs:{}};
-try{Object.assign(S,JSON.parse(localStorage.getItem('parola')||'{}'))}catch(e){}
+/* ---- safe saving: says so when progress can't be saved, keeps the last good copy, and sets a damaged save aside instead of overwriting it ---- */
+const SAFE=(()=>{let failed=false,hid=false,dlg=null;
+  const parse=t=>{try{const o=JSON.parse(t);return o&&typeof o==='object'&&!Array.isArray(o)?o:null}catch(e){return null}};
+  const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del=k=>{try{localStorage.removeItem(k)}catch(e){}};
+  const download=(name,text)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+  function bar(text,btn,fn,onX){if(dlg)dlg.remove();const d=dlg=document.createElement('div');d.id='savebar';d.setAttribute('role','alert');
+    d.style.cssText='position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:9999;max-width:520px;margin:0 auto;box-sizing:border-box;background:#8c2119;color:#fff;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;text-align:left;box-shadow:0 8px 28px rgba(0,0,0,.35)';
+    const p=document.createElement('div'),r=document.createElement('div');p.textContent=text;r.style.cssText='display:flex;gap:8px;margin-top:10px';
+    [[btn,fn,'background:#fff;color:#8c2119'],['Close',()=>{d.remove();if(dlg===d)dlg=null;onX&&onX()},'background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)']].forEach(([t,f,c])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;b.style.cssText='border:0;border-radius:10px;padding:10px 14px;min-height:44px;font:inherit;font-weight:700;cursor:pointer;'+c;r.appendChild(b)});
+    d.append(p,r);document.body.appendChild(d)}
+  return{download,get failed(){return failed},
+    read(k,app){const raw=get(k);if(!raw)return null;const o=parse(raw);if(o){if(raw.length<7e5)put(k+'-prev',raw);return o}
+      put(k+'-damaged',raw);const p=parse(get(k+'-prev')||'');
+      setTimeout(()=>bar(p?`Your saved ${app} progress was damaged, so ${app} went back to the copy from the time before. Anything since then may be missing.`:`Your saved ${app} progress was damaged and couldn't be opened. If you have a backup, restore it now.`,'Keep the damaged file',()=>download(k+'-damaged.txt',raw)),1200);
+      return p},
+    write(k,text,app,backup,elsewhere){let ok=put(k,text);if(!ok){del(k+'-prev');ok=put(k,text)}
+      if(ok){if(failed){failed=false;hid=false;if(dlg){dlg.remove();dlg=null}}}
+      else{const first=!failed;failed=true;if(first&&!hid&&!elsewhere)bar(`${app} can't save on this device right now, so new progress will be lost when you close it. Save a backup, then free up some space.`,'Save a backup',backup,()=>{hid=true})}
+      return ok}}})();
+Object.assign(S,SAFE.read('parola','Parola')||{});
 let SY='',ref=null,tm;
 const lg=x=>({...(x.langs||{}),[x.lang||'it']:{xp:x.xp||0,done:x.done||{},rev:x.rev||{}}});
 function mmax(a,b){const o={...(b||{})};for(const k in (a||{}))o[k]=Math.max(o[k]||0,a[k]||0);return o}
 function mxpl(a,b){const o={};for(const d of new Set([...Object.keys(a||{}),...Object.keys(b||{})]))o[d]=mmax((a||{})[d],(b||{})[d]);return o}
-const merge=(a,b)=>{const n=(a.last||'')>=(b.last||'')?a:b,A=lg(a),B=lg(b),M={};[...new Set([...Object.keys(A),...Object.keys(B)])].forEach(k=>{const x=A[k]||{},y=B[k]||{};M[k]={xp:Math.max(x.xp||0,y.xp||0),done:{...(x.done||{}),...(y.done||{})},rev:mrev(x.rev,y.rev)}});const cur=a.lang||'it',c=M[cur]||{xp:0,done:{},rev:{}};return{...b,...a,xpl:mxpl(a.xpl,b.xpl),outfits:[...new Set([...(a.outfits||['none']),...(b.outfits||[])])],gram:{...(b.gram||{}),...(a.gram||{})},xp:c.xp,streak:n.streak||0,last:n.last||'',done:c.done,rev:c.rev,lang:cur,langs:M,stories:{...(a.stories||{}),...(b.stories||{})},cards:mcards(a.cards,b.cards),cdir:a.cdir||b.cdir,goal:a.goal||b.goal,day:mday(a.day,b.day),tipsn:{...(b.tipsn||{}),...(a.tipsn||{})},boosted:{...(b.boosted||{}),...(a.boosted||{})},hist:mhist(a.hist,b.hist),bz:a.bz||b.bz,ach:{...(b.ach||{}),...(a.ach||{})},stat:mhist(a.stat,b.stat),freeze:Math.max(a.freeze||0,b.freeze||0),boost:Math.max(a.boost||0,b.boost||0),qd:mqd(a.qd,b.qd),mast:mcards(a.mast,b.mast)}};
+const mgram=(x={},y={})=>{const o={};for(const l of new Set([...Object.keys(x),...Object.keys(y)])){const A=x[l]||{},B=y[l]||{},M=o[l]={...A};for(const k in B)if(!M[k]||(B[k].n||0)>(M[k].n||0))M[k]=B[k]}return o};
+const mtexts=(x={},y={})=>{const o={};for(const l of new Set([...Object.keys(x),...Object.keys(y)])){const m=new Map();[...(x[l]||[]),...(y[l]||[])].forEach(t=>{const h=m.get(t.text);if(!h)m.set(t.text,{...t});else if(t.done)h.done=1});o[l]=[...m.values()].sort((a,b)=>String(b.d||'').localeCompare(String(a.d||''))).slice(0,20)}return o};
+const merge=(a,b)=>{const n=(a.last||'')>=(b.last||'')?a:b,A=lg(a),B=lg(b),M={};[...new Set([...Object.keys(A),...Object.keys(B)])].forEach(k=>{const x=A[k]||{},y=B[k]||{};M[k]={xp:Math.max(x.xp||0,y.xp||0),done:{...(x.done||{}),...(y.done||{})},rev:mrev(x.rev,y.rev)}});const cur=a.lang||'it',c=M[cur]||{xp:0,done:{},rev:{}};return{...b,...a,xpl:mxpl(a.xpl,b.xpl),outfits:[...new Set([...(a.outfits||['none']),...(b.outfits||[])])],gram:mgram(a.gram,b.gram),texts:mtexts(a.texts,b.texts),xp:c.xp,streak:n.streak||0,last:n.last||'',done:c.done,rev:c.rev,lang:cur,langs:M,stories:{...(a.stories||{}),...(b.stories||{})},cards:mcards(a.cards,b.cards),cdir:a.cdir||b.cdir,goal:a.goal||b.goal,day:mday(a.day,b.day),tipsn:{...(b.tipsn||{}),...(a.tipsn||{})},boosted:{...(b.boosted||{}),...(a.boosted||{})},hist:mhist(a.hist,b.hist),bz:a.bz||b.bz,ach:{...(b.ach||{}),...(a.ach||{})},stat:mhist(a.stat,b.stat),freeze:Math.max(a.freeze||0,b.freeze||0),boost:Math.max(a.boost||0,b.boost||0),qd:mqd(a.qd,b.qd),mast:mcards(a.mast,b.mast)}};
 const mqd=(x,y)=>!x?y:!y?x:x.d!==y.d?(x.d>y.d?x:y):{...x,chest:x.chest||y.chest,cnt:x.cnt||y.cnt,list:x.list.map((q,i)=>({...q,p:Math.max(q.p,((y.list||[])[i]||{}).p||0)}))};
 const mhist=(x={},y={})=>{const o={...x};for(const k in y)o[k]=Math.max(o[k]||0,y[k]||0);return o};
 const mday=(x,y)=>!x?y:!y?x:x.d>y.d?x:y.d>x.d?y:{d:x.d,xp:Math.max(x.xp||0,y.xp||0)};
@@ -2344,7 +2365,7 @@ const mcards=(x={},y={})=>{const o={};new Set([...Object.keys(x),...Object.keys(
 const mrev=(x={},y={})=>{const o={...x};for(const k in y)if(!o[k]||(y[k].t||0)>(o[k].t||0))o[k]=y[k];return o};
 const setSY=t=>{SY=t==='this device only'?'📱':t==='☁ synced'?'☁':t?'⚠':'';const e=document.getElementById('sy');if(e){e.textContent=SY;e.title=t}};
 const syncL=()=>{S.langs=S.langs||{};S.langs[S.lang||'it']={xp:S.xp,done:S.done,rev:S.rev}};
-const save=()=>{syncL();try{localStorage.setItem('parola',JSON.stringify(S))}catch(e){}if(ref){clearTimeout(tm);tm=setTimeout(()=>ref.set(JSON.parse(JSON.stringify(S))).then(()=>setSY('☁ synced')).catch(()=>setSY('☁ sync failed')),600)}};
+const save=()=>{syncL();const kept=SAFE.write('parola',JSON.stringify(S),'Parola',async()=>{if(await exportP())toast('💾','Backup saved','parola-progress.json')},ref&&SY==='☁');if(ref){clearTimeout(tm);tm=setTimeout(()=>ref.set(JSON.parse(JSON.stringify(S))).then(()=>setSY('☁ synced')).catch(()=>setSY('☁ sync failed')),600)}return kept};
 async function initSync(){try{const db=await claude.use('db'),us=await claude.use('user');const id=us&&await us.id();if(!db||!id){setSY('this device only');return}ref=db.doc('data/users/'+id+'/progress');const sn=await ref.get();if(sn.exists)S=merge(S,sn.data());save();setSY('☁ synced');if(!L&&TAB==='learn')home()}catch(e){ref=null;setSY('this device only')}}
 /* ---------- Local device settings (voices, neural TTS, BYO AI key — never synced) ---------- */
 let LOC={voices:{},rate:0.9,aiProv:'auto',aiKey:'',ttsProv:'browser',ttsKey:'',ttsVoice:'nova'};
@@ -2384,8 +2405,9 @@ function pickVoice(){
   }catch(e){VO=null}
 }
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
+let SAYN=0;
 function stopSay(){
-  clearTimeout(spT);clearTimeout(spR);
+  SAYN++;clearTimeout(spT);clearTimeout(spR);
   try{speechSynthesis.cancel()}catch(e){}
   try{if(AUD){AUD.pause();AUD.currentTime=0}}catch(e){}
 }
@@ -2430,10 +2452,11 @@ function say0(t,n=0,slow=false,onEnd=null,langCode=null){
   const baseRate=Math.max(0.65,Math.min(1.2,Number(LOC.rate)||0.9));
   const rate=slow==='fast'?Math.min(1.5,baseRate*1.45):slow?0.62:baseRate;
   stopSay();
-  const key=ttsKey();
+  const key=ttsKey(),my=SAYN;
   if(LOC.ttsProv==='openai'&&key&&!langCode){
     const ck=`oai|${LOC.ttsVoice||'nova'}|${S.lang}|${spoken}`;
     getAudCache(ck).then(async cached=>{
+      if(my!==SAYN)return;
       if(cached){playBlob(cached,slow==='fast'?1.4:slow?0.68:Math.min(1.25,baseRate/0.9),onEnd);return}
       try{
         const res=await fetch('https://api.openai.com/v1/audio/speech',{
@@ -2443,9 +2466,9 @@ function say0(t,n=0,slow=false,onEnd=null,langCode=null){
         });
         if(!res.ok)throw 0;
         const blob=await res.blob();
-        setAudCache(ck,blob);
+        setAudCache(ck,blob);if(my!==SAYN)return;
         playBlob(blob,slow==='fast'?1.4:slow?0.68:Math.min(1.25,baseRate/0.9),onEnd);
-      }catch(e){sayBrowser(spoken,n,rate,langCode,onEnd)}
+      }catch(e){if(my===SAYN)sayBrowser(spoken,n,rate,langCode,onEnd)}
     });
     return;
   }
@@ -3028,9 +3051,10 @@ async function importP(f){const m=document.getElementById('exm'),msg=t=>{if(m)m.
 async function exportP(){
   syncL();
   const data=JSON.stringify({app:'parola',version:1,exported:new Date().toISOString(),progress:S},null,2),m=document.getElementById('exm'),msg=t=>{if(m)m.textContent=t};
-  try{const d=await claude.use('downloads');if(d){await d.save({filename:'parola-progress.json',data});msg('Saved parola-progress.json');return}}catch(e){if(e&&e.code==='declined'){msg('Export cancelled.');return}}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='parola-progress.json';document.body.appendChild(a);a.click();a.remove();msg('Downloaded parola-progress.json');return}catch(e){}
-  try{await navigator.clipboard.writeText(data);msg('Copied your progress to the clipboard. Paste it into a text file to keep it.')}catch(e){msg('Export only works when Parola is open from claude.ai.')}
+  try{const d=await claude.use('downloads');if(d){await d.save({filename:'parola-progress.json',data});msg('Saved parola-progress.json');return true}}catch(e){if(e&&e.code==='declined'){msg('Export cancelled.');return false}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='parola-progress.json';document.body.appendChild(a);a.click();a.remove();msg('Downloaded parola-progress.json');return true}catch(e){}
+  try{await navigator.clipboard.writeText(data);msg('Copied your progress to the clipboard. Paste it into a text file to keep it.');return true}catch(e){msg('Export only works when Parola is open from claude.ai.')}
+  return false
 }
 const STORIES={it:[{t:'Un giorno a Firenze',p:[
 ['Mi chiamo Marco e vengo da Londra. Oggi prendo il primo treno per Firenze. Il treno è in ritardo di venti minuti, ma non sono triste.','My name is Marco and I come from London. Today I take the first train to Florence. The train is twenty minutes late, but I am not sad.'],
@@ -4285,6 +4309,11 @@ document.addEventListener('keydown',ev=>{if(!L||ev.metaKey||ev.ctrlKey||ev.altKe
   else if(ev.key==='Enter'){const b=document.getElementById(L.res?'nx':'ck');if(b&&!b.disabled){b.click();ev.preventDefault()}}});
 
 /* ---------- CSV / TSV (Anki) Deck Import & Export ---------- */
+/* is this the heading row of a word list? A language's own name (Deutsch, Italiano) is also a real word, so it counts only next to another heading */
+function deckHead(cols){const a=String(cols[0]||'').trim().toLowerCase(),b=String(cols[1]||'').trim().toLowerCase();
+  const names=Object.values(LANGS).map(l=>String(l.n).toLowerCase());
+  if(/^(front|word|words|term|phrase|vocabulary|vocab)$/.test(a)||names.includes(a))return true;
+  return /^(back|meaning|translation|definition|english|englisch|inglese|anglais|inglés|übersetzung|bedeutung|traduzione|traduction|traducción)$/.test(b)&&/^(deutsch|wort|wörter|vokabel|begriff|italiano|parola|français|mot|español|palabra|português|palavra|english)$/.test(a)}
 async function importDeckFile(file){
   const raw=await file.text();
   const lines=raw.split(/\r?\n/).filter(l=>l.trim()&&!l.startsWith('#'));
@@ -4299,7 +4328,7 @@ async function importDeckFile(file){
   };
   lines.forEach((l,idx)=>{
     const cols=splitRow(l).map(strip);
-    if(idx===0&&/^(front|word|term|italian|french|spanish)$/i.test(cols[0]))return;
+    if(idx===0&&deckHead(cols))return;
     const f=cols[0],b=cols[1]||'';if(!f)return;
     const id=fold(f);if(!id)return;
     const ex=cols[2]?[cols[2],cols[3]||'']:null;
@@ -4323,7 +4352,7 @@ function exportDeckTSV(){
 }
 
 /* ---------- Hands-Free Shadowing / Commute Mode ---------- */
-let SH=null,SH_T=null,WAKE=null;
+let SH=null,SH_T=null,SH_W=null,SH_N=0,WAKE=null;
 async function lockScreen(on){
   try{
     if(on&&navigator.wakeLock){WAKE=await navigator.wakeLock.request('screen')}
@@ -4331,7 +4360,7 @@ async function lockScreen(on){
   }catch(e){}
 }
 function stopShadow(){
-  clearTimeout(SH_T);SH_T=null;stopSay();lockScreen(false);
+  SH_N++;clearTimeout(SH_T);clearTimeout(SH_W);SH_T=null;stopSay();lockScreen(false);
 }
 function shadowMode(opts){
   stopShadow();hideG();L=null;TAB='cards';CS=null;
@@ -4386,13 +4415,21 @@ function renderShadow(){
   document.getElementById('shen').onclick=()=>{SH.enAudio=!SH.enAudio;renderShadow()};
   document.getElementById('shwk').onclick=()=>{shadowMode({weakOnly:!SH.weakOnly,slow:SH.slow,enAudio:SH.enAudio})};
 }
+/* say something, then carry on. If the voice never reports that it finished, carry on anyway instead of stopping there */
+function shSay(t,slow,next,lc){
+  const my=++SH_N;clearTimeout(SH_W);
+  const go=()=>{if(my!==SH_N)return;SH_N++;clearTimeout(SH_W);next()};
+  const cloud=LOC.ttsProv==='openai'&&ttsKey()&&!lc,rate=slow?.62:Math.max(.65,Math.min(1.2,Number(LOC.rate)||.9));
+  SH_W=setTimeout(()=>{if(my!==SH_N)return;stopSay();go()},(cloud?14000:5000)+String(SPK[t]||t).length*(String(S.lang)==='zh'||S.lang==='yue'?420:170)/rate);
+  say(t,0,slow,go,lc);
+}
 function runShadowStep(){
   if(!SH||!SH.playing)return;
   clearTimeout(SH_T);
   const c=SH.list[SH.i],snap=SH;
   renderShadow();
   if(SH.step==='word'){
-    say(c.f,0,SH.slow,()=>{
+    shSay(c.f,SH.slow,()=>{
       if(SH!==snap||!SH.playing)return;
       SH_T=setTimeout(()=>{
         if(SH!==snap||!SH.playing)return;
@@ -4402,7 +4439,7 @@ function runShadowStep(){
       },1700);
     });
   }else if(SH.step==='ex'){
-    say(c.ex[0],0,SH.slow,()=>{
+    shSay(c.ex[0],SH.slow,()=>{
       if(SH!==snap||!SH.playing)return;
       SH_T=setTimeout(()=>{
         if(SH!==snap||!SH.playing)return;
@@ -4412,7 +4449,7 @@ function runShadowStep(){
       },2400);
     });
   }else if(SH.step==='en'){
-    say(short(c.b),0,false,()=>{
+    shSay(short(c.b),false,()=>{
       if(SH!==snap||!SH.playing)return;
       SH_T=setTimeout(()=>{
         if(SH!==snap||!SH.playing)return;
@@ -4656,10 +4693,10 @@ const LEXK=()=>{if(LEXK.l!==S.lang){LEXK.l=S.lang;LEXK.s=new Set(ALL.map(w=>fold
 function markUnknown(){const D=CD(),K=LEXK();let n=0;const seen=new Set();document.querySelectorAll('.rdtext .gw').forEach(g=>{const w=fold(clean(g.dataset.w));if(!w)return;if(D[w]&&!D[w].del){g.classList.add('mine');return}if(K.has(w)||w.length<3)return;g.classList.add('unk');if(!seen.has(w)){seen.add(w);n++}});const s=document.getElementById('rdstat');if(s)s.textContent=n?`${n} word${n===1?'':'s'} not in your cards yet · tap to look up and save`:'Every word here is in your cards 🎉'}
 /* ---- words saved in Lettura (same phone, same github.io address) wait in localStorage 'lettura-outbox' and become cards here ---- */
 const hzCards=()=>{for(const c of Object.values((S.cards||{}).zh||{}))if(c&&c.hz)SPK[c.f]=c.hz};
-function fromLettura(){let q;try{q=JSON.parse(localStorage.getItem('lettura-outbox')||'[]');localStorage.removeItem('lettura-outbox')}catch(e){return}if(!Array.isArray(q)||!q.length)return;
+function fromLettura(){let q;try{q=JSON.parse(localStorage.getItem('lettura-outbox')||'[]')}catch(e){return}const clear=()=>{try{localStorage.removeItem('lettura-outbox')}catch(e){}};if(!Array.isArray(q)||!q.length)return;
   const now=Date.now();let n=0;S.cards=S.cards||{};q.forEach((x,i)=>{if(!x||typeof x.w!=='string'||!x.m||!LANGS[x.l])return;const zh=x.l==='zh',f=(zh?x.py:x.w)||'',id=fold(f);if(!id)return;const D=S.cards[x.l]=S.cards[x.l]||{};if(D[id]&&!D[id].del)return;
     const c=zh?'':String(x.c||'').trim(),ex=c&&c.length<=160&&fold(c).includes(id)?[c,'']:null;D[id]={f,b:String(x.m).slice(0,120),iv:0,ef:2.5,reps:0,due:now,t:now,add:now+i,...(ex?{ex}:{}),...(zh?{hz:x.w}:{})};n++});
-  if(!n)return;hzCards();GD=null;save();toast('📖',n===1?'1 word from Lettura':n+' words from Lettura','Added to your cards')}
+  if(!n)return clear();hzCards();GD=null;if(save())clear();toast('📖',n===1?'1 word from Lettura':n+' words from Lettura','Added to your cards')}
 setTimeout(()=>{try{hzCards();fromLettura()}catch(e){}},1500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{fromLettura()}catch(e){}});
 async function saveWord(w,meaning,ctx){const D=CD(),id=fold(w);if(D[id]&&!D[id].del)return false;const n=Date.now();let ex=null;if(ctx){const sent=String(ctx).split(/(?<=[.!?…])\s+/).find(x=>fold(x).includes(id));if(sent&&sent.length<=160)ex=[sent.trim(),'']}
@@ -4937,7 +4974,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='30 Dec 2026 · v7.5';
+const BUILD='30 Dec 2026 · v7.6';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -5163,7 +5200,7 @@ function reviewed(c,ok,strong){if(!c||c.del)return;const isNew=!c.reps,due=isDue
   if(!c)return;L.rvd=L.rvd||{};const k=fold(w);if(ok&&L.rvd[k])return;if(ok)L.rvd[k]=1;reviewed(c,ok,e.t==='type'||e.t==='cloze')}catch(x){}}}
 /* ---- keep progress safe in the home-screen app, where it only lives on this phone ---- */
 if(!onClaude()){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
-{const _x=exportP;exportP=async function(){const r=await _x();LOC.bk=Date.now();saveLoc();return r}}
+{const _x=exportP;exportP=async function(){const r=await _x();if(r){LOC.bk=Date.now();saveLoc()}return r}}
 function backupHTML(){if(onClaude()||totXP()<200||(LOC.bkSnooze||0)>Date.now()||Date.now()-(LOC.bk||0)<30*DAY)return '';
   return `<div class="wid bkw"><b>💾 Back up your progress</b><p>${LOC.bk?'It’s been a month since your last backup.':'In this version your progress is saved only on this phone.'} A backup file keeps your XP, streak and words safe.</p><div><button class="stog" id="bkgo">Save a backup</button><button class="reset" id="bkno" style="margin:0">Later</button></div></div>`}
 {const _h=home;home=function(){_h();try{const x=backupHTML(),hero=document.querySelector('.hero');if(x&&hero){hero.insertAdjacentHTML('afterend',x);document.getElementById('bkgo').onclick=async()=>{await exportP();home()};document.getElementById('bkno').onclick=()=>{LOC.bkSnooze=Date.now()+7*DAY;saveLoc();home()}}}catch(e){}}}
