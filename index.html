@@ -2496,7 +2496,7 @@ const GREET={it:['Buongiorno','Buon pomeriggio','Buonasera'],fr:['Bonjour','Bon 
 const GSPK={'Dobroe utro':'Доброе утро','Dobryy den':'Добрый день','Dobryy vecher':'Добрый вечер','Zǎo shang hǎo':'早上好','Xià wǔ hǎo':'下午好','Wǎn shang hǎo':'晚上好','Zou2 san4':'早晨','Ng5 on1':'午安','Maan5 on1':'晚安','Suprabhaat':'सुप्रभात','Namaste':'नमस्ते','Shubh sandhya':'शुभ संध्या'};
 function greet(){const h=new Date().getHours(),G=GREET[S.lang]||GREET.it;return G[h<12?0:h<18?1:2]}
 const UICON=[['greet','👋'],['food','🍽️'],['people','🧑‍🤝‍🧑'],['family','👪'],['travel','🧳'],['daily','🏠'],['feel','💭'],['number','🔢'],['core','🧩'],['my words','🗂️'],['week','🗓️'],['shop','🛍️'],['work','💼']];
-const unitIcon=u=>{const n=String(u.n).toLowerCase();if(u.my)return '🗂️';const m=UICON.find(x=>n.includes(x[0]));return m?m[1]:'📘'};
+const unitIcon=u=>{const n=String(u.n).toLowerCase();if(u.my)return u.src?'🎬':'🗂️';const m=UICON.find(x=>n.includes(x[0]));return m?m[1]:'📘'};
 function statsHTML(){return `<span class="stats"><span class="s-fire" title="Day streak">🔥 ${S.streak}${S.freeze?`<span class="s-frz" title="Streak freezes">🧊${S.freeze}</span>`:''}</span><span class="s-xp" title="Total XP in ${LN()}">⚡ ${S.xp}</span><span class="s-lv" title="Level">Lv ${lvOf(totXP())}</span></span>`}
 function distract(correct,idx){return sh(ALL.filter(w=>w[idx]!==correct[idx])).slice(0,3).map(w=>w[idx])}
 function start(ui,li){
@@ -2555,7 +2555,7 @@ function lesson(){hideG();
     document.getElementById('x').onclick=()=>{if(confirm('Quit? Lesson progress will be lost.'))home()};
     document.getElementById('tg').onclick=()=>{S.tipsn=S.tipsn||{};S.tipsn[e.id]=(S.tipsn[e.id]||0)+1;save();L.i++;lesson()};return;
   }
-  let h=`<div class="lesson">${lprog()}<div class="lhead"><button class="x" id="x" aria-label="Quit lesson">✕</button>${L.combo>=2?`<span class="combo">🔥 ${L.combo}${L.combo>=5?`<small>×${L.combo>=10?3:2}</small>`:''}</span>`:''}${boostOn()?'<span class="boostchip">2× XP</span>':''}${focusOn()?'<span class="fchip" title="Top 200 focus">🎯 Top 200</span>':''}</div><div class="q">${e.q}</div>${picFor(e)?`<div class="pic">${picFor(e)}</div>`:''}`;
+  let h=`<div class="lesson">${lprog()}<div class="lhead"><button class="x" id="x" aria-label="Quit lesson">✕</button>${L.combo>=2?`<span class="combo">🔥 ${L.combo}${L.combo>=5?`<small>×${L.combo>=10?3:2}</small>`:''}</span>`:''}${boostOn()?'<span class="boostchip">2× XP</span>':''}${focusOn()?'<span class="fchip" title="Top 200 focus">🎯 Top 200</span>':''}${!L.ses&&!L.rev&&U[L.ui]&&U[L.ui].src?`<span class="fchip" title="Words from your ${escA(U[L.ui].src)} video">🎬 ${esc(U[L.ui].src)}</span>`:''}</div><div class="q">${e.q}</div>${picFor(e)?`<div class="pic">${picFor(e)}</div>`:''}`;
   if(e.t==='cloze')h+=`<div class="say cloze" style="cursor:default"><span>${gloss(e.pre)}<span class="blank">${L.res?esc(e.shown):L.sel?esc(L.sel):'&nbsp;'}</span>${gloss(e.post)}</span>${e.en?`<small style="display:block;font-size:15px;color:var(--mute);margin-top:6px">${esc(e.en)}</small>`:''}</div>`;
   if(e.t==='listen'&&L.mute)h+=`<div class="say" style="cursor:default;font-size:22px">${esc(e.say||e.speak)}</div>`;
   else if(e.t==='listen')h+=`<div class="audrow"><button class="say" id="sp">Play audio</button><button class="slowbtn" id="sps" aria-label="Play slowly" title="Slow playback">🐢</button></div>`;
@@ -3155,7 +3155,7 @@ auf dem Weg nach Hause = on the way home >> Auf dem Weg nach Hause kaufe ich Gem
 der Markt = the market >> Der Markt ist auf dem Weg nach Hause. >> The market is on the way home.
 das Gemüse = the vegetables >> Ich kaufe frisches Gemüse für das Abendessen. >> I buy fresh vegetables for dinner.
 das Abendessen = the dinner >> Danach koche ich das Abendessen. >> After that I cook dinner.
-das Bett = the bed >> Ich gehe früh ins Bett. >> I go to bed early.`]],
+das Bett = the bed >> Ich gehe früh ins Bett. >> I go to bed early.`,'Berlin vlog']],
 it:[
 ['2026-10-15',`vittima = victim >> La vittima ha chiamato la polizia. >> The victim called the police.
 facci = make us / let us (e.g. facci sapere = let us know) >> Facci sapere quando arrivi! >> Let us know when you arrive!
@@ -3700,15 +3700,20 @@ function applyBoosts(){const B=BOOST[S.lang];if(!B)return;const D=CD();S.boosted
   if(ch)save()}
 const needsFresh=(c,P)=>!P.has(fold(c.f))||(c.boostAt&&!((c.prAt||0)>c.boostAt));
 /* ---------- My words: card deck turned into lesson units ---------- */
+/* a SEED list can carry a third item: the name of the video its words came from. Those words get their own units, named after the video */
+function seedSrc(){const m={};(SEED[S.lang]||[]).forEach(([day,list,src])=>{if(!src)return;const t0=Date.parse(day.length>10?day+':00Z':day+'T12:00:00Z');list.split('\n').forEach((x,i)=>{m[fold(x.split(' >> ')[0].split(' = ')[0])]=[src,t0+i]})});return m}
 function myUnits(){
-  const cs=Object.values((S.cards||{})[S.lang]||{}).filter(c=>!c.del&&c.b).sort((a,b)=>(a.add||a.t||0)-(b.add||b.t||0)).map(c=>[c.f,c.b,c.ex]);
+  const SR=seedSrc(),cs=Object.values((S.cards||{})[S.lang]||{}).filter(c=>!c.del&&c.b).sort((a,b)=>(a.add||a.t||0)-(b.add||b.t||0)).map(c=>{const v=SR[fold(c.f)];return [c.f,c.b,c.ex,v&&v[1]===c.add?v[0]:'']});
   if(cs.length<4)return [];
-  const out=[];
-  for(let i=0;i<cs.length;i+=12){
-    const w=cs.slice(i,i+12),real=w.length;let k=0;
-    while(w.length%4){w.push(i>0?cs[k%i]:w[k]);k++}
+  const out=[],cnt={};
+  for(let i=0;i<cs.length;){
+    const src=cs[i][3];let e=i;while(e<cs.length&&e-i<12&&cs[e][3]===src)e++;
+    const w=cs.slice(i,e),real=w.length,rest=i>0?cs.slice(0,i):real>=4?w.slice():cs.slice(e);let k=0;
+    while(w.length%4){w.push(rest[k%rest.length]);k++}
     const s=[];for(let li=0;li<w.length/4;li++){const ex=w.slice(li*4,li*4+4).map(x=>x[2]).filter(Boolean);s.push(ex[0]||null,ex[1]||null)}
-    out.push({n:'My words '+(i/12+1),c:'#8b5cf6',w:w.map(x=>[x[0],x[1],x[2]]),s,key:'my'+(i/12),my:1,real});
+    cnt[src]=(cnt[src]||0)+1;
+    out.push({n:(src||'My words')+' '+cnt[src],src,c:'#8b5cf6',w:w.map(x=>[x[0],x[1],x[2]]),s,key:'my'+out.length,my:1,real});
+    i=e;
   }
   return out;
 }
@@ -4430,7 +4435,7 @@ let LY=0;addEventListener('scroll',()=>{LY=scrollY},{passive:true});
 
 /* ---- map: every unit is a stop on a journey ---- */
 const CITIES={it:'Milano🏙️|Venezia🚤|Verona💕|Bologna🍝|Firenze⛪|Pisa🗼|Siena🐎|Roma🏛️|Napoli🍕|Amalfi🍋|Bari⛵|Palermo🌋',fr:'Paris🗼|Lille🧇|Strasbourg🥨|Annecy🏔️|Lyon🦁|Avignon🌉|Marseille⛵|Nice🌴|Bordeaux🍷|Mont-Saint-Michel🏰|Nantes🐘|Rouen⛪',es:'Madrid🏛️|Toledo⚔️|Barcelona🎨|Valencia🥘|Granada🕌|Sevilla💃|Málaga🏖️|Salamanca📚|Bilbao🎭|San Sebastián🍤|Santiago⛪|Ibiza🌅',tr:'İstanbul🕌|Kapadokya🎈|İzmir⛵|Antalya🏖️|Efes🏛️|Ankara🏙️|Pamukkale♨️|Trabzon🍵',pt:'Rio de Janeiro🏖️|São Paulo🏙️|Paraty⛵|Ouro Preto⛪|Brasília🏛️|Salvador🥁|Recife🎭|Fortaleza🌴|Manaus🌳|Foz do Iguaçu💦|Florianópolis🏄|Lisboa🚋',de:'Berlin🐻|Hamburg⚓|Köln⛪|Heidelberg🏰|München🍺|Neuschwanstein🏰|Dresden🎻|Leipzig📚|Frankfurt🏦|Bremen🐓|Nürnberg🏰|Stuttgart🚗|Wien🎡|Salzburg🎼|Zürich⛰️|Düsseldorf🛍️|Rostock🌊',ru:'Москва🏰|Санкт-Петербург⛲|Казань🕌|Сочи🏖️|Байкал🏞️|Владивосток⚓',lt:'Vilnius🏰|Trakai🛶|Kaunas⛪|Šiauliai✝️|Klaipėda⚓|Nida🏖️|Palanga🌅',zh:'Běijīng🏯|Shànghǎi🌆|Xī\'ān🗿|Chéngdū🐼|Guìlín⛰️|Hángzhōu🍵',yue:'Central🏙️|Tsim Sha Tsui🌃|Mong Kok🛍️|Lantau🗿|Stanley⛵|Sai Kung🏝️',hi:'Dilli🕌|Agra🕍|Jaipur🏰|Varanasi🪔|Mumbai🌆|Goa🏖️|Rishikesh🧘|Kolkata🚋'};
-function cityFor(ui){const u=U[ui];if(u&&u.my)return['Your words','🗂️'];const list=(CITIES[S.lang]||CITIES.it).split('|');const nonMy=U.slice(0,ui+1).filter(x=>!x.my).length-1;const c=list[nonMy%list.length];const m=c.match(/^(.*?)(\p{Extended_Pictographic}.*)$/u);return m?[m[1],m[2]]:[c,'📍']}
+function cityFor(ui){const u=U[ui];if(u&&u.my)return u.src?[u.src,'🎬']:['Your words','🗂️'];const list=(CITIES[S.lang]||CITIES.it).split('|');const nonMy=U.slice(0,ui+1).filter(x=>!x.my).length-1;const c=list[nonMy%list.length];const m=c.match(/^(.*?)(\p{Extended_Pictographic}.*)$/u);return m?[m[1],m[2]]:[c,'📍']}
 
 /* ---- league against yourself ---- */
 function weekStart(off){const d=new Date();const day=(d.getUTCDay()+6)%7;d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-day-7*(off||0));return d}
@@ -4731,7 +4736,7 @@ function home(){
   U.forEach((u,ui)=>{
     if(u.tmp)return;
     const nl=Math.ceil(u.w.length/4),dn=[...Array(nl).keys()].filter(li=>S.done[lessonKey(ui,li)]).length,all=dn===nl,ok0=u.key||ui,lk=!all&&!unlocked(ui,0),mc=(u.my&&!all&&!(curMy&&curMy.split('-')[0]==ui))||(!all&&myc.length>=30&&!u.my&&!(cur&&cur.split('-')[0]==ui)),open=(!all&&!lk&&!mc)||UOPEN[ok0],cy=cityFor(ui);
-    p+=`<div class="unit${all?' udone':''}${lk?' ulock':''}${mc?' udone':''}" ${all||lk||mc?`data-uo="${ok0}" role="button" tabindex="0" aria-expanded="${!!open}"`:''} style="background:${u.c};--uc:${u.c}"><span class="uic">${u.my?'🗂️':cy[1]}</span><span class="ut"><b>${u.my?'':esc(cy[0])+' · '}${esc(u.n)}</b>${all?'':`<small>Unit ${ui+1} · ${u.real||u.w.length} words · ${nl} lessons</small>`}</span><span class="up">${mc?`${dn}/${nl} ${open?'▴':'▾'}`:lk?`🔒 ${open?'▴':'▾'}`:all?`✓ ${open?'▴':'▾'}`:`${dn}/${nl}<span class="ub"><i style="width:${dn/nl*100}%"></i></span>`}</span></div>`;
+    p+=`<div class="unit${all?' udone':''}${lk?' ulock':''}${mc?' udone':''}" ${all||lk||mc?`data-uo="${ok0}" role="button" tabindex="0" aria-expanded="${!!open}"`:''} style="background:${u.c};--uc:${u.c}"><span class="uic">${u.my?(u.src?'🎬':'🗂️'):cy[1]}</span><span class="ut"><b>${u.my?'':esc(cy[0])+' · '}${esc(u.n)}</b>${all?'':`<small>${u.src?'From your video':'Unit '+(ui+1)} · ${u.real||u.w.length} words · ${nl} lessons</small>`}</span><span class="up">${mc?`${dn}/${nl} ${open?'▴':'▾'}`:lk?`🔒 ${open?'▴':'▾'}`:all?`✓ ${open?'▴':'▾'}`:`${dn}/${nl}<span class="ub"><i style="width:${dn/nl*100}%"></i></span>`}</span></div>`;
     if(!open)return;
     p+=`<div class="path map">`;
     for(let li=0;li<u.w.length/4;li++){
@@ -4890,7 +4895,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='30 Dec 2026 · v7.3';
+const BUILD='30 Dec 2026 · v7.4';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
