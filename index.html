@@ -2189,6 +2189,11 @@ button.say#sp.playing::after{animation:aprog var(--dur,1.5s) linear forwards}
 .lpip .mas{display:grid;transform:none}.lpip .mas svg{width:27px;height:25px;animation:none}
 .lcount{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;font-size:20px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}.lcount small{font-size:15px;font-weight:600;color:var(--mute)}
 .lprog+.lhead{padding-top:6px;gap:8px}.lprog+.lhead .x{width:44px;height:44px}@media(max-width:380px){.lprog+.lhead{gap:6px}.lprog+.lhead .combo,.lprog+.lhead .fchip,.lprog+.lhead .boostchip{padding-left:7px;padding-right:7px}}.lprog+.lhead #mute{margin-left:auto}
+.bz-src{margin:0 0 4px}.bz-srch{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 8px}
+.bz-srcs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.bz-srcb{flex:none;max-width:100%;display:flex;align-items:center;gap:7px;min-height:48px;padding:0 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+.bz-srcb small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.bz-srcb.on{background:#138a57;border-color:#138a57;color:#fff}.bz-srcb.on small{color:rgba(255,255,255,.85)}
+.vblz{display:block;width:calc(100% - 36px);min-height:48px;margin:14px 18px 2px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -2846,8 +2851,10 @@ function chat(){
 }
 const RN=()=>Object.values(S.rev||{}).filter(x=>x.box<99).length;
 const fold=s=>s.toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,!?¿¡'’]/g,'').replace(/\s+/g,' ').trim();
+/* the card in your own deck, even while Top 200 is in focus (your deck is filled first if it has not been yet) */
+function ownCard(word){const k=fold(word),d=()=>((S.cards||{})[S.lang]||{})[k];if(!d()&&focusOn()){const f=S.focus=S.focus||{},was=f[S.lang];f[S.lang]=0;try{seedCards()}finally{if(was==null)delete f[S.lang];else f[S.lang]=was;GD=null}}return d()}
 function syncCardMiss(word){
-  const c=CD()[fold(word)];
+  const c=CD()[fold(word)]||ownCard(word);
   if(c&&!c.del){c.due=Date.now();c.iv=Math.min(c.iv||0,1);c.lapses=(c.lapses||0)+1;c.miss=(c.miss||0)+1;c.t=Date.now()}
 }
 function miss(e){let o;if(e.t==='bank')o={k:'s',it:e.speak,en:e.flag==='🇬🇧'?e.prompt:e.a};else if(e.t==='type'&&e.en)o={k:'s',it:e.a,en:e.en};else if(e.t==='mc'||e.t==='listen'||e.t==='type'||e.t==='cloze'){const it=e.t==='listen'?e.speak:e.a,w=ALL.find(x=>x[0]===it);if(!w)return;o={k:'w',it:w[0],en:w[1]}}else return;S.rev=S.rev||{};S.rev[o.it]={...o,box:0,t:Date.now()};if(o.k==='w')syncCardMiss(o.it);save()}
@@ -3927,6 +3934,12 @@ function grade(g){const id=CS.q.shift(),c=CD()[id],r=sched(c,g);if(!CS.seen)CS.s
   CS.cur=null;save();card()}
 document.addEventListener('keydown',e=>{if(!CS||TAB!=='cards'||e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;if(!CS.show&&(e.key===' '||e.key==='Enter')){e.preventDefault();CS.show=true;card()}else if(CS.show&&'1234'.includes(e.key))grade(+e.key-1)});
 /* ---------- Play tab: Parola Blitz, 60-second games on your own card deck ---------- */
+/* word sets you can play on their own: one per video, whatever the Top 200 focus says. Pip's stories count too */
+function videoSets(){const M=new Map(),own=(S.cards||{})[S.lang]||{},add=(id,ic,f,b,ex)=>{const c=own[fold(f)];if(c&&c.del)return;if(!M.has(id))M.set(id,{id,ic,w:[]});const o=M.get(id);if(!o.w.some(x=>fold(x.f)===fold(f)))o.w.push({f:c?c.f:f,b:c&&c.b?c.b:b,ex:c&&c.ex&&c.ex[0]?c.ex:ex})};
+  (SEED[S.lang]||[]).forEach(([,list,src])=>{if(src)list.split('\n').forEach(l=>{const [fb,x,y]=l.split(' >> '),i=fb.indexOf(' = ');if(i>0)add(src,'🎬',fb.slice(0,i).trim(),fb.slice(i+3).trim(),[x||'',y||''])})});
+  (CLIPS[S.lang]||[]).forEach(c=>c.k.forEach(k=>{const l=c.l[k[2]]||{};add(c.t,'🦜',k[0],k[1],[l.t||'',l.e||''])}));
+  return [...M.values()].filter(v=>v.w.length>=4)}
+function videoBlitz(id){S.bz=S.bz||{};S.bz.set=S.bz.set||{};S.bz.set[S.lang]=id;save();scrollTo(0,0);blitzTab()}
 const blitzTab=(()=>{
   const MODES={
     blitz:{n:'Blitz',c:'var(--red)',ic:'60',d:'See the word, pick the meaning. Each hit adds a second.'},
@@ -3935,10 +3948,12 @@ const blitzTab=(()=>{
   };
   const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-  const BZ=()=>{S.bz=S.bz||{};S.bz.opt=S.bz.opt||{voice:true,sfx:true};S.bz.best=S.bz.best||{};S.bz.weak=S.bz.weak||{};S.bz.best[S.lang]=S.bz.best[S.lang]||{};S.bz.weak[S.lang]=S.bz.weak[S.lang]||{};return S.bz};
+  const BZ=()=>{S.bz=S.bz||{};S.bz.opt=S.bz.opt||{voice:true,sfx:true};S.bz.best=S.bz.best||{};S.bz.weak=S.bz.weak||{};S.bz.best[S.lang]=S.bz.best[S.lang]||{};S.bz.weak[S.lang]=S.bz.weak[S.lang]||{};S.bz.set=S.bz.set||{};return S.bz};
+  const curSet=()=>{const id=BZ().set[S.lang];return id?videoSets().find(v=>v.id===id)||null:null};
+  const bestKey=m=>{const v=curSet();return v?m+'@'+v.id:m};
   const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   function words(){
-    return live().filter(c=>c.f&&c.b).map(c=>{
+    const v=curSet();return (v?v.w:live()).filter(c=>c.f&&c.b).map(c=>{
       const ex=Array.isArray(c.ex)?c.ex:[];let gap='';
       if(ex[0]){try{const m=new RegExp('(^|[^\\p{L}])('+reEsc(c.f)+')(?![\\p{L}])','iu').exec(ex[0]);if(m){const st=m.index+m[1].length;gap=ex[0].slice(0,st)+'___'+ex[0].slice(st+m[2].length)}}catch(e){}}
       return [c.f,short(c.b),c.b,ex[0]||'',ex[1]||'',gap];
@@ -3978,16 +3993,17 @@ const blitzTab=(()=>{
   }
   function menu(){
     clearInterval(tick);G=null;stop();TAB='play';L=null;rebuildMy();loadClips();
-    const bz=BZ(),best=bz.best[S.lang],W0=words(),nb=W0.filter(w=>w[5]).length,nWeak=Object.values(bz.weak[S.lang]).filter(v=>v>0).length;
+    const bz=BZ(),best=bz.best[S.lang],sets=videoSets(),vs=curSet(),W0=words(),nb=W0.filter(w=>w[5]).length,nWeak=Object.values(bz.weak[S.lang]).filter(v=>v>0).length;
     const ok={blitz:W0.length>=4,coppie:W0.length>=5,buco:nb>=4};
     $.innerHTML=`<div class="top"><span class="logo">${flagBtn()}Play</span><span class="pill" title="Total XP">⚡ ${S.xp}</span></div>
     <div class="bz">
-      <p class="bz-sub">60-second games on the ${W0.length} ${LN()} words in your Cards deck. Missed words go into Review.</p>
+      ${sets.length?`<div class="bz-src"><div class="bz-srch">Which words?</div><div class="bz-srcs" role="group" aria-label="Which words to play">${[{id:'',ic:focusOn()?'🎯':'🗂️',t:focusOn()?'Top 200':'All my words',n:live().length},...sets.slice().reverse().map(v=>({id:v.id,ic:v.ic,t:v.id,n:v.w.length}))].map(o=>`<button class="bz-srcb${(vs?vs.id:'')===o.id?' on':''}" data-src="${E(o.id)}" aria-pressed="${(vs?vs.id:'')===o.id}"><span>${o.ic}</span><b>${E(o.t)}</b><small>${o.n}</small></button>`).join('')}</div></div>`:''}
+      <p class="bz-sub">${vs?`60-second games on the ${W0.length} words from <b>${E(vs.id)}</b>. Missed words go into Review.`:`60-second games on the ${W0.length} ${LN()} words in your Cards deck. Missed words go into Review.`}</p>
       <div class="bz-modes">${Object.entries(MODES).map(([k,m])=>`
         <button class="bz-mode" data-m="${k}" ${ok[k]?'':'disabled'}>
           <span class="bz-ic" style="background:${m.c}">${m.ic}</span>
           <span><b>${m.n}</b><small>${ok[k]?m.d:k==='buco'?'Needs 4 cards with example sentences.':'Add a few more cards to play.'}</small></span>
-          <span class="bz-best">Best<strong>${best[k]||0}</strong></span>
+          <span class="bz-best">Best<strong>${best[bestKey(k)]||0}</strong></span>
         </button>`).join('')}</div>
       <div class="bz-tg2">
         <button class="bz-tg${bz.opt.voice?' on':''}" id="bzv" aria-pressed="${bz.opt.voice}"><span>🗣️</span>Spoken words <b>${bz.opt.voice?'On':'Off'}</b></button>
@@ -3997,6 +4013,8 @@ const blitzTab=(()=>{
       <p class="bz-note">${nWeak?`${nWeak} tricky words come up more often. <button id="bzr" class="bz-link">Reset</button>`:'Words you miss come up more often.'}${S.lang==='it'?'':' Audio uses your device voice for this language.'}</p>
     </div>`+tabs('play');
     bindTabs();
+    if(vs){const f=document.getElementById('fsw');if(f)f.remove()}
+    $.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{if((vs?vs.id:'')===b.dataset.src)return;bz.set[S.lang]=b.dataset.src;save();menu()});
     $.querySelectorAll('.bz-mode').forEach(b=>b.onclick=()=>countdown(b.dataset.m));
     document.getElementById('bzv').onclick=()=>{bz.opt.voice=!bz.opt.voice;save();menu()};
     document.getElementById('bzs').onclick=()=>{bz.opt.sfx=!bz.opt.sfx;save();if(bz.opt.sfx)SFX.ok();menu()};
@@ -4009,7 +4027,7 @@ const blitzTab=(()=>{
     const t=setInterval(()=>{n--;if(n<=0){clearInterval(t);SFX.go();start(mode)}else{const c=$.querySelector('.bz-cd');if(c)c.textContent=n;SFX.tick()}},650);
   }
   function start(mode){
-    G={mode,score:0,combo:0,maxCombo:0,right:0,wrong:0,missed:[],time:60,total:60,recent:[]};
+    G={mode,key:bestKey(mode),src:(curSet()||{}).id||'',score:0,combo:0,maxCombo:0,right:0,wrong:0,missed:[],time:60,total:60,recent:[]};
     tick=setInterval(()=>{if(!G){clearInterval(tick);return}const b=Math.ceil(G.time);G.time-=.25;timer();if(G.time<=5&&G.time>0&&Math.ceil(G.time)<b)SFX.tick();if(G.time<=0)end()},250);
     mode==='coppie'?pairs():question();
   }
@@ -4058,12 +4076,12 @@ const blitzTab=(()=>{
   }
   function end(){
     clearInterval(tick);if(!G)return;const g=G;G=null;
-    const bz=BZ(),best=bz.best[S.lang],prev=best[g.mode]||0,isBest=g.score>prev;if(isBest)best[g.mode]=g.score;
+    const bz=BZ(),best=bz.best[S.lang],prev=best[g.key]||0,isBest=g.score>prev;if(isBest)best[g.key]=g.score;
     S.rev=S.rev||{};g.missed.forEach(w=>{S.rev[w[0]]={k:'w',it:w[0],en:w[1],box:0,t:Date.now()};syncCardMiss(w[0])});
     const xp=Math.min(30,g.right);const goal=gainXP(xp);save();SFX.end(isBest);
     const acc=g.right+g.wrong?Math.round(g.right/(g.right+g.wrong)*100):0;
     $.innerHTML=`<div class="bz bz-end">
-      <div class="bz-big"><div class="bz-lbl">${MODES[g.mode].n}</div><div class="bz-n">${g.score}</div><div class="bz-nb">${isBest?ph('record'):'Best: '+prev}</div></div>
+      <div class="bz-big"><div class="bz-lbl">${MODES[g.mode].n}${g.src?' · '+E(g.src):''}</div><div class="bz-n">${g.score}</div><div class="bz-nb">${isBest?ph('record'):'Best: '+prev}</div></div>
       <div class="bz-stats"><div><b>${g.right}</b><span>Correct</span></div><div><b>${acc}%</b><span>Accuracy</span></div><div><b>+${xp}</b><span>XP${goal?' · goal hit':''}</span></div></div>
       ${g.missed.length?`<div class="bz-rh"><span class="bz-lbl2">${ph('review')} · added to Review</span><button class="bz-playall" id="bzpa">▶ Play all</button></div>
       <div class="bz-miss">${g.missed.map(w=>`<div class="bz-mrow"><b>${E(w[0])}</b><button class="bz-spk2" data-s="${E(w[3]||w[0])}" aria-label="Hear example">🔊</button>
@@ -4815,6 +4833,7 @@ function home(){
   U.forEach((u,ui)=>{
     if(u.tmp)return;
     const nl=Math.ceil(u.w.length/4),dn=[...Array(nl).keys()].filter(li=>S.done[lessonKey(ui,li)]).length,all=dn===nl,ok0=u.key||ui,lk=!all&&!unlocked(ui,0),mc=(u.my&&!all&&!(curMy&&curMy.split('-')[0]==ui))||(!all&&myc.length>=30&&!u.my&&!(cur&&cur.split('-')[0]==ui)),open=(!all&&!lk&&!mc)||UOPEN[ok0],cy=cityFor(ui);
+    if(u.src&&!(U[ui-1]&&U[ui-1].src===u.src))p+=`<button class="vblz" data-vb="${escA(u.src)}">⚡ Blitz the ${esc(u.src)} words</button>`;
     p+=`<div class="unit${all?' udone':''}${lk?' ulock':''}${mc?' udone':''}" ${all||lk||mc?`data-uo="${ok0}" role="button" tabindex="0" aria-expanded="${!!open}"`:''} style="background:${u.c};--uc:${u.c}"><span class="uic">${u.my?(u.src?'🎬':'🗂️'):cy[1]}</span><span class="ut"><b>${u.my?'':esc(cy[0])+' · '}${esc(u.n)}</b>${all?'':`<small>${u.src?'From your video':'Unit '+(ui+1)} · ${u.real||u.w.length} words · ${nl} lessons</small>`}</span><span class="up">${mc?`${dn}/${nl} ${open?'▴':'▾'}`:lk?`🔒 ${open?'▴':'▾'}`:all?`✓ ${open?'▴':'▾'}`:`${dn}/${nl}<span class="ub"><i style="width:${dn/nl*100}%"></i></span>`}</span></div>`;
     if(!open)return;
     p+=`<div class="path map">`;
@@ -4974,7 +4993,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='30 Dec 2026 · v7.6';
+const BUILD='30 Dec 2026 · v7.7';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -5303,9 +5322,10 @@ function clipEnd(){const v=VID,c=v.c;clipStop();TAB='clip';S.clips=S.clips||{};c
   const words=()=>c.k.map((k,i)=>{const have=CD()[fold(k[0])]&&!CD()[fold(k[0])].del;return `<div class="clw"><button class="spk" data-cs="${i}" aria-label="Hear ${escA(k[0])}">🔊</button><span><b>${esc(k[0])}</b><small>${esc(k[1])}</small></span>${have?`<em>✓ in your words</em>`:`<button class="stog" data-ca="${i}">+ Save</button>`}</div>`}).join('');
   const draw=()=>{$.innerHTML=`<div class="top"><button class="crback" id="clx" aria-label="Back">←</button><span class="logo" style="flex:1;justify-content:center;font-size:22px">${esc(c.t)}</span><span class="cllv">${c.lv}</span></div><div class="chat" style="text-align:center"><div style="display:flex;justify-content:center">${mascot('party',100)}</div><h2 style="margin:0">${ph('bravo')}</h2><p style="margin:0;color:var(--mute)">You watched “${esc(c.en)}”.${xp?` <b style="color:var(--gold)">+${LASTN} XP</b>`:''}</p>
    <button class="go" id="clq" style="background:var(--green)">Take the quiz</button>
+   ${c.k.length>=4?`<button class="go" id="clbz" style="background:var(--selb)">⚡ Blitz these words</button>`:''}
    <div class="wcard" style="text-align:left"><h3>Words from this video</h3>${words()}</div>
    <button class="reset" id="clag">Watch again</button></div>`+tabs('learn');bindTabs();
-   document.getElementById('clx').onclick=clipExit;document.getElementById('clag').onclick=()=>{clipOpen(v.n);clipToggle()};document.getElementById('clq').onclick=()=>clipQuiz(c);
+   document.getElementById('clx').onclick=clipExit;document.getElementById('clag').onclick=()=>{clipOpen(v.n);clipToggle()};document.getElementById('clq').onclick=()=>clipQuiz(c);{const z=document.getElementById('clbz');if(z)z.onclick=()=>videoBlitz(c.t)}
    $.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>say(c.k[+b.dataset.cs][0]));
    $.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{const k=c.k[+b.dataset.ca],l=c.l[k[2]],f=fold(k[0]),n=Date.now();CD()[f]={f:k[0],b:k[1].replace(/’/g,"'"),iv:0,ef:2.5,reps:0,due:n,t:n,add:n,ex:[l.t.replace(/’/g,"'"),l.e.replace(/’/g,"'")]};GD=null;save();const y=scrollY;draw();scrollTo(0,y)})};
   draw();scrollTo(0,0);if(typeof sfx==='function')sfx(true)}
@@ -5577,6 +5597,7 @@ function wwHTML(o,n){return `<section class="wwc" aria-label="What to work on"><
 function wwDraw(){const old=app.querySelector('.wwc');const P=wwPicks();if(!P.length){if(old)old.remove();return}const o=P[WWI%P.length],h=wwHTML(o,P.length);if(old)old.outerHTML=h;else{const he=app.querySelector('.hero');if(!he)return;he.insertAdjacentHTML('afterend',h)}
   document.getElementById('wwg').onclick=()=>wwGo(o);const n=document.getElementById('wwn');if(n)n.onclick=()=>{WWI++;wwDraw()}}
 {const _h=home;home=function(){_h();try{wwDraw()}catch(e){}}}
+{const _h=home;home=function(){_h();app.querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>videoBlitz(b.dataset.vb))}}
 applyLang();home();initSync();
 showSplash();
 </script>
