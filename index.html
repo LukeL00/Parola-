@@ -2240,6 +2240,9 @@ button.say#sp.playing::after{animation:aprog var(--dur,1.5s) linear forwards}
 .kpg details{margin-top:10px}.kpg summary{font-weight:700;cursor:pointer;min-height:28px}.kpg details p{margin:10px 0 0}
 .kh{margin:20px 0 4px;font-size:16px}
 .cpja{font-size:23px;font-weight:600;line-height:1.5;margin-bottom:4px}
+.bz-srcs .bz-srcb{width:100%}
+.bz-srcb b{min-width:0}
+.bz-srcb time{margin-left:auto;padding-left:8px;font-size:13px;font-weight:500;opacity:.8;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -4108,10 +4111,11 @@ function grade(g){const id=CS.q.shift(),c=CD()[id],r=sched(c,g);if(!CS.seen)CS.s
 document.addEventListener('keydown',e=>{if(!CS||TAB!=='cards'||e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;if(!CS.show&&(e.key===' '||e.key==='Enter')){e.preventDefault();CS.show=true;card()}else if(CS.show&&'1234'.includes(e.key))grade(+e.key-1)});
 /* ---------- Play tab: Parola Blitz, 60-second games on your own card deck ---------- */
 /* word sets you can play on their own: one per video, whatever the Top 200 focus says. Pip's stories count too */
-function videoSets(){const M=new Map(),own=(S.cards||{})[S.lang]||{},add=(id,ic,f,b,ex)=>{const c=own[fold(f)];if(c&&c.del)return;if(!M.has(id))M.set(id,{id,ic,w:[]});const o=M.get(id);if(!o.w.some(x=>fold(x.f)===fold(f)))o.w.push({f:c?c.f:f,b:c&&c.b?c.b:b,ex:c&&c.ex&&c.ex[0]?c.ex:ex})};
-  (SEED[S.lang]||[]).forEach(([,list,src])=>{if(src)list.split('\n').forEach(l=>{const [fb,x,y]=l.split(' >> '),i=fb.indexOf(' = ');if(i>0)add(src,'🎬',fb.slice(0,i).trim(),fb.slice(i+3).trim(),[x||'',y||''])})});
-  (CLIPS[S.lang]||[]).forEach(c=>c.k.forEach(k=>{const l=c.l[k[2]]||{};add(c.t,'🦜',k[0],k[1],[l.t||'',l.e||''])}));
-  return [...M.values()].filter(v=>v.w.length>=4)}
+function videoSets(){const M=new Map(),own=(S.cards||{})[S.lang]||{},add=(id,ic,f,b,ex,d)=>{const c=own[fold(f)];if(c&&c.del)return;if(!M.has(id))M.set(id,{id,ic,d,w:[]});const o=M.get(id);if(!o.w.some(x=>fold(x.f)===fold(f)))o.w.push({f:c?c.f:f,b:c&&c.b?c.b:b,ex:c&&c.ex&&c.ex[0]?c.ex:ex})};
+  (SEED[S.lang]||[]).forEach(([d,list,src])=>{if(src)list.split('\n').forEach(l=>{const [fb,x,y]=l.split(' >> '),i=fb.indexOf(' = ');if(i>0)add(src,'🎬',fb.slice(0,i).trim(),fb.slice(i+3).trim(),[x||'',y||''],d.slice(0,10))})});
+  (CLIPS[S.lang]||[]).forEach(c=>c.k.forEach(k=>{const l=c.l[k[2]]||{};add(c.t,'🦜',k[0],k[1],[l.t||'',l.e||''],c.d||'2026-12-22')}));
+  return [...M.values()].filter(v=>v.w.length>=4).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+const setDate=d=>d?new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
 function videoBlitz(id){S.bz=S.bz||{};S.bz.set=S.bz.set||{};S.bz.set[S.lang]=id;save();scrollTo(0,0);blitzTab()}
 const blitzTab=(()=>{
   const MODES={
@@ -4170,7 +4174,7 @@ const blitzTab=(()=>{
     const ok={blitz:W0.length>=4,coppie:W0.length>=5,buco:nb>=4};
     $.innerHTML=`<div class="top"><span class="logo">${flagBtn()}Play</span><span class="pill" title="Total XP">⚡ ${S.xp}</span></div>
     <div class="bz">
-      ${sets.length?`<div class="bz-src"><div class="bz-srch">Which words?</div><div class="bz-srcs" role="group" aria-label="Which words to play">${[{id:'',ic:focusOn()?'🎯':'🗂️',t:focusOn()?'Top 200':'All my words',n:live().length},...sets.slice().reverse().map(v=>({id:v.id,ic:v.ic,t:v.id,n:v.w.length}))].map(o=>`<button class="bz-srcb${(vs?vs.id:'')===o.id?' on':''}" data-src="${E(o.id)}" aria-pressed="${(vs?vs.id:'')===o.id}"><span>${o.ic}</span><b>${E(o.t)}</b><small>${o.n}</small></button>`).join('')}</div></div>`:''}
+      ${sets.length?`<div class="bz-src"><div class="bz-srch">Which words?</div><div class="bz-srcs" role="group" aria-label="Which words to play">${[{id:'',ic:focusOn()?'🎯':'🗂️',t:focusOn()?'Top 200':'All my words',n:live().length},...sets.slice().reverse().map(v=>({id:v.id,ic:v.ic,t:v.id,n:v.w.length,d:v.d}))].map(o=>`<button class="bz-srcb${(vs?vs.id:'')===o.id?' on':''}" data-src="${E(o.id)}" aria-pressed="${(vs?vs.id:'')===o.id}"><span>${o.ic}</span><b>${E(o.t)}</b><small>${o.n}</small>${o.d?`<time datetime="${o.d}" title="Added ${setDate(o.d)}" aria-label="Added ${setDate(o.d)}">${setDate(o.d)}</time>`:''}</button>`).join('')}</div></div>`:''}
       <p class="bz-sub">${vs?`60-second games on the ${W0.length} words from <b>${E(vs.id)}</b>. Missed words go into Review.`:`60-second games on the ${W0.length} ${LN()} words in your Cards deck. Missed words go into Review.`}</p>
       <div class="bz-modes">${Object.entries(MODES).map(([k,m])=>`
         <button class="bz-mode" data-m="${k}" ${ok[k]?'':'disabled'}>
@@ -5166,7 +5170,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='1 Jan 2027 · v8.1';
+const BUILD='1 Jan 2027 · v8.2';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
