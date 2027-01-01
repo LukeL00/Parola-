@@ -2243,6 +2243,8 @@ button.say#sp.playing::after{animation:aprog var(--dur,1.5s) linear forwards}
 .bz-srcs .bz-srcb{width:100%}
 .bz-srcb b{min-width:0}
 .bz-srcb time{margin-left:auto;padding-left:8px;font-size:13px;font-weight:500;opacity:.8;white-space:nowrap}
+:lang(zh-CN).jc,.cpja:lang(zh-CN),.ztx{font-family:"Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif}
+.ztx{display:block;font-size:1.15em;font-weight:600}
 </style>
 </head>
 <body>
@@ -2537,7 +2539,7 @@ function say0(t,n=0,slow=false,onEnd=null,langCode=null){
 }
 
 /* ---------- Language helpers: Hanzi toggle, Pinyin tone-number converter, Accent bar ---------- */
-const showZH=t=>S.lang==='ja'?jaShow(t):(S.hanzi&&(S.lang==='zh'||S.lang==='yue'||S.lang==='ja')&&SPK[t]&&SPK[t]!==t)?`${esc(t)}<span class="hanzi">${esc(SPK[t])}</span>`:esc(t);
+const showZH=t=>isCJ()?jaShow(t):(S.hanzi&&(S.lang==='zh'||S.lang==='yue'||S.lang==='ja')&&SPK[t]&&SPK[t]!==t)?`${esc(t)}<span class="hanzi">${esc(SPK[t])}</span>`:esc(t);
 const ACCENTS={
   it:['à','è','é','ì','ò','ù',"'"],
   fr:['é','è','ê','ë','à','â','ç','ô','ù','û','î','ï','œ',"'"],
@@ -2598,7 +2600,7 @@ function start(ui,li){
   if(S.lang!=='yue'&&S.lang!=='hi'){const ds=u.s[li*2],dw=ws[2];[ws[1],ws[3]].filter((w,i,a)=>w&&canType(w[0])&&a.findIndex(x=>x&&x[0]===w[0])===i).forEach(tw=>q.push({t:'type',q:`Type the ${LN()} for “${short(tw[1])}”`,a:tw[0],speak:tw[0]}));q.push(ds?{t:'type',q:'Type what you hear',listen:1,say:ds[0],a:ds[0],speak:ds[0],en:ds[1]}:{t:'type',q:'Type what you hear',listen:1,say:dw[0],a:dw[0],speak:dw[0]})}
   if(u.my||u.core){const pool=live().filter(c=>c.b).map(c=>[c.f]);let n=0;sh(ws).forEach(w=>{if(n>=2)return;const z=mkCloze(w,pool);if(z&&!q.some(x=>x.t==='cloze'&&x.a===z.a)){q.push(z);n++}})}
   const tn=S.tipsn||{},tp=(TIPS[S.lang]||[]).find(t=>(tn[t.id]||0)<2&&ws.some(w=>t.w.includes(fold(w[0]))));
-  L={ui,li,q:S.lang==='ja'?jaPlan(q,ws,u):tp?[{...tp,t:'tip'},...sh(q)]:sh(q),i:0,total:q.length,solved:0,hearts:5,wrong:0,sel:null,built:[],res:null};
+  L={ui,li,q:S.lang==='ja'?jaPlan(q,ws,u):[...(tp?[{...tp,t:'tip'}]:[]),...(isCJ()?cjOrder(q):sh(q))],i:0,total:q.length,solved:0,hearts:5,wrong:0,sel:null,built:[],res:null};
   lesson();
 }
 function mkCloze(w,pool){
@@ -2663,7 +2665,7 @@ function lesson(){hideG();
   if(L.i>=L.q.length)return win();
   const e=L.q[L.i];
   if(e.t==='tip'){
-    $.innerHTML=`<div class="lesson">${lprog()}<div class="lhead"><button class="x" id="x" aria-label="Quit lesson">✕</button></div><div class="q">💡 Grammar tip</div><div class="tipc flip"><h2>${e.tt}</h2><p>${e.p}</p><ul>${e.ex.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="foot"><button class="go" id="tg">Got it</button></div></div>`;
+    $.innerHTML=`<div class="lesson">${lprog()}<div class="lhead"><button class="x" id="x" aria-label="Quit lesson">✕</button></div><div class="q">💡 Grammar tip</div><div class="tipc flip"><h2>${e.tt}</h2><p>${zhTipP(e.p)}</p><ul>${e.ex.map(x=>`<li>${zhTipX(x)}</li>`).join('')}</ul></div><div class="foot"><button class="go" id="tg">Got it</button></div></div>`;
     document.getElementById('x').onclick=()=>{if(confirm('Quit? Lesson progress will be lost.'))home()};
     document.getElementById('tg').onclick=()=>{S.tipsn=S.tipsn||{};S.tipsn[e.id]=(S.tipsn[e.id]||0)+1;save();L.i++;lesson()};return;
   }
@@ -2996,7 +2998,7 @@ function profile(){
       </select>
     </div>
     <div class='srow-h'><label>Speaking exercises (mic)</label><button class='stog ${S.speak?'on':''}' id='spktog'>${S.speak?'On':'Off'}</button></div>
-    ${S.lang==='zh'||S.lang==='yue'||S.lang==='ja'?`<div class='srow-h'><label>${S.lang==='ja'?'Show Japanese writing (かな・漢字)':'Show Hanzi characters (汉字)'}</label><button class='stog ${(S.lang==='ja'?!S.jaOff:S.hanzi)?'on':''}' id='hztog'>${(S.lang==='ja'?!S.jaOff:S.hanzi)?'On':'Off'}</button></div>`:''}
+    ${S.lang==='zh'||S.lang==='yue'||S.lang==='ja'?`<div class='srow-h'><label>${S.lang==='ja'?'Show Japanese writing (かな・漢字)':'Show Hanzi characters (汉字)'}</label><button class='stog ${jaOn()?'on':''}' id='hztog'>${jaOn()?'On':'Off'}</button></div>`:''}
   </details>`;
   h+=`<details class='setcard' id='aiset' ${!(LOC.aiKey||'').trim()&&/github\.io$/.test(location.hostname)?'open':''}><summary><span>🤖 AI for Chat &amp; Neural Audio</span><span style='color:var(--mute);font-size:12px'>${(LOC.aiKey||'').trim()?'Key added':'Add a key'}</span></summary>
     <div class='srow'><small>Keys are saved only on this device (never synced or exported). Needed for Chat, AI readings and examples when Parola is opened outside claude.ai (like the home-screen app). Easiest: a free Google Gemini key from aistudio.google.com → Get API key, then pick Google Gemini below and paste it.</small></div>
@@ -3040,7 +3042,7 @@ function profile(){
   const sfxsel=document.getElementById('sfxsel');if(sfxsel)sfxsel.onchange=()=>{LOC.sfxStyle=sfxsel.value;saveLoc();sfxCorrect(1)};
   const sfxtest=document.getElementById('sfxtest');if(sfxtest)sfxtest.onclick=()=>sfxCorrect(1);
   const spktog=document.getElementById('spktog');if(spktog)spktog.onclick=()=>{S.speak=!S.speak;save();profile()};
-  const hztog=document.getElementById('hztog');if(hztog)hztog.onclick=()=>{if(S.lang==='ja')S.jaOff=S.jaOff?0:1;else S.hanzi=!S.hanzi;save();profile()};
+  const hztog=document.getElementById('hztog');if(hztog)hztog.onclick=()=>{if(S.lang==='ja')S.jaOff=S.jaOff?0:1;else S.hzOff=S.hzOff?0:1;save();profile()};
   const ttsprov=document.getElementById('ttsprov');if(ttsprov)ttsprov.onchange=()=>{LOC.ttsProv=ttsprov.value;saveLoc();profile()};
   const ttsv=document.getElementById('ttsv');if(ttsv)ttsv.onchange=()=>{LOC.ttsVoice=ttsv.value;saveLoc()};
   const ttsk=document.getElementById('ttsk');if(ttsk)ttsk.onchange=()=>{LOC.ttsKey=ttsk.value.trim();saveLoc()};
@@ -3129,7 +3131,7 @@ function showG(g){
   if(GE===g)return hideG();hideG();GE=g;g.classList.add('on');
   const w=g.dataset.w,ctx=((g.closest('[data-t]')||{dataset:{}}).dataset.t||(g.closest('[data-gs]')||g).textContent||'').trim(),m=gl(w);
   GP=document.createElement('div');GP.className='gpop';GP.setAttribute('role','status');document.body.appendChild(GP);
-  const set=t=>{if(GP&&GE===g){GP.innerHTML=`<div style="flex:1;min-width:0"><b>${S.lang==='ja'?`<span lang="ja" style="font-size:1.25em">${esc(jaScript(w))}</span> `:''}${esc(clean(w))}</b>${regBadge(clean(w))}<div class="gm">${esc(t)}</div></div><button class="spk" data-gsay aria-label="Hear it">🔊</button><button class="x" data-gx aria-label="Close">✕</button>`;placeG(g)}};
+  const set=t=>{if(GP&&GE===g){GP.innerHTML=`<div style="flex:1;min-width:0"><b>${isCJ()&&(S.lang==='ja'||jaOn())?`<span lang="${cjLg()}" style="font-size:1.25em">${esc(jaScript(w))}</span> `:''}${esc(clean(w))}</b>${regBadge(clean(w))}<div class="gm">${esc(t)}</div></div><button class="spk" data-gsay aria-label="Hear it">🔊</button><button class="x" data-gx aria-label="Close">✕</button>`;placeG(g)}};
   set(m||'Looking up…');
   if(S.lang!=='zh'&&S.lang!=='yue'||SPK[clean(w)])say(clean(w));
   if(!m)aiGloss(w,ctx).then(v=>set(v||'No translation yet'),()=>set('No translation yet'));
@@ -4187,8 +4189,8 @@ function card(){
   const opts=[0,1,2,3].map(g=>sched(c,g)),lab=['Again','Hard','Good','Easy'],col=['var(--red)','#d98a1f','var(--green)','var(--selb)'];
   let h=`<div class="lesson"><div class="lhead"><button class="x" id="cx" aria-label="Stop studying">✕</button><span style="flex:1;color:var(--mute)">${CS.q.length} left</span></div>
   <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:20px 0">
-  <div style="font-size:32px;font-weight:700;font-family:var(--font-ed)">${foreignFront?gloss(fr):esc(fr)}${foreignFront&&S.lang!=='ja'&&S.hanzi&&SPK[c.f]&&SPK[c.f]!==c.f?`<div class="hanzi" style="font-size:24px;margin-top:4px">${esc(SPK[c.f])}</div>`:''}</div>${regBadge(c.f)}${foreignFront?`<div style="display:flex;gap:8px"><button class="say" id="sp1" style="margin:0">🔊</button><button class="slowbtn" id="sp1s" aria-label="Play slowly">🐢</button></div>`:''}
-  ${CS.show?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%"><div style="width:60%;border-top:1px solid var(--line)"></div><div style="font-size:24px;font-weight:700">${foreignFront?esc(bk):gloss(bk)}${!foreignFront&&S.lang!=='ja'&&S.hanzi&&SPK[c.f]&&SPK[c.f]!==c.f?`<div class="hanzi" style="font-size:22px;margin-top:4px">${esc(SPK[c.f])}</div>`:''}</div>${c.ex?`<div style="max-width:92%;margin-top:4px;padding:12px 14px;border-radius:14px;background:var(--sel);font-size:17px"><button class="spk" id="spx" aria-label="Play example" style="font-size:18px;padding:0 6px 0 0;color:inherit">🔊</button><button class="spk" id="spxs" aria-label="Play example slowly" style="font-size:16px;padding:0 6px 0 0">🐢</button>${gloss(c.ex[0])}${c.ex[1]?`<div class="en" style="font-size:14.5px">${esc(c.ex[1])}</div>`:''}</div>`:''}${foreignFront?'':`<div style="display:flex;gap:8px"><button class="say" id="sp1" style="margin:0">🔊</button><button class="slowbtn" id="sp1s" aria-label="Play slowly">🐢</button></div>`}</div>`:''}</div>
+  <div style="font-size:32px;font-weight:700;font-family:var(--font-ed)">${foreignFront?gloss(fr):esc(fr)}${foreignFront&&!isCJ()&&S.hanzi&&SPK[c.f]&&SPK[c.f]!==c.f?`<div class="hanzi" style="font-size:24px;margin-top:4px">${esc(SPK[c.f])}</div>`:''}</div>${regBadge(c.f)}${foreignFront?`<div style="display:flex;gap:8px"><button class="say" id="sp1" style="margin:0">🔊</button><button class="slowbtn" id="sp1s" aria-label="Play slowly">🐢</button></div>`:''}
+  ${CS.show?`<div class="flip" style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%"><div style="width:60%;border-top:1px solid var(--line)"></div><div style="font-size:24px;font-weight:700">${foreignFront?esc(bk):gloss(bk)}${!foreignFront&&!isCJ()&&S.hanzi&&SPK[c.f]&&SPK[c.f]!==c.f?`<div class="hanzi" style="font-size:22px;margin-top:4px">${esc(SPK[c.f])}</div>`:''}</div>${c.ex?`<div style="max-width:92%;margin-top:4px;padding:12px 14px;border-radius:14px;background:var(--sel);font-size:17px"><button class="spk" id="spx" aria-label="Play example" style="font-size:18px;padding:0 6px 0 0;color:inherit">🔊</button><button class="spk" id="spxs" aria-label="Play example slowly" style="font-size:16px;padding:0 6px 0 0">🐢</button>${gloss(c.ex[0])}${c.ex[1]?`<div class="en" style="font-size:14.5px">${esc(c.ex[1])}</div>`:''}</div>`:''}${foreignFront?'':`<div style="display:flex;gap:8px"><button class="say" id="sp1" style="margin:0">🔊</button><button class="slowbtn" id="sp1s" aria-label="Play slowly">🐢</button></div>`}</div>`:''}</div>
   <div class="foot">${CS.show?`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${opts.map((o,g)=>`<button class="go" data-g="${g}" style="background:${col[g]};border-bottom-color:rgba(0,0,0,.25);padding:10px 4px;font-size:16px">${lab[g]}<br><small style="font-weight:500">${ivl(o.iv)}</small></button>`).join('')}</div>`:`<button class="go" id="shw">Show answer</button>`}</div></div>`;
   $.innerHTML=h;
   const sp=document.getElementById('sp1');if(sp)sp.onclick=()=>say(c.f);
@@ -5077,14 +5079,14 @@ function home(){
   stopSay();TAB='learn';L=null;RDT=null;rebuildMy();
   const g=S.goal||30,tx=todayXP(),pct=Math.min(1,tx/g),gr=greet(),lost=streakLost();
   const isZH=S.lang==='zh'||S.lang==='yue'||S.lang==='ja';
-  let h=`<div class="top"><span class="logo">${flagBtn()}${LOGO_SVG}Parola <small id="sy" style="font-size:12px;font-weight:400;color:var(--mute);margin-left:4px">${SY}</small></span><span style="display:flex;align-items:center;gap:6px">${isZH?`<button class="hzpill ${(S.lang==='ja'?!S.jaOff:S.hanzi)?'on':''}" id="hzt" title="Toggle characters">${S.lang==='ja'?'かな':'汉字'}</button>`:''}${statsHTML()}</span></div>`;
+  let h=`<div class="top"><span class="logo">${flagBtn()}${LOGO_SVG}Parola <small id="sy" style="font-size:12px;font-weight:400;color:var(--mute);margin-left:4px">${SY}</small></span><span style="display:flex;align-items:center;gap:6px">${isZH?`<button class="hzpill ${jaOn()?'on':''}" id="hzt" title="Toggle characters">${S.lang==='ja'?'かな':'汉字'}</button>`:''}${statsHTML()}</span></div>`;
   if(DL&&!DLX)h+=`<div class="banner"><span>📱</span><span style="flex:1">You're on a <b>local copy</b>. Add an optional API key in Profile for standalone Chat &amp; Neural Audio, or open from <a href="${APPURL}" target="_blank" rel="noopener">claude.ai</a>.</span><button id="dlx" aria-label="Dismiss">✕</button></div>`;
   let cur=null,curMy=null;U.forEach((u,ui)=>{for(let li=0;li<u.w.length/4;li++)if(unlocked(ui,li)&&!S.done[lessonKey(ui,li)]){if(u.my){if(!curMy)curMy=ui+'-'+li}else if(!cur)cur=ui+'-'+li}});
   const myc=live().filter(c=>c.b);
   // past the basics (40+ of your own words): the next lesson comes from the higher-level units; the basics stay on the map
   if(myc.length>=30){let hi=null;U.forEach((u,ui)=>{if(u.open)for(let li=0;li<u.w.length/4&&!hi;li++)if(!S.done[lessonKey(ui,li)])hi=ui+'-'+li});if(hi)cur=hi}
   const ct=cur||curMy;
-  h+=`<section class="hero"><div class="hhead">${mascot(lost?'sulk':tx>=g?'happy':'idle',58)}<span style="flex:1;min-width:0"><button class="hg" id="hg" aria-label="Hear the greeting">${jaOn()&&GSPK[gr]?`<span class="hgja" lang="ja">${GSPK[gr]}</span>`:''}${esc(gr)}!</button><div class="hsub">${lost?`Your ${lost}-day streak ended. Pip is sulking. Start a new one today!`:`${LN()} · level ${lvOf(totXP())}${S.streak?` · ${S.streak}-day streak`:''}`}</div></span></div>
+  h+=`<section class="hero"><div class="hhead">${mascot(lost?'sulk':tx>=g?'happy':'idle',58)}<span style="flex:1;min-width:0"><button class="hg" id="hg" aria-label="Hear the greeting">${jaOn()&&GSPK[gr]?`<span class="hgja" lang="${cjLg()}">${GSPK[gr]}</span>`:''}${esc(gr)}!</button><div class="hsub">${lost?`Your ${lost}-day streak ended. Pip is sulking. Start a new one today!`:`${LN()} · level ${lvOf(totXP())}${S.streak?` · ${S.streak}-day streak`:''}`}</div></span></div>
   <div class="hgoal"><button class="ring" id="gring" aria-label="Change daily goal">${ringSVG(pct)}<b>${Math.round(pct*100)}%</b></button><div class="gt"><b>${tx>=g?'Goal reached! 🎉':'Daily goal'}</b> <small>${tx} / ${g} XP</small><div class="gbar"><i style="width:${pct*100}%"></i></div>${beatLine()}</div></div>`;
   if(ct){const [cu,cl]=ct.split('-').map(Number),cy=cityFor(cu);const td=todayPlan();if(td)h+=`<button class="contbtn" id="tdy"><span class="cb1">▶</span><span style="flex:1;min-width:0"><b>${S.tdDone===today()+S.lang?'Another session':'Today’s session'}</b><br><small>${td.sub}</small></span></button>`;
   h+=`<button class="contbtn${td?' cont2':''}" id="cont" data-cu="${cu}" data-cl="${cl}"><span class="cb1">${td?cy[1]:'▶'}</span><span style="flex:1;min-width:0"><b>${td?'Next lesson':tx?'Continue':'Start today'}</b><br><small>${esc(U[cu].n)} · lesson ${cl+1}</small></span></button>`}
@@ -5131,7 +5133,7 @@ function home(){
   $.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{saveHomePos(b);({my:myRandom,weak:weakest,ctx:contextPractice,dict:dictation,lad:ladder,verb:verbDrill,read:()=>{RDT=null;reader();scrollTo(0,0)}})[b.dataset.pr]()});
   const cont=document.getElementById('cont');if(cont)cont.onclick=()=>{saveHomePos(cont);start(+cont.dataset.cu,+cont.dataset.cl)};
   document.getElementById('hg').onclick=()=>say(GSPK[gr]||gr);
-  const hzt=document.getElementById('hzt');if(hzt)hzt.onclick=()=>{if(S.lang==='ja')S.jaOff=S.jaOff?0:1;else S.hanzi=!S.hanzi;save();home()};
+  const hzt=document.getElementById('hzt');if(hzt)hzt.onclick=()=>{if(S.lang==='ja')S.jaOff=S.jaOff?0:1;else S.hzOff=S.hzOff?0:1;save();home()};
   const qtog=document.getElementById('qtog');if(qtog)qtog.onclick=()=>{QOPEN=!QOPEN;const y=scrollY;home();scrollTo(0,y)};
   const qch=document.getElementById('qch');if(qch)qch.onclick=questChest;setTimeout(flushRew,300);
   const dlx=document.getElementById('dlx');if(dlx)dlx.onclick=()=>{DLX=1;home()};
@@ -5270,7 +5272,7 @@ async function wotdNew(){const W=wotd();if(!W)return;const b=document.getElement
   W.k=((W.k||0)+1)%X.length;W.ex=X[W.k];W.gen=2;save();home()}
 
 /* ---- app version + update check (Profile) ---- */
-const BUILD='1 Jan 2027 · v8.4';
+const BUILD='1 Jan 2027 · v8.5';
 {const _p=profile;profile=function(){_p();try{const c=document.querySelector('.chat');if(!c||document.getElementById('bld'))return;const sw='serviceWorker' in navigator&&/^https:$/.test(location.protocol)&&!onClaude();
   c.insertAdjacentHTML('beforeend',`<div id="bld" style="text-align:center;color:var(--mute);font-size:13px;margin:6px 0 4px">Parola ${BUILD}<br><small>${onClaude()?(/^https?:$/.test(location.protocol)?'Running on claude.ai':'Running from a downloaded file'):'Running as the home-screen app'}</small>${sw?`<br><button class="reset" id="upd" style="margin:6px auto 0">🔄 Check for updates</button>`:''}</div>`);
   const u=document.getElementById('upd');if(u)u.onclick=async()=>{u.textContent='Checking…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='parola-wotd').map(k=>caches.delete(k)))}catch(e){}location.reload()}}catch(e){}}}
@@ -5402,7 +5404,7 @@ function cpDraw(){stopSay();hideG();L=null;TAB='type';const c=CP,it=c.q[c.i],st=
    <div class="cpbar"><i style="width:${pct}%"></i></div>
    <div class="cpstep">${[0,1,2].map(k=>`<span class="${k===st?'on':k<st?'done':''}">${k<st?'✓ ':''}${CPST[k][0]}</span>`).join('')}</div>
    <p class="cphint">${CPST[st][1]}</p>
-   <div class="cpcard ${st===1?'fade':''}${st===2?' hide':''}${c.peek?' peek':''}" id="cpcard">${S.lang==='ja'?`<div class="cpja" lang="ja">${esc(jaScript(it.t))}</div>`:''}<div class="cpsent" id="cpsent">${st===2?'':cpMarks(it.t,c.typed,true)}</div>
+   <div class="cpcard ${st===1?'fade':''}${st===2?' hide':''}${c.peek?' peek':''}" id="cpcard">${S.lang==='ja'||jaOn()&&jaScript(it.t)?`<div class="cpja" lang="${cjLg()}">${esc(jaScript(it.t))}</div>`:''}<div class="cpsent" id="cpsent">${st===2?'':cpMarks(it.t,c.typed,true)}</div>
      <div class="cpen">${esc(it.en)}</div>
      <div class="cpbtns"><button class="stog" id="cpsay">🔊 Listen</button>${st===1?`<button class="stog" id="cppk">👀 Peek</button>`:''}${st===2?`<button class="stog" id="cpshow">Show answer</button>`:''}</div></div>
    <textarea id="cpin" class="tin cpin" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type in ${S.lang==='ja'?'romaji':LN()}…"></textarea>
@@ -5893,7 +5895,7 @@ function jaSame(g,a){if(!g)return false;if(JA_CH.test(g)){const x=jaP(g);return 
 /* the phone hears Japanese as kana and kanji, so compare it with the written sentence, not the romaji */
 function jaHeard(h,a){const x=jaP(h),d=(p,q)=>{let r=[...Array(q.length+1).keys()];for(let i=1;i<=p.length;i++){const n=[i];for(let j=1;j<=q.length;j++)n[j]=Math.min(r[j]+1,n[j-1]+1,r[j-1]+(p[i-1]===q[j-1]?0:1));r=n}return r[q.length]};
   return [SPK[a],jaKana(a)].filter(Boolean).map(jaP).some(y=>y&&1-d(x,y)/Math.max(x.length,y.length)>=.65)}
-const ZH_TOK=`dōu:都|hěn:很|hǎo:好|nǐ:你|nǐ de:你的|wǒ:我|wǒ de:我的|tā:他|tā de:他的|tāmen:他们|de:的|ma:吗|yīngyǔ:英语|zhōngwén:中文|zhōngguó:中国|yǒu:有|zhè:这|zhège:这个|huì:会|gāoxìng:高兴|xǐhuan:喜欢|xué:学|nán:难|hěn duō:很多|duō:多|zài:在|shàng:上|zhù:住|zhù zài:住在|hē:喝|kāfēi:咖啡|yě:也|dà:大|zài jìnbù:再进步|bù:不|shì:是|méiyǒu:没有|shēngqì:生气|yí gè:一个|yí:一|gè:个|jiǎndān:简单|zhè zhǒng:这种|zhǒng:种`;
+const ZH_TOK=`yī:一|yì:一|bú:不|dāng:当|méi:没|dōu:都|hěn:很|hǎo:好|nǐ:你|nǐ de:你的|wǒ:我|wǒ de:我的|tā:他|tā de:他的|tāmen:他们|de:的|ma:吗|yīngyǔ:英语|zhōngwén:中文|zhōngguó:中国|yǒu:有|zhè:这|zhège:这个|huì:会|gāoxìng:高兴|xǐhuan:喜欢|xué:学|nán:难|hěn duō:很多|duō:多|zài:在|shàng:上|zhù:住|zhù zài:住在|hē:喝|kāfēi:咖啡|yě:也|dà:大|zài jìnbù:再进步|bù:不|shì:是|méiyǒu:没有|shēngqì:生气|yí gè:一个|yí:一|gè:个|jiǎndān:简单|zhè zhǒng:这种|zhǒng:种`;
 {const _a=applyLang;applyLang=function(){const r=_a.apply(this,arguments);if(S.lang==='zh')ZH_TOK.split('|').forEach(x=>{const [k,c]=x.split(':');SPK[k]=c});if(S.lang==='ja'||S.lang==='zh')SEED[S.lang].forEach(([,list])=>list.split('\n').forEach(l=>{const [fb,ex,,k,kx]=l.split(' >> ');if(k)SPK[fb.split(' = ')[0].trim()]=k;if(kx)SPK[ex]=kx}));return r}}
 const JA_TOK=`wa:は|wo:を|ga:が|ni:に|no:の|de:で|to:と|mo:も|kara:から|ka:か|ne:ね|yo:よ|desu:です|deshita:でした|imasu:います|arimasu:あります|arimasen:ありません|sunde:住んで|asonde:遊んで|ogenki:お元気|genki:元気|watashi:私|maaku:マーク|sakura:さくら|rondon:ロンドン|kyouto:京都|oosaka:大阪|wakarimasen:わかりません|mou:もう|ichido:一度|eigo:英語|hanashimasu:話します|kudasai:ください|ippai:一杯|tabemasen:食べません|tabemashita:食べました|tabemashou:食べましょう|suki:好き|kinou:昨日|sushi:寿司|onegai:お願い|shimasu:します|ikura:いくら|kono:この|kore:これ|ikimasu:行きます|itte:行って|magatte:曲がって|isha:医者|futari:二人|ryouri:料理|totemo:とても|soto:外|nanji:何時|sanji:三時|kuji:九時|rokuji:六時|juppun:10分|matte:待って|mise:店|akimasu:開きます|gohyaku:五百|happyaku:八百|en:円|mainichi:毎日|nihongo:日本語|kikimasu:聞きます|yoru:夜|eiga:映画|mimasu:見ます|ie:いえ|kaerimasu:帰ります|chotto:ちょっと|nani:何|issho:一緒|heya:部屋|kare:彼|okuremasu:遅れます|tsukaremashita:疲れました|mae:前|erabimasu:選びます|kaimasu:買います|sukoshi:少し|fuyu:冬|gentei:限定|amai:甘い|mono:もの|ii:いい|hi:日|tsumetai:冷たい|zenbu:全部|yotei:予定|tabemono:食べ物|arigatou:ありがとう|hontou:本当|mata:また|ohayou:おはよう|gozaimasu:ございます|nomimasu:飲みます|yasukute:安くて|hayakute:早くて|narimasu:なります|atatakaku:温かく|san:さん|tabemasu:食べます|ikimasen:行きません|samuku:寒く|yameraremasen:やめられません|okaasan:お母さん|kippu:切符|hanbun:半分|ookiku:大きく|yonjuu:四十|nijuu:二十|hyaku:百|yonin:四人|sannin:三人|hitori:一人|nanajuu:七十`;
 const JA_NOTES=`konnichiwa ~ Hello, and your first sentence ~ {desu} means is, am or are. It goes at the end and never changes with the person. Say it "dess": the last u is almost silent.<br>{wa} sits after the thing you are talking about, a bit like "as for". So {watashi} {wa} is "as for me".<br>To ask a question, add {ka} to the end. The word order stays the same. ~ Watashi wa Maaku desu.|I'm Mark.;;Ogenki desu ka?|How are you?
@@ -5952,16 +5954,26 @@ const JA_KW=`あい:ai:love|いえ:ie:house|あおい:aoi:blue|かお:kao:face|�
 ケーキ:keeki:cake|ココア:kokoa:cocoa|アイス:aisu:ice cream|スキー:sukii:skiing|コース:koosu:course|テスト:tesuto:test|セーター:seetaa:jumper|チーズ:chiizu:cheese|テニス:tenisu:tennis|カヌー:kanuu:canoe|ノート:nooto:notebook|コーヒー:koohii:coffee|ナイフ:naifu:knife|スマホ:sumaho:smartphone|トマト:tomato:tomato|ミス:misu:mistake|メモ:memo:note|タイヤ:taiya:tyre|ワイン:wain:wine|ハワイ:hawai:Hawaii|ホテル:hoteru:hotel|カメラ:kamera:camera|ミルク:miruku:milk|レモン:remon:lemon|トイレ:toire:toilet|パン:pan:bread|ビール:biiru:beer|バス:basu:bus|ピアノ:piano:piano|コンビニ:konbini:convenience store|サラダ:sarada:salad|ドア:doa:door|ロンドン:rondon:London`;
 /* ==================== Japanese: characters and romaji together, lesson notes, learn to read ==================== */
 const JTK={};JA_TOK.split('|').forEach(x=>{const i=x.indexOf(':');JTK[x.slice(0,i)]=x.slice(i+1)});
-const jaOn=()=>S.lang==='ja'&&!S.jaOff;
-const jaPun=s=>s.replace(/, ?/g,'、').replace(/\.$/,'。').replace(/!/g,'！').replace(/\?/g,'？');
+const isCJ=()=>S.lang==='ja'||S.lang==='zh'||S.lang==='yue',jaOn=()=>isCJ()&&!(S.lang==='ja'?S.jaOff:S.hzOff),cjLg=()=>S.lang==='zh'?'zh-CN':S.lang==='yue'?'zh-HK':'ja';
+/* Chinese: one character per syllable, so a sentence's characters can be shared out word by word */
+let ZK={};
+const zhSyl=w=>S.lang==='yue'?(w.match(/\d/g)||[]).length:(w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[aeiou]+/g)||[]).length;
+const zhSplit=(toks,hz)=>{const c=[...jaP(hz||'')],n=toks.map(zhSyl);if(!c.length||n.reduce((a,b)=>a+b,0)!==c.length)return null;let i=0;return n.map(k=>c.slice(i,i+=k).join(''))};
+function zhMap(){ZK={};if(S.lang!=='zh'&&S.lang!=='yue')return;if(S.lang==='zh')ZH_TOK.split('|').forEach(x=>{const [k,c]=x.split(':');ZK[k]=c});
+  Object.keys(SPK).forEach(t=>{const T=t.split(/\s+/),p=zhSplit(T,SPK[t]);if(p)T.forEach((w,i)=>{const k=clean(w);if(k&&!ZK[k])ZK[k]=p[i]})})}
+function zhScript(t){const c=clean(t);if(SPK[t]||SPK[c])return SPK[t]||SPK[c];const p=c.split(/\s+/).map(w=>ZK[w]);return p.every(Boolean)?p.join(''):''}
+/* characters for the grammar tips: beside each key word, and above each example */
+const zhTipP=p=>S.lang==='zh'&&jaOn()?p.replace(/<b>([^<]+)<\/b>/g,(m,x)=>{const h=zhScript(x);return h?`<b>${x}</b> <span lang="zh-CN">${h}</span>`:m}):p;
+const zhTipX=x=>{if(S.lang!=='zh'||!jaOn())return x;const a=x.split(' = ')[0].replace(/<[^>]+>/g,'').replace(/…/g,'').trim();if(/[+→]/.test(a))return x;const k=jaTok(a);return k.every(y=>!y.r||y.s)?`<span class="ztx" lang="zh-CN">${esc(k.map(y=>y.s+y.p).join(''))}</span>${x}`:x};
+const jaPun=s=>s.replace(/, ?/g,S.lang==='ja'?'、':'，').replace(/\.$/,'。').replace(/!/g,'！').replace(/\?/g,'？');
 /* the writing for a romaji word or phrase: the word's own spelling first, then piece by piece, then plain kana */
-function jaScript(t){const k=String(t).trim();if(JA_CH.test(k))return k;if(SPK[k])return SPK[k];const c=clean(k);if(SPK[c])return SPK[c];return c.split(/\s+/).map(w=>JTK[w]||SPK[w]||jaKana(w)).join('')}
-const jaW=(r,s,cls)=>`<span class="jw${cls||''}"><span class="jc" lang="ja">${esc(s)}</span><span class="jr">${esc(r)}</span></span>`;
+function jaScript(t){const k=String(t).trim();if(JA_CH.test(k))return k;if(S.lang!=='ja')return zhScript(k);if(SPK[k])return SPK[k];const c=clean(k);if(SPK[c])return SPK[c];return c.split(/\s+/).map(w=>JTK[w]||SPK[w]||jaKana(w)).join('')}
+const jaW=(r,s,cls)=>!s?esc(r):`<span class="jw${cls||''}"><span class="jc" lang="${cjLg()}">${esc(s)}</span><span class="jr">${esc(r)}</span></span>`;
 /* split a sentence into the longest pieces we have a meaning for */
 function jaTok(t){const T=String(t).split(/\s+/).filter(Boolean),D=dict(),o=[];for(let k=0;k<T.length;){let n=4;
   for(;n>1;n--){if(k+n>T.length)continue;const raw=T.slice(k,k+n).join(' ');if(/[.,!?] /.test(raw))continue;if(D[clean(raw)])break}
-  const raw=T.slice(k,k+n).join(' '),m=raw.match(/^(.*?)([.,!?;:…]*)$/);o.push({r:m[1],p:jaPun(m[2]),s:m[1]?jaScript(m[1]):'',m:D[clean(m[1])]||''});k+=n}return o}
-function jaText(t,tap){const D=tap?CD():{};return `<span ${tap?`data-gs data-t="${escA(t)}"`:''} class="jline">${jaTok(t).map(x=>!x.r?esc(x.p):'<span class="jnb">'+(tap?`<span class="gw jgw${D[fold(clean(x.r))]&&!D[fold(clean(x.r))].del?' mine':''}" data-w="${escA(x.r)}">${jaW(x.r,x.s)}</span>`:jaW(x.r,x.s))+(x.p?`<span class="jp" lang="ja">${x.p}</span>`:'')+'</span>').join('')}</span>`}
+  const raw=T.slice(k,k+n).join(' '),m=raw.match(/^(.*?)([.,!?;:…]*)$/);o.push({r:m[1],p:jaPun(m[2]),s:m[1]?jaScript(m[1]):'',m:D[clean(m[1])]||''});k+=n}if(S.lang!=='ja'){const W=o.filter(x=>x.r),p=zhSplit(W.map(x=>x.r),SPK[t]||SPK[clean(t)]);if(p)W.forEach((x,i)=>x.s=p[i])}return o}
+function jaText(t,tap){const D=tap?CD():{};return `<span ${tap?`data-gs data-t="${escA(t)}"`:''} class="jline">${jaTok(t).map(x=>!x.r?esc(x.p):'<span class="jnb">'+(tap?`<span class="gw jgw${D[fold(clean(x.r))]&&!D[fold(clean(x.r))].del?' mine':''}" data-w="${escA(x.r)}">${jaW(x.r,x.s)}</span>`:jaW(x.r,x.s))+(x.p?`<span class="jp" lang="${cjLg()}">${x.p}</span>`:'')+'</span>').join('')}</span>`}
 {const _g=gloss;gloss=function(t){return jaOn()&&/[a-z]/i.test(String(t))?jaText(t,true):_g(t)}}
 /* a word, or a whole sentence, for options and headings */
 const jaShow=t=>!jaOn()||JA_CH.test(t)?esc(t):String(t).split(' ').length>3?jaText(t):jaW(t,jaScript(t));
@@ -5976,11 +5988,11 @@ function jaWordsHTML(ws){return ws.map(w=>`<div class="jnw"><button class="spk" 
 function jaNoteHTML(N){return `<h2>${esc(N.t)}</h2><p>${jaRich(N.p)}</p>${N.x.map(([s,en])=>`<div class="jnx"><div class="jnxh"><button class="spk" data-js="${escA(s)}" aria-label="Hear the sentence">🔊</button><b>${esc(en)}</b></div><div class="jbd">${jaTok(s).filter(x=>x.r).map(x=>`<div><span lang="ja">${esc(x.s)}</span><b>${esc(x.r)}</b><small>${esc(x.m)}</small></div>`).join('')}</div></div>`).join('')}`}
 const jaBind=el=>el.querySelectorAll('[data-js]').forEach(b=>b.onclick=()=>say(b.dataset.js));
 /* order for beginners: meet the word, recognise it, build a sentence, and only then type or say it */
+const cjOrder=q=>{const rank=x=>x.t==='listen'||x.t==='mc'&&!x.rd?0:x.rd?1:x.t==='bank'?(x.flag==='🇮🇹'?2:3):x.t==='cloze'?3:4;return [0,1,2,3,4].flatMap(r=>sh(q.filter(x=>rank(x)===r)))};
 function jaPlan(q,ws,u){
   const i=q.findIndex(x=>x.t==='type'&&x.listen);if(i>-1&&ws[2])q[i]={t:'type',q:'Type what you hear',listen:1,say:ws[2][0],a:ws[2][0],speak:ws[2][0]};
   if(!S.jaOff)sh(ws.filter((w,k,a)=>a.findIndex(x=>x[0]===w[0])===k)).slice(0,2).forEach(w=>q.push({t:'mc',rd:1,raw:1,q:'How do you read this?',big:jaScript(w[0]),en:w[1],opts:sh([w[0],...distract(w,0)]),a:w[0],speak:w[0]}));
-  const rank=x=>x.t==='listen'||x.t==='mc'&&!x.rd?0:x.rd?1:x.t==='bank'?(x.flag==='🇮🇹'?2:3):x.t==='cloze'?3:4;
-  const out=[0,1,2,3,4].flatMap(r=>sh(q.filter(x=>rank(x)===r)));
+  const out=cjOrder(q);
   const N=jaNote(ws),k=N&&'jn-'+ws[0][0];if(N&&!(S.tipsn||{})[k])out.unshift({t:'jin',pg:0,ws,N,k},{t:'jin',pg:1,ws,N,k});
   return out}
 function jaIntro(e){const kn=!!e.kn;
@@ -6030,6 +6042,7 @@ function kanaPage(){stopSay();hideG();L=null;TAB='kana';scrollTo(0,0);
 {const _h=home;home=function(){const r=_h.apply(this,arguments);try{if(S.lang==='ja'){const a=document.querySelector('.hero');if(a&&!document.getElementById('kgo')){const H=KROW.filter(x=>x.s==='H'),K=KROW.filter(x=>x.s==='K'),dh=H.filter(kDone).length,dk=K.filter(kDone).length;
   a.insertAdjacentHTML('afterend',`<div class="wid kwid"><span class="kbig" lang="ja">${dh<H.length?'あ':'ア'}</span><span style="flex:1;min-width:0"><b>${dh+dk?'Keep learning to read':'Learn to read Japanese'}</b><br><small>Hiragana ${dh}/${H.length} · Katakana ${dk}/${K.length}</small></span><button class="go" id="kgo">${dh+dk?'Carry on':'Start'}</button></div><button class="wid kwid knote" id="kno"><span>📖</span><span style="flex:1;text-align:left"><b>Japanese basics and lesson notes</b></span><span>›</span></button>`);
   document.getElementById('kgo').onclick=()=>{KTAB=dh<H.length?'H':'K';kanaPage()};document.getElementById('kno').onclick=()=>{KTAB='N';kanaPage()}}}}catch(x){}return r}}
+{const _a=applyLang;applyLang=function(){const r=_a.apply(this,arguments);zhMap();return r}}
 applyLang();home();initSync();
 showSplash();
 </script>
